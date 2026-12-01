@@ -56,7 +56,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .view{display:flex;flex-direction:column;gap:9px}
 
 /* 참가자 */
-.players{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.players{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:7px}
 .pl{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:12px;background:var(--surface);border:2px solid var(--line);min-width:0;position:relative}
 .pl.turn{border-color:var(--accent);box-shadow:0 3px 0 var(--accent-deep)}
 .pl.win{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 22%,var(--surface))}
@@ -113,7 +113,17 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .cell.empty.next{box-shadow:inset 0 0 0 3px var(--accent)}
 .cell.flash{animation:flash .7s ease-out both}
 @keyframes flash{0%,40%{transform:scale(1.12)}100%{transform:none}}
-.board.myturn{box-shadow:0 6px 0 var(--shade),0 0 0 4px var(--accent)}
+.board.myturn{box-shadow:0 6px 0 var(--shade),0 0 0 4px var(--accent);animation:turnglow 1.1s ease-in-out infinite}
+@keyframes turnglow{50%{box-shadow:0 6px 0 var(--shade),0 0 0 7px color-mix(in srgb,var(--accent) 60%,transparent),0 0 24px 6px color-mix(in srgb,var(--accent) 45%,transparent)}}
+/* 내 차례 알림: 판 위에 공돌이 "내 차례!" 팻말이 퐁 튀어나오고, 내 카드가 통통, 문구가 두근두근 */
+.turnpop{position:absolute;left:50%;top:0;z-index:8;pointer-events:none;display:flex;align-items:center;gap:4px;background:var(--accent);color:var(--on-accent);font-family:"Jua",var(--f-display);font-size:clamp(20px,6vw,28px);padding:3px 18px 3px 4px;border-radius:999px;border:3px solid var(--accent-deep);box-shadow:0 4px 0 var(--accent-deep);white-space:nowrap;transform:translate(-50%,-50%);animation:turnpop 1.6s cubic-bezier(.3,1.5,.5,1) forwards}
+.turnpop svg{width:42px;height:42px;flex:none}
+@keyframes turnpop{0%{transform:translate(-50%,-50%) scale(0) rotate(-14deg);opacity:0}14%{transform:translate(-50%,-50%) scale(1.12) rotate(3deg);opacity:1}26%{transform:translate(-50%,-50%) scale(1)}82%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-110%) scale(.8);opacity:0}}
+.pl.turn.me{animation:plhop .45s ease-in-out infinite alternate}
+.pl.turn.me::after{content:'내 차례';position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;background:var(--accent);color:var(--on-accent);border-radius:8px;padding:0 6px;white-space:nowrap}
+@keyframes plhop{to{transform:translateY(-3px)}}
+.status .msg.go{transform-origin:left center;animation:msgbeat .8s ease-in-out infinite alternate}
+@keyframes msgbeat{to{transform:scale(1.07)}}
 .strikes{position:absolute;inset:8px;pointer-events:none;z-index:3;overflow:visible}
 .strikes line{stroke:#fff;stroke-width:3.2;stroke-linecap:round;opacity:.9;stroke-dasharray:140;animation:draw .45s ease-out both}
 @keyframes draw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
@@ -332,7 +342,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
         <li>내 판은 다른 사람에게 보이지 않아요.</li></ul></section>
       <section><h3>숫자 부르기</h3><ul>
         <li>시작하면 <b>제비뽑기</b>로 부르는 순서를 정해요. 1번부터 차례대로 불러요.</li>
-        <li>내 차례가 되면 판 테두리가 초록색으로 빛나요. <b>내 판에서 아직 표시되지 않은 칸</b>을 누르면 그 숫자를 불러요. 친구와 할 때는 5초 안에 골라야 해요(봇과 할 때는 시간 제한 없음).</li>
+        <li>내 차례가 되면 공돌이가 "내 차례!" 팻말을 들고 튀어나오고 "띠링" 소리가 나요. 내 차례인 동안 판 테두리가 초록색으로 반짝이고, 위쪽 내 카드에 "내 차례" 표시가 붙어요. <b>내 판에서 아직 표시되지 않은 칸</b>을 누르면 그 숫자를 불러요. 친구와 할 때는 5초 안에 골라야 해요(봇과 할 때는 시간 제한 없음).</li>
         <li>다른 사람이 부른 숫자도 내 판에 자동으로 표시돼요. 판 아래에서 지금까지 부른 숫자를 볼 수 있어요.</li></ul></section>
       <section><h3>화면 보는 법</h3><ul>
         <li>위쪽 카드: 참가자와 각자 완성한 줄 수. 초록 테두리가 지금 부를 차례인 사람이에요.</li>
@@ -421,7 +431,8 @@ function render(fx){
     el.style.animationDelay=dl===null?'':dl+'ms';
     el.setAttribute('aria-label',(n?n:'빈칸')+(m[i]?' 표시됨':''));
   }
-  boardEl.classList.toggle('myturn',can);
+  boardEl.classList.toggle('myturn',!!can);
+  checkTurnCue(!!can);
   // 완성된 줄에 흰 선
   $('strikes').innerHTML=myLines.map(function(j){
     var l=B.LINES[j],a=l[0],z=l[4],x1=(a%5)*20+10,y1=((a/5)|0)*20+10,x2=(z%5)*20+10,y2=((z/5)|0)*20+10;
@@ -435,7 +446,7 @@ function renderPlayers(){
   var ids=G.order.length?G.order:G.players.map(function(p){return p.id;});
   $('players').innerHTML=ids.map(function(id){
     var p=G.players.filter(function(x){return x.id===id;})[0];if(!p)return '';
-    var idx=G.players.indexOf(p),cls='pl'+(G.phase==='play'&&G.turn===id?' turn':'')+(G.winners.indexOf(id)>=0?' win':'')+(p.gone||p.offline?' gone':'');
+    var idx=G.players.indexOf(p),cls='pl'+(G.phase==='play'&&G.turn===id?' turn':'')+(id===myIdInGame()?' me':'')+(G.winners.indexOf(id)>=0?' win':'')+(p.gone||p.offline?' gone':'');
     var rd=G.mode==='friend'&&G.phase==='setup'&&p.ready?'<span class="ready">준비</span>':'';
     return '<div class="'+cls+'">'+rd+face(idx)+'<span class="nm">'+esc(p.id===myIdInGame()?'나':p.name)+'</span><span class="ln">'+(p.lines||0)+'줄</span></div>';
   }).join('');
@@ -590,22 +601,48 @@ function showIntro(){
     clearInterval(spin);$('lots').innerHTML=rows(true);
     $('introSub').textContent=(G.order[0]===myIdInGame()?'내가':playerName(G.order[0])+' 님이')+' 1번! 먼저 불러요';
   },1500);
-  introTimer=setTimeout(function(){$('intro').hidden=true;},INTRO_MS);
+  introTimer=setTimeout(hideIntro,INTRO_MS);
 }
-$('introOk').onclick=function(){$('intro').hidden=true;};
+// 제비뽑기 카드가 닫힐 때, 1번이 나였으면 그때 내 차례 알림
+function hideIntro(){$('intro').hidden=true;if(cuePending&&myTurn())turnCue();}
+$('introOk').onclick=hideIntro;
+
+// ---------- 내 차례 알림 ----------
+// 차례가 나에게 넘어오는 순간 한 번: 공돌이 "내 차례!" 팻말 + 띠링 소리 + 진동(안드로이드). 판 테두리 반짝임은 내 차례 내내
+var wasMyTurn=false,cuePending=false,baseTitle=document.title;
+function checkTurnCue(can){
+  if(can&&!wasMyTurn){if(!$('intro').hidden)cuePending=true;else turnCue();}
+  if(!can)cuePending=false;
+  wasMyTurn=can;updateTitle();
+}
+function turnCue(){
+  cuePending=false;
+  var old=$('wrap').querySelector('.turnpop');if(old)old.remove();
+  var t=document.createElement('div');t.className='turnpop';t.setAttribute('aria-hidden','true');
+  t.innerHTML=mascotSvg('')+'<span>내 차례!</span>';
+  $('wrap').appendChild(t);setTimeout(function(){t.remove();},1700);
+  chime([783.99,1174.66],.12,.28);
+  if(navigator.vibrate){try{navigator.vibrate([60,50,60]);}catch(e){}}
+}
+// 다른 탭·앱을 보고 있으면 탭 제목으로도 알려 준다
+function updateTitle(){if(!baseTitle)baseTitle=document.title;document.title=wasMyTurn&&document.hidden?'🔔 내 차례! · '+baseTitle:baseTitle;}
+document.addEventListener('visibilitychange',updateTitle);
 
 // ---------- 차례 시간(친구 대전) ----------
 var turnIv=0,hostTimer=0;
 function armTurnTimer(delay){
   stopTurnTimer();
   if(!G||G.mode!=='friend'||G.phase!=='play'||!G.turn)return;
-  var who=G.turn,start=Date.now()+delay,deadline=start+TURN_SEC*1000;
+  var who=G.turn,start=Date.now()+delay,deadline=start+TURN_SEC*1000,lastSec=0;
   turnIv=setInterval(function(){
     var now=Date.now(),left=deadline-now,el=$('timer');
     if(now<start){el.hidden=true;return;}
     el.hidden=false;
     $('timerBar').style.transform='scaleX('+Math.max(0,left)/(TURN_SEC*1000)+')';
-    $('timerSec').textContent=Math.ceil(Math.max(0,left)/1000)+'초';
+    var sec=Math.ceil(Math.max(0,left)/1000);
+    $('timerSec').textContent=sec+'초';
+    // 내 차례 마지막 2초: 똑·똑 재촉 소리
+    if(who===meId&&sec>0&&sec<=2&&sec!==lastSec&&!waiting){lastSec=sec;chime([1318.5],0,.07);}
     el.classList.toggle('hurry',left<=2000);
     if(left<=0){
       stopTurnTimer();
@@ -1029,7 +1066,6 @@ function onTurn(d){
   waiting=false;G.turn=d.turn;armTurnTimer(0);
   Object.keys(d.lines||{}).forEach(function(id){G.players.forEach(function(p){if(p.id===id&&id!==meId)p.lines=d.lines[id];});});
   render();
-  if(G.turn===meId&&navigator.vibrate){try{navigator.vibrate(40);}catch(e){}}
 }
 function onEnd(d){
   waiting=false;
