@@ -46,3 +46,17 @@ ELECTRON_RUN_AS_NODE=1 Code.exe tools/audio/run.mjs tools/audio/jobs/<작업>.js
 - 이 PC의 AAC 인코더(WebCodecs)는 96kbps 아래를 지원하지 않는다.
 - 확인: `tools/test/test-sound.mjs` (게임 4개에서 파일 받기·재생·음악, 감탄 문구가 음성 묶음에 다 있는지, 곡 길이).
   소리를 바꾸면 `common/sound.js` 의 `V` 와 게임 html 의 `sound-map.js?v=`·`sound.js?v=` 를 올린다.
+
+## 리듬 곡 (리듬/songs)
+
+리듬 게임은 곡 하나를 처음부터 끝까지 한 번 튼다(반복 없음). 곡마다 `<id>.aac`(128kbps) + `<id>.json`(채보).
+
+```
+ELECTRON_RUN_AS_NODE=1 Code.exe tools/audio/run.mjs tools/audio/jobs/rhythm.js <원본 폴더> <결과 폴더>   (#sunny,disco 처럼 주소 뒤에 붙이면 일부만 — 지금은 전체)
+```
+
+- 원본: 재미나이 곡 `g-<id>.mp3`, 무료 곡 `f-<id>.ogg|mp3`. 목록·예상 BPM·템포 찾는 범위는 `jobs/rhythm.js` 의 SONGS.
+- `chart.js`: 1) FFT 1024/256 스펙트럼 변화량을 저(~200Hz)·중(~2.5kHz)·고 3대역으로 2) 접어 보기로 템포(예상 BPM ×범위 안에서 0.02 간격) → 동적 계획법 박 추적 → 앞뒤 8박 직선 맞춤으로 박마다 흔들림 제거. 시간은 분석 창 가운데(+11.6ms) 기준 3) 16분음표 칸마다 세기(±4초 상위 10% 로 나눠 조용한 구간도 고르게) 4) 난이도별 초당 노트 수(쉬움 1.5·보통 3·어려움 5.2)를 마디마다 할당량으로 — 마디 소리 크기에 따라 0.45~1.25배 5) 줄은 소리 높낮이(스펙트럼 무게중심 사분위) + 같은 줄 연타 간격 제한, 롱노트(소리가 이어지는 곳), 동시 노트(마디 첫 박 센 소리).
+- 맞는지 확인: 게임이 쓰는 AAC 를 디코드해서 노트 시간을 ±40ms 밀어 보며 스펙트럼 변화량 합이 가장 큰 곳 → 2026-12-06 무료 곡 3개 모두 ±20ms 안(분석 창 기준 차이 포함). PERFECT 창은 ±45ms.
+- 무료 곡: OpenGameArt 의 **CC0** 곡만(2026-12-06): Shine Blitz(zesona/Chris Murphy), Hella Bumps(The Cynic Project / pixelsphere.org), Upbeat Chiptune Theme(nihilocrat). 출처 표시 의무는 없지만 설명서 곡 정보에 적었다.
+- 재미나이 곡 프롬프트(음악 만들기, 길이 "표준"): `Create an instrumental track for a cute mobile rhythm game stage called "<이름>": <장르>, <BPM> BPM, <조>, 4/4. Crisp kick on every beat, clear clap on 2 and 4, <악기> with very clear rhythmic notes. Short drum intro, steady groove with a catchy hook, clean final hit at the end. Steady tempo, no fade out, no vocals.` 박자가 또렷한 악기를 적어야 채보가 잘 나온다.

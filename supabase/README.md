@@ -1,6 +1,6 @@
 # 서버 저장(Supabase) 설정
 
-모든 게임(체스·장기·스도쿠·지뢰찾기·빙고·블록·숨은그림·계단)의 기록을 서버에 저장하고, 스도쿠·지뢰찾기·블록·숨은그림·계단 순위표를 보여 주는 설정이다.
+모든 게임(체스·장기·스도쿠·지뢰찾기·빙고·블록·숨은그림·계단·리듬)의 기록을 서버에 저장하고, 스도쿠·지뢰찾기·블록·숨은그림·계단·리듬 순위표를 보여 주는 설정이다.
 설정 전에는 게임이 지금처럼 그 폰에만 저장한다.
 
 ## 한 번만 하면 되는 준비
@@ -13,6 +13,7 @@
    - Plan: Free
 3. 왼쪽 **Authentication → Sign In / Providers** 에서 **Allow anonymous sign-ins** 를 켜고 저장한다.
 4. 왼쪽 **SQL Editor → New query** 에 [schema.sql](schema.sql) 내용을 통째로 붙여넣고 **Run**.
+   - 이미 설정한 프로젝트라면 schema.sql 맨 아래 **"리듬 추가"** 블록만 따로 실행한다(리듬 순위표가 높은 점수부터 보이게). 실행 전에는 낮은 점수가 위에 보인다.
    "Success. No rows returned" 가 나오면 된다.
 5. 왼쪽 아래 **Project Settings → API Keys**(또는 Data API)에서 두 값을 복사한다.
    - **Project URL** (`https://xxxx.supabase.co`)

@@ -39,6 +39,8 @@ export async function launch() {
     evh.push(m => { if (m.sessionId === sessionId && m.method === 'Runtime.consoleAPICalled') logs.push(m.params.type + ': ' + m.params.args.map(a => a.value ?? a.description).join(' ')); if (m.sessionId === sessionId && m.method === 'Runtime.exceptionThrown') logs.push('EXC: ' + m.params.exceptionDetails.exception?.description); });
     await send('Runtime.enable', {}, sessionId);
     await send('Page.enable', {}, sessionId);
+    // 구글 폰트는 막는다(접속이 안 될 때 스타일시트가 스크립트 실행을 막아 시험이 멈춤. 글꼴은 대체 글꼴로)
+    await send('Network.enable', {}, sessionId); await send('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*'] }, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
     const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, sessionId); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     const nav = async (u) => { await send('Page.navigate', { url: u }, sessionId); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 50; i++) { if (await ev('document.readyState').catch(() => '') === 'complete') break; await new Promise(r => setTimeout(r, 100)); } };

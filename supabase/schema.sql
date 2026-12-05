@@ -177,3 +177,24 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.leaderboard(text, text, int) from public;
 grant execute on function public.leaderboard(text, text, int) to authenticated;
+
+-- 리듬 추가(2026-12-06): 리듬도 점수가 높을수록 위(점수를 time_sec 칸에 저장, 최대 1,000,000). level 은 '<곡>-<난이도>' (예: chip-hard)
+create or replace function public.leaderboard(p_game text, p_level text, p_limit int default 20)
+returns table (rank bigint, nickname text, best int, is_me boolean)
+language sql stable security definer set search_path = public as $$
+  with best as (
+    select s.user_id,
+           case when p_game in ('block', 'stairs', 'rhythm') then max(s.time_sec) else min(s.time_sec) end as best
+    from scores s where s.game = p_game and s.level = p_level
+    group by s.user_id
+  ), ranked as (
+    select rank() over (order by case when p_game in ('block', 'stairs', 'rhythm') then -b.best else b.best end) as rank,
+           coalesce(p.nickname, '이름 없음') as nickname,
+           b.best,
+           b.user_id = auth.uid() as is_me
+    from best b left join profiles p on p.id = b.user_id
+  )
+  select * from ranked where rank <= least(greatest(p_limit, 1), 100) or is_me order by rank;
+$$;
+revoke all on function public.leaderboard(text, text, int) from public;
+grant execute on function public.leaderboard(text, text, int) to authenticated;

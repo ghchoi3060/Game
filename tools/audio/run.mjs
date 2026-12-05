@@ -23,7 +23,7 @@ const server = http.createServer((q, r) => {
     return;
   }
   if (u.pathname === '/') { r.setHeader('Content-Type', 'text/html; charset=utf-8'); return r.end('<meta charset=utf-8><script src=/lib.js></script><script>window.FILES=' + JSON.stringify(readdirSync(src)) + '</script><script src=/job.js></script>'); }
-  const f = u.pathname === '/lib.js' ? join(here, 'lib.js') : u.pathname === '/loopjs' ? join(here, 'loop.js') : u.pathname === '/spritejs' ? join(here, 'sprite.js') : u.pathname === '/job.js' ? job : u.pathname.startsWith('/out/') ? join(out, name) : join(src, name);
+  const f = u.pathname === '/lib.js' ? join(here, 'lib.js') : u.pathname === '/loopjs' ? join(here, 'loop.js') : u.pathname === '/spritejs' ? join(here, 'sprite.js') : u.pathname === '/chartjs' ? join(here, 'chart.js') : u.pathname === '/job.js' ? job : u.pathname.startsWith('/out/') ? join(out, name) : join(src, name);
   if (!existsSync(f)) { r.statusCode = 404; return r.end(); }
   r.setHeader('Content-Type', f.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'application/octet-stream'); r.end(readFileSync(f));
 });
