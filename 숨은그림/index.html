@@ -274,12 +274,14 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
+<script src="../common/sound-map.js?v=1"></script>
+<script src="../common/sound.js?v=1"></script>
 <script src="../common/cloud.js?v=4" data-game="hidden"></script>
 <script src="engine.js?v=3"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='11.16-1';
+var VERSION='12.05-1';
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'똑같은 친구 3명'}};
 var LV_KEYS=['easy','normal','hard'];
@@ -517,107 +519,32 @@ function confetti(){
     if(i%4===0){c.style.borderRadius='50%';c.style.height='9px';}document.body.appendChild(c);}
   setTimeout(function(){document.querySelectorAll('.conf').forEach(function(n){n.remove();});},3400);
 }
-var actx=null;
-function unlockAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();}if(actx.state==='suspended')actx.resume();}catch(e){}}
-['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true});});
-function note(f,at,dur,type,vol){var t=actx.currentTime+at,o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.value=f;o.connect(g);g.connect(actx.destination);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.03);}
-// 찾을 때 "띵동": 찾을수록 한 음씩 올라간다
-function dingSound(n){unlockAudio();if(!actx)return;try{var PS=[0,2,4,7,9,12,14,16],b=659.25*Math.pow(2,PS[Math.min(n-1,7)]/12);note(b,0,.18,'sine',.22);note(b*1.5,.08,.3,'sine',.18);note(b*3,.08,.25,'sine',.05);}catch(e){}}
-function buzzSound(){unlockAudio();if(!actx)return;try{note(150,0,.16,'square',.07);note(120,.1,.2,'square',.06);}catch(e){}}
-function fanfare(){unlockAudio();if(!actx)return;try{[0,4,7,12].forEach(function(s,k){note(523.25*Math.pow(2,s/12),k*.1,.35,'square',.06);});note(1046.5,.45,.8,'triangle',.18);}catch(e){}}
+// ---------- 소리: 재미나이로 만든 효과음·배경음악·감탄 음성(../common/sounds, ../common/sound.js) ----------
+var SND=window.SolsolSound||{sfx:function(){},say:function(){},music:function(){},stopMusic:function(){},musicRate:function(){},stopVoice:function(){},preload:function(){}};
+function unlockAudio(){SND.unlock&&SND.unlock();}
+// 찾을 때 "띵동": 종소리가 찾을수록 한 음씩 올라간다
+function dingSound(n){var PS=[0,2,4,7,9,12,14,16],m=88+PS[Math.min(n-1,7)];SND.sfx('bell',{midi:m,vol:.55});SND.sfx('bell',{midi:m+7,at:.08,vol:.4});}
+function buzzSound(){SND.sfx('buzz',{vol:.6});}
+function fanfare(){SND.sfx('fanfare',{vol:.9});SND.sfx('cheer',{at:.5,vol:.45});}
 
-// 감탄 음성: 폰 내장 음성 합성, 영어 남자 목소리로 짧고 신나게(블록 게임과 같은 방식). 켜고 끄기 hidden.voice(기본 켜짐)
-var VOICE={on:store('hidden.voice')!==false,v:null,ready:false};
-var MALE=/aaron|daniel|fred|alex\b|arthur|rishi|tom\b|evan|nathan|gordon|reed|rocko|eddy|ralph|oliver|male|david|mark|guy|george|james|ryan|christopher|eric|roger|brian/i,FEMALE=/female|samantha|karen|moira|tessa|victoria|kate|serena|susan|zira|hazel|aria|jenny|libby|sonia|martha|catherine|nicky|allison|ava|zoe/i;
-function pickVoice(){if(!window.speechSynthesis)return null;var vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang);});if(!vs.length)return null;
-  function sc(v){var s=0;if(MALE.test(v.name))s+=10;if(FEMALE.test(v.name))s-=20;if(/en[-_]US/i.test(v.lang))s+=2;if(/enhanced|premium|neural|natural/i.test(v.name))s+=3;if(v.localService)s+=1;return s;}
-  vs.sort(function(a,b){return sc(b)-sc(a);});return vs[0];}
-if(window.speechSynthesis){VOICE.v=pickVoice();try{speechSynthesis.addEventListener('voiceschanged',function(){VOICE.v=pickVoice();});}catch(e){}}
-document.addEventListener('pointerdown',function(){if(VOICE.ready||!window.speechSynthesis)return;VOICE.ready=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}},{passive:true});
-var SAY={'Great!':'Greeat!','Nice!':'Niice!','Good!':'Goood!','Oh, nice!':'Oh, niice!','Cool!':'Coool!','Super!':'Suuper!','Wow, wow!':'Wow, wow!','Speedy!':'Speedy!','Sharp eyes!':'Sharp eyes!','Found it!':'Found it!','Good eye!':'Good eye!'};
+// 감탄 음성: 재미나이 음성(신난 아나운서). 세기 3 이상이면 짧은 함성을 먼저. 켜고 끄기 hidden.voice(기본 켜짐)
+var VOICE={on:store('hidden.voice')!==false};
 function sayPraise(text,power){
-  if(!VOICE.on||!window.speechSynthesis)return;
-  try{
-    speechSynthesis.cancel();if(!VOICE.v)VOICE.v=pickVoice();
-    var lift=VOICE.v&&MALE.test(VOICE.v.name)?0:-.4;
-    function mk(s,p,r){var u=new SpeechSynthesisUtterance(s);if(VOICE.v){u.voice=VOICE.v;u.lang=VOICE.v.lang;}else u.lang='en-US';u.pitch=Math.max(.1,Math.min(2,p+lift));u.rate=r;u.volume=1;return u;}
-    if(power>=3){var H=power>=5?['Oh yeah!','Boom!','Whoa!']:['Woo!','Hey!','Wow!'];speechSynthesis.speak(mk(H[Math.floor(Math.random()*H.length)],1.7+power*.04,1.3));}
-    speechSynthesis.speak(mk(SAY[text]||text,1.5+power*.07,Math.min(1.3,1.12+power*.03)));
-  }catch(e){}
+  if(!VOICE.on)return;
+  var list=[];if(power>=3){var H=power>=5?['Oh yeah!','Boom!','Whoa!']:['Woo!','Hey!','Wow!'];list.push(H[Math.floor(Math.random()*H.length)]);}
+  list.push(text);SND.say(list,{rate:1+Math.min(power,6)*.015});
 }
 function paintVoice(){var b=$('voiceBtn');b.setAttribute('aria-pressed',VOICE.on);b.setAttribute('aria-label',VOICE.on?'음성 끄기':'음성 켜기');}
-$('voiceBtn').onclick=function(){VOICE.on=!VOICE.on;store('hidden.voice',VOICE.on);paintVoice();if(VOICE.on)sayPraise("Let's go!",3);else if(window.speechSynthesis)speechSynthesis.cancel();};
+$('voiceBtn').onclick=function(){VOICE.on=!VOICE.on;store('hidden.voice',VOICE.on);paintVoice();if(VOICE.on)sayPraise("Let's go!",3);else SND.stopVoice();};
 paintVoice();
 
-// ---------- 배경음악: 직접 만든 곡(파일 없음). 장르 묶음마다 곡이 달라요 ----------
-// 게임 = 통통 튀는 8비트, 만화 = 귀여운 쿵짝, 영화 = 두근두근 모험. 8칸 = 한 마디(8분음표), 숫자는 MIDI 음(0 = 쉼)
-var TUNES={
-  '게임':{bpm:138,lead:'square',lv:.2,sus:1.5,style:'chip',root:[41,43,40,45,41,43,48,43],mel:[
-    [72,77,81,77,84,81,77,81],[74,79,83,79,86,83,79,83],[76,79,83,79,88,86,83,79],[81,0,84,0,81,79,76,0],
-    [77,81,84,86,84,81,77,0],[79,83,86,88,86,83,79,0],[84,79,76,79,84,86,88,0],[86,0,83,0,79,0,74,0]]},
-  '만화':{bpm:118,lead:'triangle',lv:.42,sus:1.6,style:'bounce',root:[48,45,41,43,48,45,50,43],mel:[
-    [76,0,79,76,72,0,76,79],[81,0,79,76,72,0,0,0],[77,0,81,77,74,0,77,81],[83,81,79,0,74,0,0,0],
-    [76,79,84,0,83,81,79,0],[81,84,88,0,86,84,81,0],[77,81,86,84,81,77,74,77],[79,0,83,0,86,0,0,0]]},
-  '영화':{bpm:100,lead:'triangle',lv:.4,sus:2.2,style:'epic',root:[45,41,48,43,45,41,43,40],mel:[
-    [69,0,72,76,81,0,0,79],[77,0,76,77,72,0,0,0],[72,0,76,79,84,0,83,81],[79,0,0,0,74,76,79,0],
-    [81,0,84,0,88,0,86,84],[84,0,81,0,77,0,81,84],[83,0,86,0,83,0,79,0],[80,0,83,0,88,0,0,0]]}
-};
-var BGM={on:false,timer:0,step:0,next:0,master:null,noise:null,want:'게임',tune:null,resume:false};
-function m2f(m){return 440*Math.pow(2,(m-69)/12);}
-function bgmEnsure(){
-  unlockAudio();if(!actx)return false;
-  if(!BGM.master){BGM.master=actx.createGain();BGM.master.gain.value=.09;BGM.master.connect(actx.destination);}
-  if(!BGM.noise){var len=actx.sampleRate*.3,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=Math.random()*2-1;BGM.noise=buf;}
-  return true;
-}
-function bgmTone(freq,t,dur,type,vol){
-  var o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=freq;o.connect(g);g.connect(BGM.master);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.start(t);o.stop(t+dur+.02);
-}
-function bgmNoise(t,dur,vol,hp){
-  var s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=BGM.noise;f.type='highpass';f.frequency.value=hp;
-  s.connect(f);f.connect(g);g.connect(BGM.master);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.start(t);s.stop(t+dur+.02);
-}
-function bgmDrum(t,hi,lo,vol,dur){
-  var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(hi,t);o.frequency.exponentialRampToValueAtTime(lo,t+dur*.8);
-  o.connect(g);g.connect(BGM.master);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.02);
-}
-function bgmSchedule(){
-  if(!BGM.on||!actx)return;
-  while(BGM.next<actx.currentTime+.2){
-    if(BGM.step%8===0&&BGM.tune!==TUNES[BGM.want]){BGM.tune=TUNES[BGM.want];BGM.step=0;}   // 장르가 바뀌면 마디 처음에서 곡을 바꾼다
-    var T=BGM.tune,sp=60/T.bpm/2,t=BGM.next,bar=Math.floor(BGM.step/8)%8,s=BGM.step%8,n=T.mel[bar][s],r=T.root[bar];
-    if(n){bgmTone(m2f(n),t,sp*T.sus,T.lead,T.lv);if(T.style==='bounce')bgmTone(m2f(n+12),t,sp*.9,'sine',.08);}
-    if(T.style==='chip'){
-      bgmTone(m2f(s%2?r+12:r),t,sp*.9,'triangle',.5);
-      if(s%2===0)bgmDrum(t,150,45,.8,.15);
-      if(s===2||s===6)bgmNoise(t,.1,.3,1800);
-      if(s%2)bgmNoise(t,.03,.14,7000);
-    }else if(T.style==='bounce'){
-      if(s%2===0)bgmTone(m2f(s%4?r+7:r),t,sp*1.1,'triangle',.55);
-      else bgmTone(m2f(r+16),t,sp*.5,'sine',.07);   // 쿵-짝의 '짝'
-      if(s===0||s===4)bgmDrum(t,120,50,.6,.14);
-      if(s===2||s===6)bgmNoise(t,.05,.16,5000);
-    }else{
-      if(s===0)bgmTone(m2f(r),t,sp*3.8,'triangle',.55);
-      if(s===4)bgmTone(m2f(r+7),t,sp*3.8,'triangle',.45);
-      if(s===0||s===4)bgmDrum(t,90,40,.7,.35);
-      if(s===7)bgmDrum(t,110,60,.35,.15);
-      bgmNoise(t,.03,s%2?.06:.1,6000);
-    }
-    BGM.step++;BGM.next+=sp;
-  }
-}
-function bgmStart(){
-  if(!bgmEnsure())return;
-  BGM.on=true;BGM.step=0;BGM.tune=TUNES[BGM.want];BGM.next=actx.currentTime+.08;
-  clearInterval(BGM.timer);BGM.timer=setInterval(bgmSchedule,25);bgmSchedule();
-}
-function bgmStop(){BGM.on=false;clearInterval(BGM.timer);BGM.timer=0;}
-function bgmGenre(gn){if(TUNES[gn])BGM.want=gn;}
+// ---------- 배경음악: 재미나이로 만든 곡(반복 구간을 이음새 없이 잘라 둠). 장르 묶음마다 곡이 달라요 ----------
+// 게임 = 장난감 마을 일렉트로 팝, 만화 = 귀여운 휘파람 곡, 영화 = 보물 찾기 모험
+var TUNES={'게임':'bgm-game','만화':'bgm-toon','영화':'bgm-movie'};
+var BGM={on:false,want:'게임',resume:false};
+function bgmStart(){BGM.on=true;SND.music(TUNES[BGM.want]);}
+function bgmStop(){BGM.on=false;SND.stopMusic();}
+function bgmGenre(gn){if(TUNES[gn]){BGM.want=gn;if(BGM.on)SND.music(TUNES[gn]);}}
 function paintMusic(){var b=$('musicBtn');b.setAttribute('aria-pressed',BGM.on);b.setAttribute('aria-label',BGM.on?'배경음악 끄기':'배경음악 켜기');}
 $('musicBtn').onclick=function(){
   if(BGM.on){bgmStop();store('hidden.music',false);}else{bgmStart();store('hidden.music',true);}
@@ -627,7 +554,6 @@ $('musicBtn').onclick=function(){
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(BGM.on){bgmStop();BGM.resume=true;}}else if(BGM.resume){BGM.resume=false;bgmStart();paintMusic();}});
 if(store('hidden.music')!==false){document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;document.removeEventListener('pointerdown',once);if(!BGM.on){bgmStart();paintMusic();}},{passive:true});}
 paintMusic();
-
 // ---------- 창이 떠 있을 때 뒤 화면 스크롤 막기(아이폰 예전 버전 대비) ----------
 var touchY=0;
 function popupOpen(){return !$('manualBg').hidden||!$('pickBg').hidden||!$('result').hidden;}

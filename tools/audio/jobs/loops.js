@@ -1,0 +1,3 @@
+const SONGS={'m-block':144.4,'m-bunny':134.8,'m-cat':126,'m-bear':145,'m-chick':153.9,'m-puppy':145.9,'m-panda':134.9,'m-game':135,'m-toon':120,'m-movie':126};
+const INFO={};job(async()=>{const s=document.createElement('script');s.src='/loopjs';await new Promise(r=>{s.onload=r;document.head.append(s)});
+ for(const [k,bpm] of Object.entries(SONGS)){if(!FILES.includes(k+'.mp3'))continue;const r=await makeLoop(k+'.mp3',bpm,{min:24,max:42});await save(k.slice(2)+'.aac',r.blob);await log(k,JSON.stringify(r.info),(r.blob.size/1024|0)+'KB');INFO[k.slice(2)]=r.info;}await save('music-map.json',JSON.stringify(INFO));});

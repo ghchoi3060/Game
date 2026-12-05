@@ -1,0 +1,48 @@
+# 게임 소리 만들기 (재미나이)
+
+블록·계단·숨은그림·빙고의 배경음악·효과음·감탄 음성은 전부 재미나이(Gemini 앱)로 만든 소리다(2026-12-05).
+게임은 `common/sound.js` 로 `common/sounds/*.aac` 를 튼다. 소리 묶음 안의 자리는 `common/sound-map.js`(자동 생성).
+
+## 파일
+
+| 파일 | 내용 | 원본 |
+|---|---|---|
+| `bgm-block.aac` | 블록 배경음악 | 음악 만들기 "One Last Move" |
+| `bgm-bunny/cat/bear/chick/puppy/panda.aac` | 계단 캐릭터별 곡 | 음악 만들기 (곡마다 프롬프트 아래) |
+| `bgm-game/toon/movie.aac` | 숨은그림 장르별 곡 | 음악 만들기 |
+| `sfx.aac` | 효과음 10개 묶음: xylo bell sparkle fanfare cheer whoosh boom fall buzz coin | 동영상 만들기(Veo) 2편의 소리 |
+| `voices.aac` | 감탄 음성 54개 묶음(Great!·Amazing!·Oh yeah! …) | Canvas 앱 + Gemini TTS(목소리 Puck) |
+
+배경음악 파일은 `[앞 0.5초][반복 구간][뒤 0.5초]` 이고, 앞뒤 0.5초는 반복 구간의 끝/처음과 같은 소리다(파일 전체가 반복 구간 주기로 이어짐).
+그래서 기기마다 AAC 디코더 지연이 달라도 이음새가 튀지 않는다. 반복 구간 길이는 `SOLSOL_MUSIC_MAP` (샘플 단위로 정확한 값, 반올림하면 이음새에서 몇 샘플 어긋난다).
+묶음 파일(sfx, voices)은 기기에서 디코드한 뒤 첫 소리 자리를 재서 지연을 맞춘다(`_first`, `_th`).
+
+## 재미나이에서 만드는 법
+
+- **음악**: 도구 → 음악 만들기, 길이 "짧게"(약 60~70초 곡이 나온다). 트랙 다운로드 → "오디오만 MP3".
+  프롬프트 틀: `Create an instrumental track: <주제>, <장르> for a kids … game, <BPM> BPM, <조>. <악기들>. High energy from the first beat to the last, steady tempo, no fade out.`
+  - 블록: upbeat joyful casual puzzle, 140 BPM C major, marimba·synth·claps
+  - 계단: bunny bubblegum pop 136 / cat funk 122 Am / bear polka 140 F / chick 8-bit chiptune 150 G / puppy pop punk 144 G / panda disco 126 Am
+  - 숨은그림: toy block town electro pop 138 F / cartoon school whistling 120 C / treasure adventure movie 126 Am→C
+  - 한 번에 효과음 여러 개를 요청하면 "limit for this turn" 으로 거절되거나 박자 있는 곡으로 엮여 나와서 효과음엔 못 썼다. 음성(노래 가사)도 노래처럼 이어져서 못 썼다.
+- **효과음**: 도구 → 동영상 만들기. 소리가 같이 나오는 10초 영상에 "Second 0-2: … WHOOSH. Second 2.5-4: … BOOM …" 처럼 초마다 소리 하나씩, `Audio: no music, no voices, only clean loud isolated sound effects, each followed by silence` 를 적으면 요청한 시간대에 따로따로 깨끗하게 나왔다.
+  1편: 슝·쿵·미끄럼 피리(떨어짐)·땡(틀림)·동전. 2편: 실로폰 한 음·종 딩·마법 반짝·트럼펫 팡파르·환호.
+- **음성**: 도구 → Canvas 로 "Gemini API TTS(gemini-2.5-flash-preview-tts) 로 문구마다 음성을 만드는 앱" 을 만들게 하고, 앱 안에서 Generate all → Download JSON(문구별 24kHz PCM base64). 프롬프트: `Say as a super excited, energetic arcade game announcer, shouting with joy, fast and punchy: <문구>`, 목소리 Puck. 53개가 1분 안에 끝났다.
+- 다운로드는 `.crdownload` 로 남는다(크기가 다 찼는지 확인 후 사용). 여러 개를 연달아 받다 보면 다운로드가 안 될 때가 있는데, 페이지를 새로고침하면 다시 된다.
+- AI Studio(aistudio.google.com)는 브라우저 도구에서 열 수 없었다.
+
+## 자르고 묶기 (이 PC: node·ffmpeg 없음 → headless Chrome)
+
+```
+ELECTRON_RUN_AS_NODE=1 Code.exe tools/audio/run.mjs tools/audio/jobs/<작업>.js <원본 폴더> <결과 폴더>
+```
+
+원본 폴더에 `m-<이름>.mp3`(음악), `voices.json`(Canvas 앱), `s3.mp4`·`s4.mp4`(효과음 영상 1·2편)를 둔다.
+
+- `jobs/loops.js` (+ `loop.js`): 곡마다 반복 구간 찾기. 50ms 스펙트럼으로 모든 (시작, 끝) 쌍을 비교 → 상위 후보 중 박자(onset) 어긋남 10ms 이하·앞뒤 소리 크기 차 1.5dB 이하인 것 → 끝점을 파형 상관으로 샘플 단위 맞춤 → 60ms 겹치기 → -17dB 로 맞춰 AAC 96kbps. `music-map.json` 저장.
+- `jobs/sfx.js` (+ `sprite.js`): 영상 소리에서 시간대별로 잘라 저역 웅웅거림을 걸러(high-pass) 크기 맞춤, 음 있는 소리(xylo bell coin)는 음높이(MIDI)를 재서 지도에 넣는다. 게임은 `sfx(name,{midi})` 로 재생 속도를 바꿔 원하는 음을 낸다.
+- `jobs/voices.js`: 음성 앞뒤 무음 자르기·크기 맞춤 → 0.35초 쉼으로 이어 `voices.aac`.
+- `mkmap.js <결과 폴더> common/sound-map.js`: 지도 파일 만들기.
+- 이 PC의 AAC 인코더(WebCodecs)는 96kbps 아래를 지원하지 않는다.
+- 확인: `tools/test/test-sound.mjs` (게임 4개에서 파일 받기·재생·음악, 감탄 문구가 음성 묶음에 다 있는지, 곡 길이).
+  소리를 바꾸면 `common/sound.js` 의 `V` 와 게임 html 의 `sound-map.js?v=`·`sound.js?v=` 를 올린다.

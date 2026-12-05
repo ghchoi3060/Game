@@ -241,11 +241,13 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
+<script src="../common/sound-map.js?v=1"></script>
+<script src="../common/sound.js?v=1"></script>
 <script src="../common/cloud.js?v=5" data-game="stairs"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.01-1';
+var VERSION='12.05-1';
 var $=function(id){return document.getElementById(id);};
 var charBg=$('charBg');
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
@@ -618,108 +620,44 @@ function confetti(){
   setTimeout(function(){document.querySelectorAll('.conf').forEach(function(n){n.remove();});},3400);
 }
 
-// ---------- 소리 ----------
-var actx=null;
-function unlockAudio(){try{if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();}if(actx.state==='suspended')actx.resume();}catch(e){}}
-['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true});});
-function note(f,at,dur,type,vol,f2){var t=actx.currentTime+at,o=actx.createOscillator(),g=actx.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);o.connect(g);g.connect(actx.destination);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.03);}
+/// ---------- 소리: 재미나이로 만든 효과음·배경음악·감탄 음성(../common/sounds, ../common/sound.js) ----------
+var SND=window.SolsolSound||{sfx:function(){},say:function(){},music:function(){},stopMusic:function(){},musicRate:function(){},stopVoice:function(){},preload:function(){}};
+function unlockAudio(){SND.unlock&&SND.unlock();}
 var STEP=[0,2,4,7,9,12,9,7];
-function stepSound(turn){if(!actx)return;try{var f=523.25*Math.pow(2,STEP[R.p%8]/12);note(f,0,.07,'square',.05);if(turn)note(f*.75,0,.09,'triangle',.12,f*1.2);}catch(e){}}
-function rushSound(lv){if(!actx)return;try{note(260+lv*80,0,.22,'sawtooth',.035,1100+lv*300);[0,4,7].slice(0,lv).forEach(function(s,k){note(1046.5*Math.pow(2,s/12),.06+k*.05,.12,'square',.04);});}catch(e){}}
-function coinSound(){if(!actx)return;try{note(987.77,0,.08,'square',.06);note(1318.5,.07,.22,'square',.06);}catch(e){}}
-function mileSound(){if(!actx)return;try{[0,4,7,12].forEach(function(s,k){note(659.25*Math.pow(2,s/12),k*.07,.2,'triangle',.16);});}catch(e){}}
-function fallSound(){unlockAudio();if(!actx)return;try{note(700,0,.6,'triangle',.2,90);note(160,.55,.25,'square',.06);}catch(e){}}
-function fanfare(){if(!actx)return;try{[0,4,7,12].forEach(function(s,k){note(523.25*Math.pow(2,s/12),k*.1,.35,'square',.06);});note(1046.5,.45,.8,'triangle',.18);}catch(e){}}
+// 오를 때 실로폰이 5음계로 오르내리고, 방향을 바꾸면 한 음 더
+function stepSound(turn){SND.sfx('xylo',{midi:84+STEP[R.p%8],vol:.28});if(turn)SND.sfx('xylo',{midi:79+STEP[R.p%8],vol:.22,at:.02});}
+function rushSound(lv){SND.sfx('whoosh',{rate:.9+lv*.12,vol:.5+lv*.1});[0,4,7].slice(0,lv).forEach(function(s,k){SND.sfx('bell',{midi:96+s,at:.06+k*.05,vol:.25});});}
+function coinSound(){SND.sfx('coin',{vol:.6});}
+function mileSound(){[0,4,7,12].forEach(function(s,k){SND.sfx('xylo',{midi:88+s,at:k*.07,vol:.45});});}
+function fallSound(){unlockAudio();SND.sfx('fall',{vol:.8});}
+function fanfare(){SND.sfx('fanfare',{vol:.9});}
 
-// 감탄 음성: 폰 내장 음성 합성(다른 솔솔 게임과 같은 방식). 켜고 끄기 stairs.voice
-var VOICE={on:store('stairs.voice')!==false,v:null,ready:false};
-var MALE=/aaron|daniel|fred|alex\b|arthur|rishi|tom\b|evan|nathan|gordon|reed|rocko|eddy|ralph|oliver|male|david|mark|guy|george|james|ryan|christopher|eric|roger|brian/i,FEMALE=/female|samantha|karen|moira|tessa|victoria|kate|serena|susan|zira|hazel|aria|jenny|libby|sonia|martha|catherine|nicky|allison|ava|zoe/i;
-function pickVoice(){if(!window.speechSynthesis)return null;var vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang);});if(!vs.length)return null;
-  function sc(v){var s=0;if(MALE.test(v.name))s+=10;if(FEMALE.test(v.name))s-=20;if(/en[-_]US/i.test(v.lang))s+=2;if(/enhanced|premium|neural|natural/i.test(v.name))s+=3;if(v.localService)s+=1;return s;}
-  vs.sort(function(a,b){return sc(b)-sc(a);});return vs[0];}
-if(window.speechSynthesis){VOICE.v=pickVoice();try{speechSynthesis.addEventListener('voiceschanged',function(){VOICE.v=pickVoice();});}catch(e){}}
-document.addEventListener('pointerdown',function(){if(VOICE.ready||!window.speechSynthesis)return;VOICE.ready=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}},{passive:true});
-var SAY={'Good!':'Goood!','Nice!':'Niice!','Great!':'Greeat!','Super star!':'Super star!','New record!':'New record!'};
+// 감탄 음성: 재미나이 음성(신난 아나운서). 큰 칭찬엔 짧은 함성을 먼저. 켜고 끄기 stairs.voice
+var VOICE={on:store('stairs.voice')!==false};
 function sayPraise(text,power){
-  if(!VOICE.on||!window.speechSynthesis)return;
-  try{
-    speechSynthesis.cancel();if(!VOICE.v)VOICE.v=pickVoice();
-    var lift=VOICE.v&&MALE.test(VOICE.v.name)?0:-.4;
-    function mk(s,p,r){var u=new SpeechSynthesisUtterance(s);if(VOICE.v){u.voice=VOICE.v;u.lang=VOICE.v.lang;}else u.lang='en-US';u.pitch=Math.max(.1,Math.min(2,p+lift));u.rate=r;u.volume=1;return u;}
-    if(power>=4){var H=['Oh yeah!','Whoa!','Wow!'];speechSynthesis.speak(mk(H[Math.floor(Math.random()*H.length)],1.8,1.3));}
-    speechSynthesis.speak(mk(SAY[text]||text,1.5+power*.07,Math.min(1.3,1.12+power*.03)));
-  }catch(e){}
+  if(!VOICE.on)return;
+  var list=[];if(power>=4){var H=['Oh yeah!','Whoa!','Wow!'];list.push(H[Math.floor(Math.random()*H.length)]);}
+  list.push(text);SND.say(list,{rate:1+Math.min(power,6)*.015});
 }
 function paintVoice(){var b=$('voiceBtn');b.setAttribute('aria-pressed',VOICE.on);b.setAttribute('aria-label',VOICE.on?'음성 끄기':'음성 켜기');}
-$('voiceBtn').onclick=function(){VOICE.on=!VOICE.on;store('stairs.voice',VOICE.on);paintVoice();if(VOICE.on)sayPraise("Let's go!",3);else if(window.speechSynthesis)speechSynthesis.cancel();};
+$('voiceBtn').onclick=function(){VOICE.on=!VOICE.on;store('stairs.voice',VOICE.on);paintVoice();if(VOICE.on)sayPraise("Let's go!",3);else SND.stopVoice();};
 paintVoice();
 
-// ---------- 배경음악: 캐릭터마다 다른 신나는 곡(직접 만든 곡, 파일 없음). 높이 올라갈수록 빨라진다 ----------
-// mel: 8마디 × 8칸(8분음표), MIDI 음(0 = 쉼). root: 마디별 베이스 근음, third: 화음 3도(4 장조 / 3 단조)
-// bass: oct(옥타브 통통) drive(락 8비트) oompah(폴카 쿵짝) funk(펑키) disco(디스코) / drum: pop rock polka disco chip funk
+// ---------- 배경음악: 캐릭터마다 다른 신나는 곡(재미나이로 만든 곡, 반복 구간을 이음새 없이 잘라 둠). 높이 올라갈수록 빨라진다 ----------
 var TUNES={
-  bunny:{nm:'깡총 팝',bpm:132,lead:'square',lv:.2,sus:1.5,bass:'oct',drum:'pop',root:[48,43,45,41,48,43,41,43],mel:[
-    [72,76,79,76,84,79,76,79],[71,74,79,74,83,79,74,79],[72,76,81,76,84,81,76,81],[72,77,81,77,84,81,77,81],
-    [84,0,83,81,79,0,76,0],[74,0,79,0,83,81,79,0],[77,79,81,84,81,79,77,76],[74,76,77,79,83,0,86,0]]},
-  cat:{nm:'냥냥 펑키',bpm:122,lead:'sawtooth',lv:.09,sus:1.2,swing:.18,bass:'funk',drum:'funk',root:[45,45,41,43,45,45,41,40],third:[3,3,4,4,3,3,4,4],mel:[
-    [69,0,72,74,0,76,0,74],[72,0,69,0,67,69,0,0],[77,0,76,74,0,72,0,74],[76,0,74,0,71,0,67,0],
-    [81,0,79,76,0,79,0,81],[84,0,81,0,79,76,0,0],[77,79,81,0,79,77,76,74],[76,0,0,80,0,83,0,0]]},
-  bear:{nm:'곰곰 폴카',bpm:140,lead:'triangle',lv:.4,sus:1.3,bass:'oompah',drum:'polka',root:[41,48,41,46,41,48,48,41],mel:[
-    [72,0,69,0,72,74,72,69],[70,0,67,0,70,72,70,67],[69,72,77,0,76,74,72,0],[74,0,70,0,77,0,74,0],
-    [72,0,77,0,81,0,79,77],[76,0,79,0,77,76,74,72],[70,72,74,76,77,76,74,70],[69,0,72,0,77,0,0,0]]},
-  chick:{nm:'삐약 칩튠',bpm:150,lead:'square',lv:.13,sus:1.2,arp:true,bass:'oct',drum:'chip',root:[43,50,40,48,43,50,48,50],third:[4,4,3,4,4,4,4,4],mel:[
-    [79,83,86,83,91,86,83,86],[78,81,86,81,90,86,81,86],[79,83,88,83,91,88,83,88],[79,84,88,84,91,88,84,88],
-    [91,0,90,88,86,0,83,0],[86,0,90,0,93,91,90,0],[88,86,84,83,84,86,88,91],[90,0,86,0,81,0,78,0]]},
-  puppy:{nm:'멍멍 록',bpm:144,lead:'sawtooth',lv:.1,sus:1.6,bass:'drive',drum:'rock',root:[40,48,43,50,40,48,50,50],third:[3,4,4,4,3,4,4,4],mel:[
-    [76,0,76,79,0,76,74,0],[72,0,72,76,0,79,0,0],[79,0,79,83,0,81,79,0],[78,0,74,0,78,0,81,0],
-    [83,0,83,0,81,79,76,0],[79,0,79,0,76,74,72,0],[74,76,78,81,78,76,74,78],[81,0,0,0,86,0,0,0]]},
-  panda:{nm:'대나무 디스코',bpm:126,lead:'triangle',lv:.38,sus:1.4,echo:true,bass:'disco',drum:'disco',root:[45,41,48,43,45,41,48,43],third:[3,4,4,4,3,4,4,4],mel:[
-    [81,0,79,76,79,0,76,74],[72,0,74,76,0,74,72,0],[76,0,79,81,84,0,81,79],[79,0,76,74,0,0,74,76],
-    [81,84,0,81,79,0,76,79],[77,0,76,74,72,0,69,72],[74,76,79,81,79,76,74,72],[74,0,79,0,76,0,0,0]]}
+  bunny:{nm:'깡총 팝',f:'bgm-bunny'},cat:{nm:'냥냥 펑키',f:'bgm-cat'},bear:{nm:'곰곰 폴카',f:'bgm-bear'},
+  chick:{nm:'삐약 칩튠',f:'bgm-chick'},puppy:{nm:'멍멍 록',f:'bgm-puppy'},panda:{nm:'대나무 디스코',f:'bgm-panda'}
 };
-var BGM={on:false,timer:0,step:0,next:0,master:null,noise:null,resume:false,cur:null};
-function m2f(m){return 440*Math.pow(2,(m-69)/12);}
-function bgmEnsure(){
-  unlockAudio();if(!actx)return false;
-  if(!BGM.master){BGM.master=actx.createGain();BGM.master.gain.value=.08;BGM.master.connect(actx.destination);}
-  if(!BGM.noise){var len=actx.sampleRate*.3,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=Math.random()*2-1;BGM.noise=buf;}
-  return true;
-}
-function bgmTone(freq,t,dur,type,vol){var o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=freq;o.connect(g);g.connect(BGM.master);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.start(t);o.stop(t+dur+.02);}
-function bgmNoise(t,dur,vol,hp){var s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=BGM.noise;f.type='highpass';f.frequency.value=hp;
-  s.connect(f);f.connect(g);g.connect(BGM.master);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.start(t);s.stop(t+dur+.02);}
-function bgmKick(t,v){var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
-  o.connect(g);g.connect(BGM.master);g.gain.setValueAtTime(v||.8,t);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.start(t);o.stop(t+.17);}
-function bgmSchedule(){
-  if(!BGM.on||!actx)return;
+var BGM={on:false,timer:0,resume:false};
+// 곡 고르기·빠르기: 캐릭터를 바꾸면 곡이 부드럽게 바뀌고, 오르는 동안 100층마다 조금씩 빨라진다(최대 1.25배)
+function bgmTick(){
+  if(!BGM.on)return;
+  SND.music((TUNES[CHAR]||TUNES.bunny).f);
   var playing=R.started&&R.alive&&!R.paused;
-  while(BGM.next<actx.currentTime+.2){
-    if(BGM.step%8===0&&BGM.cur!==CHAR){BGM.cur=CHAR;BGM.step=0;}   // 캐릭터를 바꾸면 마디 처음에서 곡이 바뀐다
-    var T=TUNES[BGM.cur]||TUNES.bunny,bpm=playing?T.bpm+Math.min(40,R.p*.1):T.bpm-20,sp=60/bpm/2;
-    var s=BGM.step%8,bar=Math.floor(BGM.step/8)%8,t=BGM.next+(s%2&&T.swing?sp*T.swing:0),n=T.mel[bar][s],r=T.root[bar],th=T.third?T.third[bar]:4;
-    // 멜로디
-    if(n){bgmTone(m2f(n),t,sp*T.sus,T.lead,T.lv);if(T.echo)bgmTone(m2f(n+12),t+sp*.5,sp*.6,'sine',.07);}
-    else if(T.arp)bgmTone(m2f(r+24+[0,th,7,12][s%4]),t,sp*.6,'square',.07);
-    // 베이스
-    if(T.bass==='oct')bgmTone(m2f(s%2?r+12:r),t,sp*.9,'triangle',.5);
-    else if(T.bass==='drive'){bgmTone(m2f(r),t,sp*.75,'triangle',.55);bgmTone(m2f(r+12),t,sp*.5,'square',.04);}
-    else if(T.bass==='oompah'){if(s%2===0)bgmTone(m2f(s%4?r+7:r),t,sp*1.1,'triangle',.55);else{bgmTone(m2f(r+12+th),t,sp*.5,'square',.05);bgmTone(m2f(r+19),t,sp*.5,'square',.05);}}
-    else if(T.bass==='funk'){var fb=[r,0,r+12,r,0,r+10,r+12,0][s];if(fb)bgmTone(m2f(fb),t,sp*.6,'triangle',.6);}
-    else if(T.bass==='disco')bgmTone(m2f(s%2?r+12:r),t,sp*(s%2?.6:.9),'triangle',s%2?.55:.4);
-    // 드럼
-    if(T.drum==='pop'){if(s%2===0)bgmKick(t);if(s===2||s===6)bgmNoise(t,.1,.28,1800);if(s%2)bgmNoise(t,.03,.13,7000);}
-    else if(T.drum==='rock'){if(s===0||s===3||s===4)bgmKick(t,.9);if(s===2||s===6)bgmNoise(t,.14,.4,1400);bgmNoise(t,.03,.1,8000);}
-    else if(T.drum==='polka'){if(s%2===0)bgmKick(t,.6);else bgmNoise(t,.05,.18,3000);}
-    else if(T.drum==='disco'){if(s%2===0)bgmKick(t,.85);else bgmNoise(t,.09,.2,6000);if(s===2||s===6)bgmNoise(t,.08,.25,1500);}
-    else if(T.drum==='chip'){if(s===0||s===4)bgmKick(t,.7);if(s===2||s===6)bgmNoise(t,.06,.25,2500);if(s%2)bgmNoise(t,.02,.12,9000);}
-    else if(T.drum==='funk'){if(s===0||s===3||s===5)bgmKick(t,.8);if(s===2||s===6)bgmNoise(t,.1,.32,1600);bgmNoise(t,.025,s%2?.1:.06,8000);}
-    BGM.step++;BGM.next+=sp;
-  }
+  SND.musicRate(playing?1+Math.min(.25,R.p*.0008):1);
 }
-function bgmStart(){if(!bgmEnsure())return;BGM.on=true;BGM.step=0;BGM.next=actx.currentTime+.08;clearInterval(BGM.timer);BGM.timer=setInterval(bgmSchedule,25);bgmSchedule();paintMusic();}
-function bgmStop(){BGM.on=false;clearInterval(BGM.timer);BGM.timer=0;paintMusic();}
+function bgmStart(){BGM.on=true;bgmTick();clearInterval(BGM.timer);BGM.timer=setInterval(bgmTick,250);paintMusic();}
+function bgmStop(){BGM.on=false;clearInterval(BGM.timer);BGM.timer=0;SND.stopMusic();paintMusic();}
 function paintMusic(){var b=$('musicBtn');b.setAttribute('aria-pressed',BGM.on);b.setAttribute('aria-label',BGM.on?'배경음악 끄기':'배경음악 켜기');}
 $('musicBtn').onclick=function(){if(BGM.on){bgmStop();store('stairs.music',false);}else{bgmStart();store('stairs.music',true);}};
 // 기본은 켜짐: 처음 누를 때 시작(iOS 는 사용자가 만져야 소리가 남). 화면을 떠나면 멈추고 돌아오면 다시
@@ -763,7 +701,7 @@ function openChars(){
 function pickChar(k){
   if(!CHARS[k])return;CHAR=k;store('stairs.char',k);paintChar();
   Array.prototype.forEach.call($('chars').children,function(b){b.setAttribute('aria-pressed',b.dataset.ch===k);});
-  unlockAudio();if(actx){try{note(784,0,.08,'triangle',.15);note(1175,.06,.14,'triangle',.12);}catch(err){}}
+  unlockAudio();SND.sfx('xylo',{midi:91,vol:.45});SND.sfx('xylo',{midi:98,vol:.4,at:.06});
 }
 function closeChars(){if(!store('stairs.char'))store('stairs.char',CHAR);charBg.hidden=true;$('charBtn').focus();var nm=CHARS[CHAR].nm,jo=(nm.charCodeAt(nm.length-1)-0xAC00)%28?'이랑':'랑';toast(CHARS[CHAR].em+' '+nm+jo+' 같이 올라가요! ♪ '+TUNES[CHAR].nm);}
 $('chars').addEventListener('click',function(e){var b=e.target.closest('.ccard');if(b)pickChar(b.dataset.ch);});

@@ -336,7 +336,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
         <li><b>빠르게</b>: 지난번에 줄을 지운 뒤 <b>3초 안에</b> 또 지우면 추가 점수 +10, 계속 빠르게 지우면 +20, +30…으로 커져요.</li>
         <li>판을 완전히 비우면 <b>+300점</b>과 함께 <b>피버 타임</b>이 시작돼요. <b>10초 동안 모든 점수가 2배</b>이고, 판 테두리가 무지개로 빛나요. 피버 중에 또 비우면 다시 10초.</li>
         <li>줄을 지울 때 뜨는 숫자 아래에 연속·빠르게·피버 중 무엇을 받았는지 보여요.</li>
-        <li>점수 옆 <b>♪</b> 버튼으로 신나는 배경음악을 켜고 끌 수 있어요(직접 만든 곡이라 저작권 걱정 없어요). 피버 타임에는 빨라져요.</li>
+        <li>점수 옆 <b>♪</b> 버튼으로 신나는 배경음악을 켜고 끌 수 있어요(재미나이로 만든 곡이에요). 피버 타임에는 빨라져요.</li>
         <li>점수 옆 <b>스피커</b> 버튼은 감탄 음성이에요. Great!·Perfect! 같은 감탄을 신나게 외쳐 줘요.</li>
         <li>줄이 지워질 때 효과음이 나요. 많이 지울수록 음이 늘고, 연속일수록 높아져요(아이폰 무음 모드에서는 안 들려요).</li></ul></section>
       <section><h3>친구와 하기 (2명)</h3><ul>
@@ -354,6 +354,8 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
+<script src="../common/sound-map.js?v=1"></script>
+<script src="../common/sound.js?v=1"></script>
 <script src="../common/cloud.js?v=3" data-game="block"></script>
 <script src="engine.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -363,7 +365,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 'use strict';
 
 var E=BlockEngine(),N=E.N;
-var VERSION='11.14-12';
+var VERSION='12.05-1';
 var RESCUE_MAX=3;   // 초급 혼자 하기 구조 블록 횟수
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
@@ -696,110 +698,31 @@ function plusAt(list,text,sub,mini){
   el.style.left=Math.min(80,Math.max(20,x))+'%';el.style.top=y+'%';
   $('fx').appendChild(el);setTimeout(function(){el.remove();},1000);
 }
-// ---------- 효과음: 소리 파일 없이 Web Audio. iOS 는 첫 터치 뒤에만 소리가 나서 그때 준비한다 ----------
-var actx=null;
-function unlockAudio(){
-  try{
-    if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();}
-    if(actx.state==='suspended')actx.resume();
-  }catch(e){}
-}
-['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true});});
-function note(freq,at,dur,type,vol){
-  var t=actx.currentTime+at,o=actx.createOscillator(),g=actx.createGain();
-  o.type=type||'triangle';o.frequency.value=freq;o.connect(g);g.connect(actx.destination);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.22,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.start(t);o.stop(t+dur+.03);
-}
-// 내려놓을 때 "띵띵": 종소리 같은 높은 음 두 번(두 번째가 4도 위). 배경음악과 같은 C장조 5음계에서 블록 크기로 음을 고른다
+// ---------- 효과음·배경음악·감탄 음성: 재미나이로 만든 소리 파일(../common/sounds, ../common/sound.js) ----------
+// 음이 있는 효과음은 실로폰·종 소리 하나를 재생 속도로 음높이만 바꿔 쓴다(콤보가 오를수록 음이 올라가는 것은 그대로)
+var SND=window.SolsolSound||{sfx:function(){},say:function(){},music:function(){},stopMusic:function(){},musicRate:function(){},stopVoice:function(){},preload:function(){}};
+function unlockAudio(){SND.unlock&&SND.unlock();}
+// 내려놓을 때 "띵띵": 실로폰 두 번(두 번째가 4도 위). C장조 5음계에서 블록 크기로 음을 고른다
 var PENTA=[72,74,76,79,81,84];
-function bell(freq,at,vol){
-  var t=actx.currentTime+at,o=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain(),g2=actx.createGain();
-  o.type='sine';o.frequency.value=freq;o2.type='sine';o2.frequency.value=freq*2.76;g2.gain.value=.25;   // 종소리 배음
-  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(actx.destination);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.35);
-  o.start(t);o2.start(t);o.stop(t+.38);o2.stop(t+.38);
-}
 function placeSound(cellsN){
-  unlockAudio();if(!actx)return;
-  try{
-    var m=PENTA[Math.min(PENTA.length-1,Math.max(0,(cellsN||1)-1))];
-    bell(m2f(m),0,.2);bell(m2f(m+5),.085,.2);
-  }catch(e){}
+  var m=PENTA[Math.min(PENTA.length-1,Math.max(0,(cellsN||1)-1))]+12;
+  SND.sfx('xylo',{midi:m,vol:.55});SND.sfx('xylo',{midi:m+5,vol:.55,at:.085});
 }
-// 줄이 지워질 때 "띠리링": 줄이 많을수록 음이 늘고, 연속일수록 음이 높아진다. 판을 비우면 짧은 팡파르
+// 줄이 지워질 때 "띠리링": 줄이 많을수록 음이 늘고, 연속(콤보)일수록 5음계로 한 칸씩 올라간다. 콤보가 크면 반짝 소리, 판을 비우면 팡파르
 function clearSound(lines,combo,bright,perfect){
-  unlockAudio();if(!actx)return;
-  try{
-    // 점점 고조: 콤보(연속으로 지운 줄 수)마다 5음계로 한 칸씩 올라간다(15칸까지). 줄 수만큼 음을 더 쌓고, 콤보가 크면 위로 쓸어 올리는 소리
-    var PS=[0,2,4,7,9],cs=Math.min(Math.max(combo-1,0),15),semi=Math.floor(cs/5)*12+PS[cs%5];
-    var base=392*Math.pow(2,semi/12),steps=[0,4,7,12,16,19,24];
-    var n=Math.min(lines+2,steps.length);
-    for(var k=0;k<n;k++)note(base*Math.pow(2,steps[k]/12),k*.055,.24,'triangle',.18+Math.min(cs,10)*.006);
-    if(cs>=4){var t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sawtooth';
-      o.frequency.setValueAtTime(base,t);o.frequency.exponentialRampToValueAtTime(base*4,t+n*.055+.15);o.connect(g);g.connect(actx.destination);
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03+Math.min(cs,12)*.004,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+n*.055+.2);o.start(t);o.stop(t+n*.055+.25);}
-    note(base*4,n*.055,.3,'sine',bright?.12:.07);   // 끝에 반짝
-    if(perfect){[0,4,7,12].forEach(function(s,k){note(523.25*Math.pow(2,s/12),.35+k*.09,.5,'square',.06);});note(1046.5,.75,.9,'triangle',.18);}
-  }catch(e){}
+  var PS=[0,2,4,7,9],cs=Math.min(Math.max(combo-1,0),10),semi=Math.min(24,Math.floor(cs/5)*12+PS[cs%5]);
+  var base=79+semi,steps=[0,4,7,12,16],n=Math.min(lines+2,steps.length);
+  for(var k=0;k<n;k++)SND.sfx('xylo',{midi:Math.min(110,base+steps[k]),at:k*.055,vol:.5+Math.min(cs,10)*.02});
+  if(cs>=4)SND.sfx('sparkle',{rate:1+Math.min(cs,12)*.03,vol:.4+Math.min(cs,12)*.03});
+  SND.sfx('bell',{midi:Math.min(108,base+12),at:n*.055,vol:bright?.5:.3});   // 끝에 반짝
+  if(perfect)SND.sfx('fanfare',{at:.35,vol:.9});
 }
 
-// ---------- 배경음악: 직접 만든 신나는 8비트 곡(저작권 걱정 없음, 파일 없음) ----------
-// C–G–Am–F 8마디 반복. 멜로디(사각파)·베이스(삼각파)·킥·스네어·하이햇. 피버 중엔 빨라진다. 기본은 꺼짐
-var BGM={on:false,timer:0,step:0,next:0,master:null,noise:null};
-function m2f(m){return 440*Math.pow(2,(m-69)/12);}
-// 16분음표 단위 한 마디 16칸, 숫자는 MIDI 음(0 = 쉼)
-var MEL=[
-  [76,0,79,0,84,0,79,0,81,0,79,0,76,0,74,0],   // C
-  [74,0,79,0,83,0,86,0,83,0,0,0,79,0,0,0],     // G
-  [72,0,76,0,81,0,76,0,84,0,83,0,81,0,76,0],   // Am
-  [77,0,81,0,84,0,81,0,79,0,77,0,76,0,74,0],   // F
-  [76,76,0,79,0,84,0,0,86,0,84,0,79,0,0,0],    // C
-  [83,0,86,0,91,0,0,0,89,0,86,0,83,0,0,0],     // G
-  [81,0,84,0,88,0,84,0,77,0,81,0,84,0,89,0],   // Am → F
-  [79,0,0,0,86,0,0,0,79,0,83,0,86,0,0,0]       // G 돌아가기
-];
-var ROOT=[48,43,45,41,48,43,45,43];   // 마디별 베이스 근음
-function bgmEnsure(){
-  unlockAudio();if(!actx)return false;
-  if(!BGM.master){BGM.master=actx.createGain();BGM.master.gain.value=.11;BGM.master.connect(actx.destination);}
-  if(!BGM.noise){var len=actx.sampleRate*.3,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=Math.random()*2-1;BGM.noise=buf;}
-  return true;
-}
-function bgmTone(freq,t,dur,type,vol){
-  var o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=freq;o.connect(g);g.connect(BGM.master);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.start(t);o.stop(t+dur+.02);
-}
-function bgmNoise(t,dur,vol,hp){
-  var s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=BGM.noise;f.type='highpass';f.frequency.value=hp;
-  s.connect(f);f.connect(g);g.connect(BGM.master);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.start(t);s.stop(t+dur+.02);
-}
-function bgmKick(t){
-  var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
-  o.connect(g);g.connect(BGM.master);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.18);
-}
-function bgmSchedule(){
-  if(!BGM.on||!actx)return;
-  var bpm=feverLeft()>0?168:140,sp=60/bpm/4;   // 16분음표 길이
-  while(BGM.next<actx.currentTime+.15){
-    var t=BGM.next,bar=Math.floor(BGM.step/16)%8,s=BGM.step%16,n=MEL[bar][s];
-    if(n)bgmTone(m2f(n+(feverLeft()>0?12:0)),t,sp*1.8,'square',.32);
-    var r=ROOT[bar],bl=[r,0,r,0,r+7,0,r,0,r,0,r+12,0,r+7,0,r,0][s];
-    if(bl)bgmTone(m2f(bl),t,sp*1.6,'triangle',.55);
-    if(s%4===0)bgmKick(t);
-    if(s===4||s===12)bgmNoise(t,.12,.35,1800);
-    if(s%4===2)bgmNoise(t,.04,.18,7000);
-    BGM.step++;BGM.next+=sp;
-  }
-}
-function bgmStart(){
-  if(!bgmEnsure())return;
-  BGM.on=true;BGM.step=0;BGM.next=actx.currentTime+.08;
-  clearInterval(BGM.timer);BGM.timer=setInterval(bgmSchedule,25);bgmSchedule();
-}
-function bgmStop(){BGM.on=false;clearInterval(BGM.timer);BGM.timer=0;}
+// ---------- 배경음악: 재미나이로 만든 신나는 곡(반복 구간을 이음새 없이 잘라 둠). 피버 중엔 빨라진다. 기본은 꺼짐 ----------
+var BGM={on:false,resume:false,timer:0};
+function bgmRate(){SND.musicRate(feverLeft()>0?1.12:1);}
+function bgmStart(){BGM.on=true;SND.music('bgm-block');bgmRate();clearInterval(BGM.timer);BGM.timer=setInterval(bgmRate,250);}
+function bgmStop(){BGM.on=false;clearInterval(BGM.timer);BGM.timer=0;SND.stopMusic();}
 function paintMusic(){var b=$('musicBtn');b.setAttribute('aria-pressed',BGM.on);b.setAttribute('aria-label',BGM.on?'배경음악 끄기':'배경음악 켜기');}
 $('musicBtn').onclick=function(){
   if(BGM.on){bgmStop();store('block.music',false);}else{bgmStart();store('block.music',true);}
@@ -809,63 +732,22 @@ $('musicBtn').onclick=function(){
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(BGM.on){bgmStop();BGM.resume=true;}}else if(BGM.resume){BGM.resume=false;bgmStart();paintMusic();}});
 if(store('block.music')){document.addEventListener('pointerdown',function once(e){if(e.target.closest&&e.target.closest('#musicBtn'))return;document.removeEventListener('pointerdown',once);if(!BGM.on){bgmStart();paintMusic();}},{passive:true});}
 paintMusic();
-// ---------- 감탄 음성: 폰에 들어 있는 음성 합성(speechSynthesis, 파일·저작권 없음). 영어 남자 목소리로 아나운서처럼 길게 끌며("그뤠에에잇!") ----------
-// 짧고 힘찬 철자(SAY) + 빠른 속도·높은 음 + 앞 함성, 큰 감탄엔 환호 소리. iOS 는 처음 말하기를 터치 안에서 해야 해서 첫 터치 때 소리 없는 문장을 한 번 말해 둔다. 켜고 끄기 block.voice(기본 켜짐)
-var VOICE={on:store('block.voice')!==false,v:null,ready:false};
-// 짧고 힘차게: 모음은 살짝만 늘린다(많이 늘리면 힘들고 지친 목소리처럼 들렸다)
-var SAY={'Great!':'Greeat!','Nice!':'Niice!','Excellent!':'Excellent!','Superb!':'Superb!','Amazing!':'Amaazing!','Brilliant!':'Brilliant!',
-  'Fantastic!':'Fantaastic!','Incredible!':'Incredible!','Legendary!':'Legendary!','Unstoppable!':'Unstoppable!','Perfect!':'Perfect!','Spotless!':'Spotless!',
-  'Comeback!':'Comeback!','Take the Lead!':'Take the lead!','New Record!':'New record!','Nice Save!':'Nice save!','Phew!':'Phew!','Clutch!':'Clutch!',
-  'Double!':'Double!','Two Lines!':'Two lines!','Triple!':'Triple!','Quadruple!':'Quadruple!','Unreal!':'Unreal!','Speedy!':'Speedy!','Lightning!':'Lightning!','Rapid Fire!':'Rapid fire!',
-  'Genius!':'Genius!','Tight Squeeze!':'Tight squeeze!','Big Brain!':'Big brain!','Perfect Fit!':'Perfect fit!','Puzzle Master!':'Puzzle master!','Nice Fit!':'Nice fit!','Snug!':'Snug!',
-  'On Fire!':'On fire!','Hot Streak!':'Hot streak!',"Let's go!":"Let's go!"};
-var MALE=/aaron|daniel|fred|alex\b|arthur|rishi|tom\b|evan|nathan|gordon|reed|rocko|eddy|ralph|oliver|male|david|mark|guy|george|james|ryan|christopher|eric|roger|brian/i,FEMALE=/female|samantha|karen|moira|tessa|victoria|kate|serena|susan|zira|hazel|aria|jenny|libby|sonia|martha|catherine|nicky|allison|ava|zoe/i;
-function pickVoice(){
-  if(!window.speechSynthesis)return null;
-  var vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang);});
-  if(!vs.length)return null;
-  function score(v){var s=0;if(MALE.test(v.name))s+=10;if(FEMALE.test(v.name))s-=20;if(/en[-_]US/i.test(v.lang))s+=2;if(/enhanced|premium|neural|natural/i.test(v.name))s+=3;if(v.localService)s+=1;return s;}
-  vs.sort(function(a,b){return score(b)-score(a);});
-  return vs[0];
-}
-if(window.speechSynthesis){VOICE.v=pickVoice();try{speechSynthesis.addEventListener('voiceschanged',function(){VOICE.v=pickVoice();});}catch(e){}}
-function unlockVoice(){
-  if(VOICE.ready||!window.speechSynthesis)return;VOICE.ready=true;
-  try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}
-}
-document.addEventListener('pointerdown',unlockVoice,{passive:true});
-// 관중 환호 비슷한 소리: 잡음을 사람 목소리 대역으로 걸러 부풀었다 사라지게(파일 없음). 큰 감탄 때 음성 뒤에 깔린다
-function cheer(power){
-  unlockAudio();if(!actx)return;
-  try{
-    var t=actx.currentTime,len=1.1,buf=actx.createBuffer(1,Math.floor(actx.sampleRate*len),actx.sampleRate),d=buf.getChannelData(0);
-    for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/actx.sampleRate*2*Math.PI*(9+Math.random()*4)));
-    var src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();src.buffer=buf;
-    bp.type='bandpass';bp.frequency.setValueAtTime(900,t);bp.frequency.linearRampToValueAtTime(1500,t+.4);bp.Q.value=.8;
-    src.connect(bp);bp.connect(g);g.connect(actx.destination);
-    var v=.05+power*.012;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.18);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-    src.start(t);src.stop(t+len);
-  }catch(e){}
-}
+// ---------- 감탄 음성: 재미나이 음성(신난 아나운서 목소리) ----------
+// 세기 2 이상이면 짧은 함성(Woo!·Oh yeah!)을 먼저, 이어서 감탄. 세질수록 살짝 빠르고 높게. 큰 감탄엔 관중 환호. 켜고 끄기 block.voice(기본 켜짐)
+var VOICE={on:store('block.voice')!==false};
+function cheer(power){SND.sfx('cheer',{vol:.25+power*.07});}
 function sayPraise(text,power){
-  if(!VOICE.on||!window.speechSynthesis)return;
-  try{
-    speechSynthesis.cancel();
-    if(!VOICE.v)VOICE.v=pickVoice();
-    var male=VOICE.v&&MALE.test(VOICE.v.name),lift=male?0:-.4;   // 남자 목소리를 못 찾으면 낮춰서 남자처럼
-    function mk(s,pitch,rate){var u=new SpeechSynthesisUtterance(s);if(VOICE.v){u.voice=VOICE.v;u.lang=VOICE.v.lang;}else u.lang='en-US';
-      u.pitch=Math.max(.1,Math.min(2,pitch+lift));u.rate=rate;u.volume=1;return u;}
-    // 신나게: 앞에 짧은 함성("Woo!", "Oh yeah!")을 빠르고 높게, 이어서 짧고 힘찬 감탄을 높은 음·빠른 속도로. 세질수록 음이 올라간다(고조)
-    if(power>=2){var HYPE=power>=5?['Oh yeah!','Boom!','Whoa!','Yeah!']:['Woo!','Yeah!','Wow!','Hey!'];
-      speechSynthesis.speak(mk(HYPE[Math.floor(Math.random()*HYPE.length)],1.7+power*.04,1.3));}
-    speechSynthesis.speak(mk(SAY[text]||text,1.5+power*.07,Math.min(1.3,1.12+power*.03)));
-    if(power>=4)cheer(power);
-  }catch(e){}
+  if(!VOICE.on)return;
+  var list=[];
+  if(power>=2){var HYPE=power>=5?['Oh yeah!','Boom!','Whoa!','Yeah!']:['Woo!','Yeah!','Wow!','Hey!'];list.push(HYPE[Math.floor(Math.random()*HYPE.length)]);}
+  list.push(text);
+  SND.say(list,{rate:1+Math.min(power,6)*.015});
+  if(power>=4)cheer(power);
 }
 function paintVoice(){var b=$('voiceBtn');b.setAttribute('aria-pressed',VOICE.on);b.setAttribute('aria-label',VOICE.on?'감탄 음성 끄기':'감탄 음성 켜기');}
 $('voiceBtn').onclick=function(){
   VOICE.on=!VOICE.on;store('block.voice',VOICE.on);paintVoice();
-  if(VOICE.on)sayPraise("Let's go!",3);else if(window.speechSynthesis)speechSynthesis.cancel();
+  if(VOICE.on)sayPraise("Let's go!",3);else SND.stopVoice();
 };
 paintVoice();
 
@@ -940,17 +822,9 @@ function praise(ctx){
     setTimeout(function(){fx.querySelectorAll('.star').forEach(function(x){x.remove();});},1050);
   }
   if(navigator.vibrate){try{navigator.vibrate(power>=4?[35,40,25+power*12]:[30,30,30]);}catch(e){}}
-  // 쿵(낮은 음이 떨어짐) + 세기만큼 올라가는 반짝
-  if(actx){
-    try{
-      var tt=actx.currentTime+.28,o=actx.createOscillator(),g=actx.createGain();
-      o.type='sine';o.frequency.setValueAtTime(150,tt);o.frequency.exponentialRampToValueAtTime(45,tt+.25);
-      o.connect(g);g.connect(actx.destination);
-      g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.45,tt+.01);g.gain.exponentialRampToValueAtTime(.0001,tt+.32);
-      o.start(tt);o.stop(tt+.35);
-      [0,4,7,12,16,19].slice(0,2+Math.ceil(power/1.5)).forEach(function(s,k){note(1046.5*Math.pow(2,s/12),.34+k*.05,.2,'sine',.08);});
-    }catch(e){}
-  }
+  // 쿵 + 세기만큼 올라가는 종소리
+  SND.sfx('boom',{at:.28,vol:.5+power*.06});
+  [0,4,7,12,16,19].slice(0,2+Math.ceil(power/1.5)).forEach(function(s,k){SND.sfx('bell',{midi:96+s,at:.34+k*.05,vol:.25});});
 }
 function ribbon(text,cls){
   var r=document.createElement('div');r.className='ribbon'+(cls?' '+cls:'');r.innerHTML='<span>'+esc(text)+'</span>';

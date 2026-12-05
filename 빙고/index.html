@@ -366,6 +366,8 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
+<script src="../common/sound-map.js?v=1"></script>
+<script src="../common/sound.js?v=1"></script>
 <script src="../common/cloud.js?v=3" data-game="bingo"></script>
 <script src="engine.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -380,7 +382,7 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
 var MAX_PLAYERS=6;
-var VERSION='11.08-4';   // 고칠 때마다 올린다. 친구 탭 맨 아래에 보여서 폰이 새 버전인지 확인할 수 있다
+var VERSION='12.05-1';   // 고칠 때마다 올린다. 친구 탭 맨 아래에 보여서 폰이 새 버전인지 확인할 수 있다
 var BOT_NAMES=['토리','모모','콩이','보리','찰떡'];
 var LEVEL_NAMES=['쉬움','보통','어려움'];
 var COLORS=['#58B030','#2E9BD6','#E0533D','#F2A93B','#9B6BD6','#1AA39A'];
@@ -698,27 +700,11 @@ function showResultCard(){
 }
 
 // ---------- 이펙트 ----------
-// 띵동: 소리 파일 없이 Web Audio 로 초인종 두 음(미 → 도). iOS 는 한 번 화면을 만진 뒤에야 소리를 낼 수 있어서 첫 터치 때 준비한다
-var actx=null;
-function unlockAudio(){
-  try{
-    if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();}
-    if(actx.state==='suspended')actx.resume();
-  }catch(e){}
-}
-['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true});});
-function tone(freq,at,dur,vol){
-  var t=actx.currentTime+at,g=actx.createGain(),o=actx.createOscillator(),o2=actx.createOscillator(),g2=actx.createGain();
-  o.type='sine';o.frequency.value=freq;o2.type='sine';o2.frequency.value=freq*2.01;g2.gain.value=.22;
-  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(actx.destination);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.38,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
-}
-function dingdong(){
-  unlockAudio();if(!actx)return;
-  try{tone(659.25,0,1.1);tone(523.25,.45,1.5);}catch(e){}
-}
-
+// 띵동: 재미나이로 만든 종소리로 초인종 두 음(미 → 도). 소리 파일·재생은 ../common/sound.js
+var SND=window.SolsolSound||{sfx:function(){}};
+function unlockAudio(){SND.unlock&&SND.unlock();}
+function f2m(f){return 69+12*Math.log(f/440)/Math.LN2;}
+function dingdong(){SND.sfx('bell',{midi:88,vol:.7});SND.sfx('bell',{midi:84,at:.45,vol:.7});}
 // 공 색은 실제 빙고처럼 B·I·N·G·O 칸(1~5, 6~10 …)마다 다르게
 var BALL_COLORS=['#2E9BD6','#E0533D','#D9DCD2','#58B030','#F2A93B'];
 function ballColor(n){return BALL_COLORS[Math.min(4,Math.floor((n-1)/5))];}
@@ -803,10 +789,9 @@ function candyRain(){
   }
   document.body.appendChild(r);setTimeout(function(){r.remove();},3400);
 }
-// 뾰로롱: 실로폰 같은 짧은 음 몇 개(줄 완성·승리)
+// 뾰로롱: 재미나이로 만든 실로폰 소리를 음높이만 바꿔 몇 개(줄 완성·승리)
 function chime(freqs,gap,dur){
-  unlockAudio();if(!actx)return;
-  try{freqs.forEach(function(f,k){tone(f,k*gap,dur,.2);});}catch(e){}
+  freqs.forEach(function(f,k){SND.sfx('xylo',{midi:f2m(f),at:k*gap,vol:.5});});
 }
 function ribbon(text,cls){
   var r=document.createElement('div');r.className='ribbon'+(cls?' '+cls:'');r.innerHTML='<span>'+esc(text)+'</span>';
