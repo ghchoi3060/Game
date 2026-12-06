@@ -93,6 +93,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .hud{display:flex;align-items:center;gap:8px}
 .hud .nm{flex:1;min-width:0;font-weight:800;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud .sc{font-family:var(--f-display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;line-height:1}
+.hud .sc.fever{color:#FFD24D;text-shadow:0 0 10px rgba(255,126,182,.9)}
 .prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF7EB6,#FFC94D,#5FE0B5,#6FB8FF)}
 .stage{position:relative;flex:1;min-height:300px;border-radius:18px;overflow:hidden;box-shadow:0 4px 0 var(--shade);background:#1B1640;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -204,7 +205,8 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
           <li><b>긴 노트</b>: 꼬리가 달린 노트는 누른 채로 꼬리가 끝날 때까지 손을 떼지 마세요.</li>
           <li><b>동시 노트</b>: 두 줄에 같이 오면 두 손가락으로 함께 눌러요.</li>
           <li>판정: <b>PERFECT</b>(딱 맞음) → <b>GREAT</b> → <b>GOOD</b> → <b>MISS</b>(놓침). MISS 가 나면 콤보가 끊겨요.</li>
-          <li>점수는 100만 점 만점. 등급은 S+·S·A·B·C·D. 하나도 안 놓치면 <b>FULL COMBO</b>, 전부 PERFECT 면 <b>ALL PERFECT</b>!</li>
+          <li>점수: 하나도 안 놓치면 100만 점. 등급(S+·S·A·B·C·D)은 이 점수로 정해요. 하나도 안 놓치면 <b>FULL COMBO</b>, 전부 PERFECT 면 <b>ALL PERFECT</b>!</li>
+          <li><b>피버 타임</b>: 콤보 50 을 넘기면 피버 타임! 화면이 바뀌고 맞출 때마다 점수가 <b>2배</b>예요. MISS 가 나면 끝나요. (피버 점수는 덤이라 등급에는 안 들어가요)</li>
         </ul>
       </section>
       <section>
@@ -244,7 +246,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.06-2';
+var VERSION='12.06-3';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -270,6 +272,7 @@ var LANE_COL=['#FF7EB6','#FFC94D','#5FE0B5','#6FB8FF'],LANE_DEEP=['#C2427F','#C9
 var RANK_COL={'S+':'#FF4FA3','S':'#F29B1D','A':'#58B030','B':'#2E9BD6','C':'#8E5BE8','D':'#8A8F99'};
 var J={p:.045,g:.09,o:.135};   // 판정 창(초): PERFECT / GREAT / GOOD, 그 밖은 MISS
 var PTS={p:1,g:.7,o:.35,m:0};
+var FEVER_AT=50;   // 콤보가 이만큼 되면 피버 타임(점수 2배), MISS 가 나면 끝
 
 var set=Object.assign({speed:2.5,offset:0,tap:true,voice:true},store('rhythm.set')||{});
 var sel=Object.assign({song:SONGS[0].id,diff:'easy'},store('rhythm.sel')||{});
@@ -354,7 +357,7 @@ function tapSound(l,hit){if(!set.tap)return;var s=songOf(G.id)||SONGS[0];SND.sfx
 // notes[i] = {t:초, l:줄, h:롱노트 길이(초), st:0 대기·1 맞춤·2 놓침·3 누르는 중, e:끝(초)}
 var G={on:false,id:null,diff:null,m:null,notes:[],src:null,gain:null,start:0,shift:0,clk:null,paused:false,ended:false,
   score:0,combo:0,maxc:0,cnt:{p:0,g:0,o:0,m:0},pts:0,total:1,judged:0,down:[false,false,false,false],held:[null,null,null,null],
-  fx:[],jt:null,lastT:-9,ptr:{},mile:0};
+  fx:[],jt:null,lastT:-9,ptr:{},mile:0,acc:0,bonus:0,fever:false,fvT:-9e9,fvEnd:-9e9,fvA:0,fvN:0};
 function fall(){return 2.4/set.speed;}   // 노트가 위에서 판정선까지 오는 시간(초)
 
 function start(id,diff){
@@ -373,6 +376,7 @@ function begin(){
   var c=actx();stopSong();
   G.notes.forEach(function(n){n.st=0;n.hit=null;});
   G.score=0;G.combo=0;G.maxc=0;G.cnt={p:0,g:0,o:0,m:0};G.pts=0;G.judged=0;G.fx=[];G.jt=null;G.held=[null,null,null,null];G.mile=0;
+  G.acc=0;G.bonus=0;G.fever=false;G.fvT=G.fvEnd=-9e9;G.fvA=0;G.fvN=0;$('score').classList.remove('fever');loadFever();
   G.paused=false;G.ended=false;G.on=true;G.clk=null;
   var first=G.notes.length?G.notes[0].t:1,lead=Math.max(1.4,fall()-first+.8);
   var src=c.createBufferSource(),g=c.createGain();src.buffer=G.buf;src.connect(g);g.connect(c.destination);g.gain.value=.9;
@@ -394,12 +398,39 @@ function songTime(perfMs){
 // ---------- 판정 ----------
 function judge(n,k,dt,tail){
   G.cnt[k]++;G.pts+=PTS[k];G.judged++;
-  if(k==='m'){if(G.combo>=10)comboBreak();G.combo=0;}else{G.combo++;if(G.combo>G.maxc)G.maxc=G.combo;}
-  G.score=Math.round(1e6*G.pts/G.total);$('score').textContent=G.score.toLocaleString();
+  if(k==='m'){if(G.combo>=10)comboBreak();G.combo=0;if(G.fever)feverEnd();}else{G.combo++;if(G.combo>G.maxc)G.maxc=G.combo;if(G.fever)G.bonus+=PTS[k];}
+  if(!G.fever&&G.combo===FEVER_AT-4)feverSfx('riser',.45);   // 피버 직전 차오르는 소리
+  if(!G.fever&&G.combo>=FEVER_AT)feverStart();
+  // acc = 정확도 점수(100만 점 만점, 등급 기준). score = acc + 피버 보너스(피버 중 맞춘 점수를 한 번 더)
+  G.acc=Math.round(1e6*G.pts/G.total);G.score=Math.round(1e6*(G.pts+G.bonus)/G.total);$('score').textContent=G.score.toLocaleString();
   G.jt={k:k,t:performance.now(),late:dt>0,dt:dt};
   if(k!=='m'){G.fx.push({l:n.l,t:performance.now(),k:k});}
   milestone();
 }
+// ---------- 피버 타임 ----------
+// 소리(fever.aac + fever.json 자리표)와 배경 그림(fever.jpg)은 재미나이로 만들었다. 못 받아도 게임은 그대로(그림은 직접 그린 효과만)
+var FX={p:null,buf:null,map:null,img:null};
+function loadFever(){
+  if(!FX.img){FX.img=new Image();FX.img.src='fever.jpg?v='+VERSION;}
+  if(FX.p)return FX.p;var c=actx();if(!c)return null;
+  FX.p=fetch('fever.json?v='+VERSION).then(function(r){return r.json();}).then(function(m){FX.map=m;return fetch('fever.aac?v='+VERSION);})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+    .then(function(a){return new Promise(function(res,rej){c.decodeAudioData(a,res,rej);});})
+    .then(function(b){var d=b.getChannelData(0),i=0;while(i<d.length&&Math.abs(d[i])<FX.map._th)i++;b.shift=i/b.sampleRate-FX.map._first;if(Math.abs(b.shift)>.3)b.shift=0;FX.buf=b;})
+    .catch(function(){FX.p=null;});
+  return FX.p;
+}
+function feverSfx(name,vol){
+  var c=actx(),s=FX.map&&FX.map[name];if(!c||!FX.buf||!s)return;
+  var src=c.createBufferSource(),g=c.createGain();src.buffer=FX.buf;g.gain.value=vol;src.connect(g);g.connect(c.destination);
+  try{src.start(0,Math.max(0,s[0]+FX.buf.shift),s[1]);}catch(e){}
+}
+function feverStart(){
+  G.fever=true;G.fvT=performance.now();G.fvN++;$('score').classList.add('fever');
+  feverSfx('hit',.8);if(set.voice)feverSfx('voice',1);else feverSfx('cheer',.6);
+  if(navigator.vibrate){try{navigator.vibrate([20,40,20]);}catch(e){}}
+}
+function feverEnd(){G.fever=false;G.fvEnd=performance.now();$('score').classList.remove('fever');feverSfx('down',.5);}
 function comboBreak(){if(navigator.vibrate){try{navigator.vibrate(30);}catch(e){}}}
 var MILES=[[50,'Great!'],[100,'Excellent!'],[200,'Amazing!'],[300,'Fantastic!'],[400,'Incredible!'],[500,'Legendary!']];
 function milestone(){
@@ -474,7 +505,8 @@ function quit(){stopSong();G.on=false;$('play').hidden=true;$('select').hidden=f
 // ---------- 결과 ----------
 function finish(){
   if(!G.on)return;G.on=false;stopSong();
-  var key=G.id+'-'+G.diff,s=G.score,r=rankOf(s),fc=G.cnt.m===0,ap=fc&&G.cnt.g===0&&G.cnt.o===0,old=best[key],rec=!old||s>old.s;
+  if(G.fever){G.fever=false;$('score').classList.remove('fever');}
+  var key=G.id+'-'+G.diff,s=G.score,r=rankOf(G.acc),fc=G.cnt.m===0,ap=fc&&G.cnt.g===0&&G.cnt.o===0,old=best[key],rec=!old||s>old.s;
   if(rec)best[key]={s:s,r:r,fc:fc||(old&&old.fc),ap:ap||(old&&old.ap),c:G.maxc};
   else{if(fc)old.fc=true;if(ap)old.ap=true;}
   store('rhythm.best',best);
@@ -486,7 +518,8 @@ function finish(){
   $('resScore').textContent=s.toLocaleString();
   $('resBadges').innerHTML=(ap?'<span style="background:linear-gradient(90deg,#FF7EB6,#FFC94D,#5FE0B5,#6FB8FF)">ALL PERFECT</span>':fc?'<span style="background:#F29B1D">FULL COMBO</span>':'')+(rec?'<span style="background:#58B030">최고 기록!</span>':'');
   $('resCounts').innerHTML=[['PERFECT','p'],['GREAT','g'],['GOOD','o'],['MISS','m']].map(function(x){return '<div>'+x[0]+'<b>'+G.cnt[x[1]]+'</b></div>';}).join('');
-  $('resInfo').textContent='최대 콤보 '+G.maxc+(old&&!rec?' · 내 최고 '+old.s.toLocaleString():'');
+  var fb=s-G.acc;
+  $('resInfo').textContent='최대 콤보 '+G.maxc+(fb>0?' · 피버 보너스 +'+fb.toLocaleString():'')+(old&&!rec?' · 내 최고 '+old.s.toLocaleString():'');
   var btns=$('resBtns');btns.innerHTML='';
   function add(label,cls,fn){var b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=label;b.onclick=fn;btns.appendChild(b);}
   add('다시 하기','primary',function(){$('result').hidden=true;G.on=true;begin();});
@@ -528,12 +561,23 @@ function draw(t,now){
   var bp=0;if(m&&m.spb&&t>m.beat0-.05){var ph=((t-m.beat0)/m.spb)%1;bp=Math.max(0,1-ph*3.2);}
   var gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#17123A');gr.addColorStop(1,'#2B1E5E');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
   ctx.globalAlpha=.18+bp*.14;var g2=ctx.createRadialGradient(W/2,line,10,W/2,line,H);g2.addColorStop(0,s.c[0]);g2.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g2;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  // 피버 타임 배경: 재미나이 그림 + 무지개 빛(박자마다 밝아짐) + 판정선에서 도는 빛줄기. 들어올 때·끝날 때 부드럽게
+  G.fvA+=((G.fever?1:0)-G.fvA)*.08;var fa=G.fvA,hue=reduced()?320:(now/12)%360;
+  if(fa>.01){ctx.globalAlpha=fa;
+    var im=FX.img;if(im&&im.complete&&im.naturalWidth){var sc2=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*sc2,ih=im.naturalHeight*sc2;ctx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);ctx.fillStyle='rgba(14,6,40,.5)';ctx.fillRect(0,0,W,H);}
+    else{var fg0=ctx.createLinearGradient(0,0,0,H);fg0.addColorStop(0,'#3A0F5E');fg0.addColorStop(1,'#7A1E6B');ctx.fillStyle=fg0;ctx.fillRect(0,0,W,H);}
+    var fg=ctx.createLinearGradient(0,0,W,H),fal=(.14+bp*.22).toFixed(3);fg.addColorStop(0,'hsla('+hue+',95%,62%,'+fal+')');fg.addColorStop(1,'hsla('+(hue+140)+',95%,62%,'+fal+')');ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);
+    if(!reduced()){ctx.save();ctx.translate(W/2,line);ctx.rotate(now/2600);for(var ry=0;ry<12;ry++){ctx.rotate(Math.PI/6);ctx.fillStyle='hsla('+(hue+ry*30)+',100%,72%,'+(.05+bp*.07).toFixed(3)+')';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-H*.13,-H*1.5);ctx.lineTo(H*.13,-H*1.5);ctx.closePath();ctx.fill();}ctx.restore();}
+    ctx.globalAlpha=1;}
   // 별
   for(var k=0;k<26;k++){var sx=(Math.sin(k*91.7)*.5+.5)*W,sy=((Math.sin(k*37.3)*.5+.5)*H+t*12*(1+k%3))%H;ctx.fillStyle='rgba(255,255,255,'+(.25+.25*Math.sin(now/600+k))+')';ctx.fillRect(sx,sy,2,2);}
   // 줄
   for(var l=0;l<4;l++){var x=b.x0+l*b.lw;ctx.fillStyle=G.down[l]?'rgba(255,255,255,.13)':'rgba(255,255,255,.04)';ctx.fillRect(x+2,0,b.lw-4,H);
     if(G.down[l]){var lg=ctx.createLinearGradient(0,line,0,line-H*.45);lg.addColorStop(0,LANE_COL[l]+'88');lg.addColorStop(1,LANE_COL[l]+'00');ctx.fillStyle=lg;ctx.fillRect(x+2,line-H*.45,b.lw-4,H*.45);}}
   ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;for(var l2=1;l2<4;l2++){var lx=b.x0+l2*b.lw;ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx,H);ctx.stroke();}
+  // 피버: 줄 바깥 테두리 무지개 빛
+  if(fa>.01){ctx.globalAlpha=fa*(.6+bp*.4);ctx.lineWidth=4;var eg=ctx.createLinearGradient(0,0,0,H);for(var ei=0;ei<=4;ei++)eg.addColorStop(ei/4,'hsl('+(hue+ei*70)+',100%,65%)');ctx.strokeStyle=eg;
+    ctx.beginPath();ctx.moveTo(b.x0,0);ctx.lineTo(b.x0,H);ctx.moveTo(b.x0+b.w,0);ctx.lineTo(b.x0+b.w,H);ctx.stroke();ctx.globalAlpha=1;}
   // 마디선
   if(m&&m.spb){var bar=m.spb*4,n0=Math.ceil((t-m.beat0)/bar);for(var q=n0;q<n0+8;q++){var bt=m.beat0+q*bar;if(bt-t>F)break;var by=line-(bt-t)/F*line;ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(b.x0,by,b.w,1.5);}}
   // 판정선
@@ -577,6 +621,13 @@ function draw(t,now){
   if(G.combo>=3){var cy=line*.36;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+Math.round(Math.min(64,W*.15))+'px Fredoka,sans-serif';
     ctx.globalAlpha=.9;ctx.lineWidth=6;ctx.strokeStyle='rgba(20,10,50,.7)';ctx.strokeText(G.combo,W/2,cy);ctx.fillStyle='#fff';ctx.fillText(G.combo,W/2,cy);
     ctx.font='800 13px Nunito,sans-serif';ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('COMBO',W/2,cy+Math.min(40,W*.1));ctx.globalAlpha=1;}
+  // 피버 글자: 들어올 때 크게 "FEVER TIME!", 그 뒤엔 위쪽에 "FEVER ×2"
+  if(fa>.01){var fe=(now-G.fvT)/1000;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    var tg=ctx.createLinearGradient(-90,0,90,0);tg.addColorStop(0,'hsl('+hue+',100%,70%)');tg.addColorStop(.5,'#FFF3A8');tg.addColorStop(1,'hsl('+(hue+120)+',100%,70%)');
+    if(G.fever&&fe<1.4){var pop=fe<.25?.4+fe/.25*.8:fe<.4?1.2-(fe-.25)/.15*.2:1,fy=line*.18+(fe>1?(fe-1)/.4*-10:0);ctx.translate(W/2,fy);ctx.scale(pop,pop);ctx.globalAlpha=fe>1?Math.max(0,1-(fe-1)/.4):1;
+      ctx.font='700 '+Math.round(Math.min(52,W*.12))+'px Fredoka,sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(40,8,60,.85)';ctx.strokeText('FEVER TIME!',0,0);ctx.fillStyle=tg;ctx.fillText('FEVER TIME!',0,0);}
+    else{ctx.translate(W/2,22);var ps=1+bp*.08;ctx.scale(ps,ps);ctx.globalAlpha=fa;ctx.font='700 20px Fredoka,sans-serif';ctx.lineWidth=5;ctx.strokeStyle='rgba(40,8,60,.8)';ctx.strokeText('FEVER ×2',0,0);ctx.fillStyle=tg;ctx.fillText('FEVER ×2',0,0);}
+    ctx.restore();}
   // 시작 전 카운트 + 진행 막대
   if(G.on&&m){if(t<0){var cd=Math.ceil(-t);ctx.textAlign='center';ctx.font='700 22px Fredoka,sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(cd>2?'준비!':'곧 시작!',W/2,line*.25);}
     $('progBar').style.width=Math.max(0,Math.min(100,t/m.dur*100)).toFixed(1)+'%';}
@@ -629,7 +680,7 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 paintOpts();renderSongs();renderDiffs();
 Promise.all(SONGS.map(function(s){return loadMeta(s.id).catch(function(){});})).then(function(){renderSongs();renderDiffs();});
 if(!store('rhythm.seenManual')){store('rhythm.seenManual',true);openManual();}
-if(/[?&]test=1/.test(location.search))window.__R={G:G,press:press,release:release,songTime:songTime,start:start,finish:finish,META:META,BUF:BUF,set:set};
+if(/[?&]test=1/.test(location.search))window.__R={G:G,press:press,release:release,songTime:songTime,start:start,finish:finish,META:META,BUF:BUF,set:set,FX:FX};
 })();
 </script>
 <script src="../common/home.js?v=2"></script>

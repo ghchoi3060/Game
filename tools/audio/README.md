@@ -63,3 +63,10 @@ ELECTRON_RUN_AS_NODE=1 Code.exe tools/audio/run.mjs tools/audio/jobs/rhythm.js <
 - 재미나이는 요청 BPM 과 5~10% 다르게 만들기도 한다(150 → 160). 그래서 SONGS 의 템포 찾기 범위를 0.9~1.1 배로 둔다.
 - 전래 민요 편곡 프롬프트: 위 틀에 `an upbeat ... arrangement of the traditional Korean folk song <곡> (public domain melody)` + `Play the well-known <곡> melody clearly on <국악기> and <신스/마림바>` (2026-12-06 아리랑·도라지타령·옹헤야).
 - 다운로드: 재미나이 다운로드 버튼이 여러 번 누르면 저장을 안 할 때가 있다. 그때는 페이지가 받은 MP3(usercontent.google.com 응답)를 Blob 으로 a[download] 저장.
+
+## 리듬 피버 타임 소리·그림 (리듬/fever.*)
+
+- 소리: 동영상 만들기(Veo) 10초 한 편. 프롬프트 핵심: `Audio timeline, each sound clean, loud and isolated, followed by silence: Second 0-1.8: a fast rising synth riser WHOOSH. Second 2-3.5: a big exciting festive hit - punchy drum boom with bright brass stab and sparkly chimes. Second 4.5-6: an excited arcade game announcer shouts "FEVER TIME!" once. Second 7-8: a short happy crowd cheer "Yeah!". Second 8.8-9.8: a descending synth power-down sound. Audio: no music, no background noise ...` → 실제로 0~2 차오름, 2 쾅(4.5 까지 울림), 4.6~6 음성, 7~8.6 환호, 9~10 내려가는 소리로 나왔다(2026-12-06).
+- `jobs/fever.js`: 원본 폴더에 `fever.mp4`(위 동영상), `fever-bg.png`(이미지). 구간마다 잘라 크기 맞춤 → `fever.aac` + `fever.json`, 그림은 가로 720 `fever.jpg`. 스펙트로그램 `fever-spec.png` 로 구간을 확인하고 PARTS 를 고친다.
+- 그림: 이미지 만들기. `Vertical 9:16 background image for the FEVER TIME mode of a cute mobile rhythm game: ... neon rainbow light rays bursting outward from the lower center ... slightly darker in the center so game notes stay readable. Flat glossy cartoon style. No text, no letters, no characters, no logos.`
+- 동영상 만들기를 고를 때 예시 카드(템플릿)가 같이 붙을 수 있다 → 입력창 위 카드의 close 를 눌러 떼고 보낸다.
