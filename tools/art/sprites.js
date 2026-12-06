@@ -15,12 +15,19 @@ job(async () => {
     for (const [x0, y0] of [[0, 0], [w - 12, 0], [0, h - 12], [w - 12, h - 12]]) for (let y = y0; y < y0 + 12; y++) for (let x = x0; x < x0 + 12; x++) { const o = (y * w + x) * 4; bg[0] += d[o]; bg[1] += d[o + 1]; bg[2] += d[o + 2]; bn++; }
     bg.forEach((v, i) => (bg[i] = v / bn));
     // 초록 크로마키: 초록이 강한 정도(g - max(r,b))와 배경색 거리로 투명도
-    const A = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const o = i * 4, r = d[o], gg = d[o + 1], b = d[o + 2];
-      const dist = Math.hypot(r - bg[0], gg - bg[1], b - bg[2]), green = gg - Math.max(r, b);
-      let a = Math.min(1, Math.max(0, (dist - 50) / 70)); if (green > 60) a = Math.min(a, Math.max(0, (110 - green) / 50));
-      A[i] = a;
-      if (a < 1 && green > 0) d[o + 1] = Math.max(r, b) + green * a * 0.3;   // 가장자리 초록 번짐 빼기
+    // 바깥(가장자리)에서 이어진 배경색 점만 지운다 → 테두리 안쪽의 초록 물건(초록 로봇 등)은 남는다
+    const A = new Float32Array(N).fill(1), DS = new Float32Array(N), reach = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+    for (let i = 0; i < N; i++) { const o = i * 4; DS[i] = Math.hypot(d[o] - bg[0], d[o + 1] - bg[1], d[o + 2] - bg[2]); }
+    const NEAR = 95;
+    for (let x = 0; x < w; x++) for (const y of [0, h - 1]) { const i = y * w + x; if (DS[i] < NEAR && !reach[i]) { reach[i] = 1; q[qt++] = i; } }
+    for (let y = 0; y < h; y++) for (const x of [0, w - 1]) { const i = y * w + x; if (DS[i] < NEAR && !reach[i]) { reach[i] = 1; q[qt++] = i; } }
+    while (qh < qt) { const i = q[qh++], x = i % w, y = (i - x) / w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) if (j >= 0 && !reach[j] && DS[j] < NEAR) { reach[j] = 1; q[qt++] = j; } }
+    // 닫힌 틈(팔과 몸 사이 등)도 배경색과 아주 가까우면 지운다
+    for (let i = 0; i < N; i++) if (!reach[i] && DS[i] < 28) reach[i] = 1;
+    for (let i = 0; i < N; i++) { if (!reach[i]) continue; const o = i * 4, r = d[o], gg = d[o + 1], b = d[o + 2], green = gg - Math.max(r, b);
+      const a = Math.min(1, Math.max(0, (DS[i] - 35) / 60)); A[i] = a;
+      if (green > 0) d[o + 1] = Math.max(r, b) + green * a * 0.3;   // 가장자리 초록 번짐 빼기
       d[o + 3] = Math.round(a * 255); }
     g.putImageData(id, 0, 0);
     // 이어진 덩어리(8방향) 찾기

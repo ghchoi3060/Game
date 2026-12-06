@@ -247,7 +247,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-1';
+var VERSION='12.07-2';
 var $=function(id){return document.getElementById(id);};
 var charBg=$('charBg');
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
@@ -511,7 +511,17 @@ var CHAR_KEYS=['bunny','cat','bear','chick','puppy','panda'];
 var CHAR=CHARS[store('stairs.char')]?store('stairs.char'):'bunny';
 function ell(x,y,rx,ry,r){ctx.beginPath();ctx.ellipse(x,y,rx,ry,r||0,0,Math.PI*2);}
 function fs(){ctx.fill();ctx.stroke();}
+// 캐릭터: 재미나이 스프라이트(art/, 오른쪽을 보는 그림). 걸음마다 통통·기울기, 서 있으면 숨쉬기, 넘어지면 회전(바깥에서 rot). 그림을 못 받으면 예전 그리기(drawKidOld)
+var KID_FILE={bunny:'rabbit',cat:'cat',bear:'bear',chick:'chick',puppy:'puppy',panda:'panda'},KID_IMG={};
+CHAR_KEYS.forEach(function(k){var im=new Image();im.src='art/'+KID_FILE[k]+'.png?v=1';KID_IMG[k]=im;});
 function drawKid(x,y,W,rot,o){
+  var im=KID_IMG[o.ch];if(!im||!im.complete||!im.naturalWidth)return drawKidOld(x,y,W,rot,o);
+  var s=W/48,idle=o.idle?Math.sin(clock*4)*1.5:0,flap=o.flap||0,bob=(o.step?-1.6:0)-flap*4,tilt=o.fall?0:(o.step?.07:-.04),D=74*s;
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(o.face||1,1);ctx.translate(0,(idle+bob)*s);ctx.rotate(tilt);
+  ctx.drawImage(im,-D/2,-D*(1-8/256),D,D);
+  ctx.restore();
+}
+function drawKidOld(x,y,W,rot,o){
   var C=CHARS[o.ch]||CHARS.bunny,s=W/48,step=o.step,t=clock,idle=o.idle?Math.sin(t*4)*1.5:0,flap=o.flap||0;
   ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(o.face*s,s);ctx.translate(0,idle);
   ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=2.6;ctx.strokeStyle=C.ol;
