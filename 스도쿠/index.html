@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="솔솔퍼즐(스도쿠)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="logo-96.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Nunito:wght@400;600;700;800&display=swap">
@@ -529,7 +529,7 @@ var toastTimer=0;
 function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},2800);}
 
 // ---------- 시작 ----------
-$('logo').innerHTML='<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#58B030"/><path d="M10 1v26M18 1v26M1 10h26M1 18h26" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><text x="14" y="15" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#fff">5</text></svg>';
+$('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style="display:block;border-radius:7px">';   // 재미나이 그림(앱 아이콘과 같은 그림)
 var saved=store('sudoku.game');
 if(saved&&saved.sol&&!saved.done){G=saved;G.undo=G.undo||[];render();}
 else newGame(store('sudoku.lastLv')||'normal');

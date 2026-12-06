@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="솔솔놀이(계단)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="logo-96.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Nunito:wght@400;600;700;800&display=swap">
@@ -247,13 +247,13 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.05-1';
+var VERSION='12.07-1';
 var $=function(id){return document.getElementById(id);};
 var charBg=$('charBg');
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
 
-$('logo').innerHTML='<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#7FD0FF"/><circle cx="96" cy="104" r="34" fill="#FFF1A8"/><ellipse cx="128" cy="230" rx="60" ry="20" fill="#fff" fill-opacity=".9"/><path d="M40 472V382h120v-90h110v-90h110v-90h92V472z" fill="#D59A66"/><path d="M40 382h120v26H40zM160 292h110v26H160zM270 202h110v26H270zM380 112h92v26h-92z" fill="#7CCB57"/><path d="M40 472V382h120v-90h110v-90h110v-90h92" fill="none" stroke="#8A5A36" stroke-width="12" stroke-linejoin="round"/><g stroke="#7A4A60" stroke-width="9"><ellipse cx="298" cy="62" rx="22" ry="50" transform="rotate(-14 298 62)" fill="#FFC2D4"/><ellipse cx="352" cy="62" rx="22" ry="50" transform="rotate(10 352 62)" fill="#FFC2D4"/><ellipse cx="324" cy="146" rx="70" ry="62" fill="#FFC2D4"/></g><ellipse cx="298" cy="64" rx="10" ry="32" transform="rotate(-14 298 64)" fill="#FF9DBB"/><ellipse cx="352" cy="64" rx="10" ry="32" transform="rotate(10 352 64)" fill="#FF9DBB"/><ellipse cx="326" cy="152" rx="52" ry="45" fill="#FFEADF"/><path d="M276 134q40-36 102-6q-20 0-28 10q-14-12-30-2q-12-10-26 2q-10-8-18-4z" fill="#9A6A50"/><ellipse cx="304" cy="156" rx="11" ry="14" fill="#3A2433"/><ellipse cx="348" cy="156" rx="11" ry="14" fill="#3A2433"/><circle cx="308" cy="150" r="4.5" fill="#fff"/><circle cx="352" cy="150" r="4.5" fill="#fff"/><path d="M316 176a6 6 0 0 0 10 0a6 6 0 0 0 10 0" fill="none" stroke="#3A2433" stroke-width="5" stroke-linecap="round"/><ellipse cx="288" cy="178" rx="11" ry="7" fill="#FF698C" fill-opacity=".45"/><ellipse cx="364" cy="178" rx="11" ry="7" fill="#FF698C" fill-opacity=".45"/></svg>';
+$('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style="display:block;border-radius:7px">';   // 재미나이 그림(앱 아이콘과 같은 그림)
 $('verLine').textContent='솔솔놀이(계단) · 버전 '+VERSION;
 
 // ---------- 상태 ----------

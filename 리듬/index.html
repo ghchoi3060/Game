@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="솔솔놀이(리듬)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="logo-96.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Nunito:wght@400;600;700;800&display=swap">
@@ -246,12 +246,12 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.06-3';
+var VERSION='12.07-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
 var LOGO='<svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2B2163"/><g opacity=".9"><rect x="70" y="40" width="80" height="430" rx="20" fill="#3A2E80"/><rect x="166" y="40" width="80" height="430" rx="20" fill="#3A2E80"/><rect x="262" y="40" width="80" height="430" rx="20" fill="#3A2E80"/><rect x="358" y="40" width="80" height="430" rx="20" fill="#3A2E80"/></g><rect x="50" y="372" width="412" height="14" rx="7" fill="#fff"/><rect x="76" y="300" width="68" height="34" rx="17" fill="#FF7EB6"/><rect x="172" y="170" width="68" height="34" rx="17" fill="#FFC94D"/><rect x="268" y="236" width="68" height="34" rx="17" fill="#5FE0B5"/><rect x="364" y="90" width="68" height="34" rx="17" fill="#6FB8FF"/><circle cx="100" cy="316" r="5" fill="#3A2433"/><circle cx="120" cy="316" r="5" fill="#3A2433"/><circle cx="196" cy="186" r="5" fill="#3A2433"/><circle cx="216" cy="186" r="5" fill="#3A2433"/><circle cx="292" cy="252" r="5" fill="#3A2433"/><circle cx="312" cy="252" r="5" fill="#3A2433"/><circle cx="388" cy="106" r="5" fill="#3A2433"/><circle cx="408" cy="106" r="5" fill="#3A2433"/><path d="M300 420c0-30 40-30 40 0" fill="none" stroke="#FFC94D" stroke-width="0"/></svg>';
-$('logo').innerHTML=LOGO;
+$('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style="display:block;border-radius:7px">';   // 재미나이 그림(앱 아이콘과 같은 그림)
 $('verLine').textContent='솔솔놀이(리듬) · 버전 '+VERSION;
 
 // ---------- 곡 목록 ----------
@@ -295,7 +295,7 @@ function renderSongs(){
   $('songs').innerHTML=SONGS.map(function(s){
     var m=META[s.id],rk=DIFFS.map(function(d){var b=best[s.id+'-'+d[0]];return '<i'+(b?' class="on" style="background:'+RANK_COL[b.r]+'"':'')+' title="'+d[1]+'">'+(b?b.r:'·')+'</i>';}).join('');
     return '<button type="button" class="song" role="listitem" data-id="'+s.id+'" aria-pressed="'+(s.id===sel.song)+'">'+
-      '<span class="art" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')">'+s.em+'</span>'+
+      '<span class="art" style="background:linear-gradient(135deg,'+s.c[0]+','+s.c[1]+')"><img src="covers/'+s.id+'.jpg?v=1" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">'+'</span>'+   // 곡 표지: 재미나이 그림(못 받으면 색만)
       '<span class="tx"><b>'+s.ko+'</b><small><span class="tag '+(s.src==='ai'?'ai">재미나이':'free">무료 곡')+'</span>'+s.t+'</small><small>'+(m?Math.round(m.bpm)+' BPM · '+fmtLen(m.dur):'…')+'</small></span>'+
       '<span class="rk">'+rk+'</span></button>';
   }).join('');

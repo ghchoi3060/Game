@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="솔솔대국(장기)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="logo-96.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Nunito:wght@400;600;700;800&display=swap">
@@ -89,7 +89,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 
 /* 장기판: 9×10 교차점. 칸(버튼) 가운데가 교차점이고 선은 뒤의 SVG */
 .board-wrap{position:relative;width:max(250px,min(100%,calc((100vh - 340px)*.9)));width:max(250px,min(100%,calc((100dvh - 340px)*.9)));margin:0 auto;max-width:100%}
-.board{position:relative;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:9/10;width:100%;border-radius:14px;background:var(--wood);box-shadow:0 6px 0 var(--board-edge);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:9/10;width:100%;border-radius:14px;background:var(--wood) url(board-wood.jpg?v=1) center/cover;background-blend-mode:multiply;box-shadow:0 6px 0 var(--board-edge);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lines line{stroke:var(--wood-line);stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .lines .edge{stroke-width:2.6}
@@ -314,7 +314,8 @@ var PNAME=['','졸','포','마','상','사','차','궁'];
 function pieceSvg(t,color,extra){
   var size=t===KING?' k':(t===E.P||t===E.A)?' s':'';
   return '<svg class="pc '+(color===CHO?'cho':'han')+size+(extra||'')+'" viewBox="0 0 100 100" aria-hidden="true">'+
-    '<path class="ob" d="'+OCT_OUT+'"/>'+
+    '<image href="pieces/'+(color===CHO?'cho':'han')+'.png?v=1" x="0" y="0" width="100" height="100"/>'+   // 재미나이로 그린 나무 말(글자는 그대로 글꼴로)
+    
     '<text x="50" y="50">'+LABEL[color][t]+'</text></svg>';
 }
 var LEVELS=[
@@ -1067,7 +1068,7 @@ function resumeBot(){
   if(!over&&setupReady()&&g.turn!==cur.human)botMove();
 }
 function start(){
-  $('logo').innerHTML=pieceSvg(KING,CHO);
+  $('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style="display:block;border-radius:7px">';   // 재미나이 그림(앱 아이콘과 같은 그림)
   resumeBot();say('hello');
   room=store('janggi.room');
   var m=(location.hash||'').match(/^#join-([A-Za-z0-9]{6})$/);

@@ -10,7 +10,7 @@
 | `index.html` | 화면·스타일·앱 로직 전부. 배치, 봇 대전, 친구 대전, 제비뽑기, 차례 시간, 이펙트, 기록 |
 | `engine.js` | 줄 판정·봇 판단 (`BingoEngine()`) |
 | `sw.js` | 오프라인 캐시(봇 대전). 캐시에 넣는 파일이 바뀌면 `CACHE` 버전을 올린다 |
-| `manifest.webmanifest`, `icon.svg`, `icon-512.png` | 홈 화면 앱 정보·아이콘. PNG 는 `icon.svg` 를 512px 로 렌더링한 것 |
+| `manifest.webmanifest`, `icon-512.png`, `logo-96.png` | 홈 화면 앱 정보·아이콘, 이름 옆 로고. 둘 다 재미나이 그림(`../tools/art/icons.js` 로 512·96 크기) |
 
 ## 구조
 
