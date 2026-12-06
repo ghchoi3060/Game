@@ -246,7 +246,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-1';
+var VERSION='12.07-3';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -547,6 +547,7 @@ function confetti(){
 function resize(){var r=stage.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
 window.addEventListener('resize',function(){if(!$('play').hidden)resize();});
 function rr(x,y,w,h,r){r=Math.min(r,h/2,w/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+var NOTE_IMG=[0,1,2,3].map(function(k){var im=new Image();im.src='art/note'+k+'.png?v=1';return im;});
 var JTXT={p:'PERFECT',g:'GREAT',o:'GOOD',m:'MISS'},JCOL={p:['#FFE66D','#FF7EB6'],g:['#7CF0C5','#3AA6DF'],o:['#B9E3FF','#8E9BFF'],m:['#C9C9D6','#6E6E85']};
 function frame(){
   requestAnimationFrame(frame);
@@ -594,11 +595,13 @@ function draw(t,now){
     if(n.st===1||n.st===3||(n.st===2&&t-n.t>.3))return;if(n.t-t>F*1.05)return;
     var x=b.x0+n.l*b.lw+(b.lw-nw)/2,y=line-(n.t-t)/F*line;
     ctx.globalAlpha=n.st===2?.35:1;
+    var ni=NOTE_IMG[n.l];if(ni.complete&&ni.naturalWidth){var nh2=nw*ni.naturalHeight/ni.naturalWidth;ctx.drawImage(ni,x,y-nh2/2,nw,nh2);}else{   // 노트: 재미나이 그림(art/note0~3), 못 받으면 예전 그리기
     ctx.fillStyle=LANE_DEEP[n.l];rr(x,y-nh/2+3,nw,nh,nh/2);ctx.fill();
     ctx.fillStyle=LANE_COL[n.l];rr(x,y-nh/2,nw,nh,nh/2);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.55)';rr(x+nw*.12,y-nh/2+3,nw*.5,nh*.28,nh*.14);ctx.fill();
     // 얼굴(눈 두 개 + 입)
     ctx.fillStyle='#3A2433';var ex=nh*.16;ctx.beginPath();ctx.arc(x+nw/2-nh*.32,y+1,ex,0,7);ctx.arc(x+nw/2+nh*.32,y+1,ex,0,7);ctx.fill();
+    }
     ctx.globalAlpha=1;
   });
   // 패드

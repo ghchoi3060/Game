@@ -24,7 +24,7 @@ job(async () => {
     while (qh < qt) { const i = q[qh++], x = i % w, y = (i - x) / w;
       for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) if (j >= 0 && !reach[j] && DS[j] < NEAR) { reach[j] = 1; q[qt++] = j; } }
     // 닫힌 틈(팔과 몸 사이 등)도 배경색과 아주 가까우면 지운다
-    for (let i = 0; i < N; i++) if (!reach[i] && DS[i] < 28) reach[i] = 1;
+    if (!/tiles/.test(name)) for (let i = 0; i < N; i++) if (!reach[i] && DS[i] < 28) reach[i] = 1;   // 타일은 안쪽 흰 반짝임을 지우지 않게 건너뜀
     for (let i = 0; i < N; i++) { if (!reach[i]) continue; const o = i * 4, r = d[o], gg = d[o + 1], b = d[o + 2], green = gg - Math.max(r, b);
       const a = Math.min(1, Math.max(0, (DS[i] - 35) / 60)); A[i] = a;
       if (green > 0) d[o + 1] = Math.max(r, b) + green * a * 0.3;   // 가장자리 초록 번짐 빼기

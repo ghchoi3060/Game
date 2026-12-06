@@ -283,7 +283,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-1';
+var VERSION='12.07-3';
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'똑같은 친구 3명'}};
 var LV_KEYS=['easy','normal','hard'];
@@ -362,11 +362,22 @@ function build(){
     return;
   }else{
     S=E.genCrowd(G.seed,G.theme);
-    var ts=$('targetSvg');ts.setAttribute('viewBox',E.charView(S.target));ts.innerHTML=E.charSvg(S.target,0,0,1);
-    ts.style.background='linear-gradient('+TI.card[0]+','+TI.card[1]+')';
+    var ts=$('targetSvg');ts.style.background='linear-gradient('+TI.card[0]+','+TI.card[1]+')';
     $('needN').textContent=S.copies.length;
-    $('crowdIn').innerHTML='<svg viewBox="0 0 '+S.w+' '+S.h+'" aria-label="'+TI.name+' 그림">'+E.crowdSvg(S)+'<g class="marks"></g></svg>';
-    zoom=store('hidden.zoom')||1.6;sizeCrowd(null);
+    var crowdPut=function(people,target){
+      if(target){ts.setAttribute('viewBox','0 0 160 160');ts.innerHTML='<image href="'+target+'" width="160" height="160"/>';}
+      else{ts.setAttribute('viewBox',E.charView(S.target));ts.innerHTML=E.charSvg(S.target,0,0,1);}
+      $('crowdIn').innerHTML='<svg viewBox="0 0 '+S.w+' '+S.h+'" aria-label="'+TI.name+' 그림">'+E.crowdSvg(people?Object.assign({},S,{people:[]}):S)+(people||'')+'<g class="marks"></g></svg>';
+      zoom=store('hidden.zoom')||1.6;crowdW=0;sizeCrowd(null);
+    };
+    // 재미나이 캐릭터로 바꾸기: 못 받으면 예전 그림 그대로
+    crowdPut(null,null);S.loading=true;
+    crowdPics(S,G.seed,G.theme).then(function(r){
+      if(seq!==buildSeq)return;S.loading=false;
+      if(r){S.pics=true;crowdPut(r.html,r.target);}
+      done();
+    });
+    return;
   }
   done();
   function done(){G.found=G.found.filter(function(f){return S.mode!=='diff'||f<S.diffs.length;});G.found.forEach(function(f){markFound(f,true);});renderStatus();}
@@ -391,7 +402,42 @@ function circleAt(svg,cx,cy,r){
   g.appendChild(svgEl('circle',{cx:cx,cy:cy,r:r,class:'mk-ok2'}));
   g.appendChild(svgEl('circle',{cx:cx,cy:cy,r:r,class:'mk-ok'}));
 }
-function boxOf(f){return S.mode==='diff'?S.diffs[f].box:E.personBox(S,f);}
+function boxOf(f){return S.mode==='diff'?S.diffs[f].box:personBox(S,f);}
+// ---------- 고급: 재미나이 캐릭터 ----------
+// crowd/index.json: 장르마다 캐릭터(160px 그림)와 색 바꿀 부분(모자·옷…). 자리·역할(똑같은 3명·닮은꼴 40명·나머지)은 engine.js genCrowd 그대로 쓰고 그림만 바꾼다.
+// 똑같은 친구 = 보기 그림 그대로, 닮은꼴 = 보기 그림에서 부분 하나만 색 바꿈, 나머지 = 다른 캐릭터(가끔 부분 색도 바꿈).
+var CROWDV=1,CIDX=null,CIDXP=null,CIMG={},CD=58;   // CD = 장면에서 캐릭터 그림 한 변(바닥 가운데가 자리)
+function crowdIndex(){if(!CIDXP)CIDXP=fetch('crowd/index.json?v='+CROWDV).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){CIDX=j;return j;},function(e){CIDXP=null;throw e;});return CIDXP;}
+crowdIndex().catch(function(){});
+function crowdImg(id){if(!CIMG[id])CIMG[id]=new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){delete CIMG[id];no(new Error('img'));};im.src='crowd/'+id+'.png?v='+CROWDV;});return CIMG[id];}
+function tint(im,part,deg){var c=document.createElement('canvas');c.width=c.height=160;var g=c.getContext('2d');g.drawImage(im,0,0,160,160);var s=g.getImageData(0,0,160,160),d=new ImageData(new Uint8ClampedArray(s.data),160,160);PX.apply(s.data,d.data,160,160,1,part,deg);g.putImageData(d,0,0);return c.toDataURL('image/png');}
+function crowdPics(sc,seed,theme){
+  return crowdIndex().then(function(ix){
+    var L=(ix.themes||{})[theme];if(!L||L.length<4)return null;
+    return Promise.all(L.map(function(p){return crowdImg(p.id);})).then(function(ims){
+      var r=PX.rng(seed^0x2545F491),cand=L.map(function(p,i){return i;}).filter(function(i){return L[i].r.length>=1;});if(!cand.length)return null;
+      var two=cand.filter(function(i){return L[i].r.length>=2;}),ti=(two.length?two:cand)[Math.floor(r()*(two.length?two:cand).length)],T=L[ti],tIm=ims[ti];
+      var tUrl='crowd/'+T.id+'.png?v='+CROWDV,vars=[];
+      // 닮은꼴: 부분마다 색 두 가지(색상 차이를 크게)
+      T.r.forEach(function(part){[1,-1].forEach(function(sg){vars.push(tint(tIm,part,sg*(100+Math.floor(r()*70))));});});
+      var others=L.map(function(p,i){return i;}).filter(function(i){return i!==ti;}),ov={};
+      var o='',D=CD;
+      sc.people.forEach(function(p,k){
+        var url;
+        if(p.role==='copy')url=tUrl;
+        else if(p.role==='decoy')url=vars[k%vars.length];
+        else{var oi=others[Math.floor(r()*others.length)],O=L[oi];
+          if(O.r.length&&r()<.35){var key=oi+':'+Math.floor(r()*O.r.length)+':'+(r()<.5?1:-1);if(!ov[key]){var q=key.split(':');ov[key]=tint(ims[oi],O.r[+q[1]],+q[2]*140);}url=ov[key];}
+          else url='crowd/'+O.id+'.png?v='+CROWDV;}
+        p.img=url;
+        o+='<image href="'+url+'" x="'+(p.x-D/2).toFixed(1)+'" y="'+(p.y-D*248/256).toFixed(1)+'" width="'+D+'" height="'+D+'"/>';
+      });
+      return {html:o,target:tUrl};
+    });
+  }).catch(function(){return null;});
+}
+function personBox(sc,k){if(!sc.pics)return E.personBox(sc,k);var p=sc.people[k],D=CD;return [p.x-D*.3,p.y-D*.9,D*.6,D*.9];}
+function personAt(sc,x,y){if(!sc.pics)return E.personAt(sc,x,y);for(var k=sc.people.length-1;k>=0;k--){var b=personBox(sc,k);if(x>=b[0]-1&&x<=b[0]+b[2]+1&&y>=b[1]-1&&y<=b[1]+b[3]+1)return k;}return -1;}
 function markFound(f,quiet){
   var b=boxOf(f),cx=b[0]+b[2]/2,cy=b[1]+b[3]/2,r=Math.max(b[2],b[3])/2+(S.mode==='diff'?5:3);
   if(S.mode==='diff')r=Math.max(r,14);
@@ -422,8 +468,8 @@ function tapDiff(svg,e){
   if(best>=0)found(best,e);else wrong(svg,p,e);
 }
 function tapCrowd(svg,e){
-  if(!G||G.over||Date.now()<noTapUntil)return;
-  var p=toScene(svg,e),k=E.personAt(S,p[0],p[1]);
+  if(!G||G.over||(S&&S.loading)||Date.now()<noTapUntil)return;
+  var p=toScene(svg,e),k=personAt(S,p[0],p[1]);
   if(k<0)return;   // 빈 땅은 그냥 둘러보는 중일 수 있어서 벌점 없음
   if(S.copies.indexOf(k)>=0){if(G.found.indexOf(k)<0)found(k,e);}
   else wrong(svg,p,e);
@@ -646,7 +692,8 @@ function openPick(lv){
     h+='<div class="ghead">'+GENRE_EMOJI[gn]+' '+gn+'</div>';
     E.THEME_KEYS.forEach(function(k){
       var t=E.THEMES[k];if(t.genre!==gn)return;
-      var a=E.sample(k,3),b=E.sample(k,11);
+      var a=E.sample(k,3),b=E.sample(k,11),cl=CIDX&&CIDX.themes&&CIDX.themes[k];
+      if(cl&&cl.length>4){a={view:'0 0 160 160',svg:'<image href="crowd/'+cl[1].id+'.png?v='+CROWDV+'" width="160" height="160"/>'};b={view:'0 0 160 160',svg:'<image href="crowd/'+cl[4].id+'.png?v='+CROWDV+'" width="160" height="160"/>'};}   // 재미나이 캐릭터 미리 보기
       h+='<button type="button" class="gcard" data-th="'+k+'" aria-pressed="'+(k===cur)+'"><span class="pv" style="background:linear-gradient('+t.card[0]+','+t.card[1]+')">'+
         '<svg viewBox="'+a.view+'" aria-hidden="true">'+a.svg+'</svg><svg viewBox="'+b.view+'" aria-hidden="true">'+b.svg+'</svg></span>'+t.name+'</button>';
     });
