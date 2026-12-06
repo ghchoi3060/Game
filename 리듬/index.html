@@ -244,7 +244,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.06-1';
+var VERSION='12.06-2';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -255,9 +255,15 @@ $('verLine').textContent='솔솔놀이(리듬) · 버전 '+VERSION;
 // ---------- 곡 목록 ----------
 // 곡 파일·채보는 songs/<id>.aac, songs/<id>.json (tools/audio/jobs/rhythm.js 로 만든다). key = 탭 소리 기준 음(MIDI)
 var SONGS=[
-  {id:'chip',t:'Upbeat Chiptune',ko:'두근두근 칩튠',em:'👾',c:['#7AE582','#2E9BD6'],key:72,src:'free',by:'nihilocrat · OpenGameArt (CC0)'},
+  {id:'sunny',t:'Sunny Tap Picnic',ko:'햇살 소풍',em:'🧺',c:['#FFD86B','#FF8A5B'],key:72,src:'ai'},
+  {id:'doraji',t:'Doraji Hop',ko:'도라지 깡충',em:'🌸',c:['#C9A7FF','#FF8FB8'],key:65,src:'ai',note:'전래 민요 도라지타령 편곡'},
   {id:'hella',t:'Hella Bumps',ko:'통통 하우스',em:'🎈',c:['#FF9AC1','#8E5BE8'],key:69,src:'free',by:'The Cynic Project / pixelsphere.org · OpenGameArt (CC0)'},
-  {id:'shine',t:'Shine Blitz',ko:'반짝 겨울 질주',em:'❄️',c:['#8FE3FF','#5B6CFF'],key:74,src:'free',by:'Chris Murphy (zesona) · OpenGameArt (CC0)'}
+  {id:'disco',t:'Cotton Candy Disco',ko:'솜사탕 디스코',em:'🍭',c:['#FFB3E6','#B07CFF'],key:69,src:'ai'},
+  {id:'ongheya',t:'Ongheya Festival',ko:'옹헤야 잔치',em:'🥁',c:['#FFB86B','#E8504F'],key:74,src:'ai',note:'전래 민요 옹헤야 편곡'},
+  {id:'arirang',t:'Arirang Dash',ko:'아리랑 대시',em:'🪭',c:['#7FE0C9','#4F7CFF'],key:67,src:'ai',note:'전래 민요 아리랑 편곡'},
+  {id:'chip',t:'Upbeat Chiptune',ko:'두근두근 칩튠',em:'👾',c:['#7AE582','#2E9BD6'],key:72,src:'free',by:'nihilocrat · OpenGameArt (CC0)'},
+  {id:'shine',t:'Shine Blitz',ko:'반짝 겨울 질주',em:'❄️',c:['#8FE3FF','#5B6CFF'],key:74,src:'free',by:'Chris Murphy (zesona) · OpenGameArt (CC0)'},
+  {id:'rocket',t:'Star Rocket Rush',ko:'별빛 로켓 질주',em:'🚀',c:['#7FD8FF','#FF5FA2'],key:74,src:'ai'}
 ];
 var DIFFS=[['easy','쉬움'],['normal','보통'],['hard','어려움']];
 var LANE_COL=['#FF7EB6','#FFC94D','#5FE0B5','#6FB8FF'],LANE_DEEP=['#C2427F','#C98C0E','#1E9C76','#2F74C4'];
@@ -601,7 +607,7 @@ function renderHistory(){
 window.addEventListener('storage',function(e){if(e.key==='rhythm.best'){best=store('rhythm.best')||best;renderSongs();renderDiffs();}if(e.key==='rhythm.stats')stats=store('rhythm.stats')||stats;});
 
 // ---------- 설명서 ----------
-$('credits').innerHTML=SONGS.map(function(s){return '<li>'+s.em+' <b>'+s.ko+'</b> ('+s.t+') — '+(s.src==='ai'?'재미나이로 만든 곡':s.by)+'</li>';}).join('');
+$('credits').innerHTML=SONGS.map(function(s){return '<li>'+s.em+' <b>'+s.ko+'</b> ('+s.t+') — '+(s.src==='ai'?'재미나이로 만든 곡'+(s.note?' ('+s.note+')':''):s.by)+'</li>';}).join('');
 function openManual(){stopPreview();$('manualBg').hidden=false;$('manualBg').querySelector('.manual').scrollTop=0;$('manualClose').focus();}
 function closeManual(){$('manualBg').hidden=true;}
 $('helpBtn').onclick=openManual;$('manualClose').onclick=closeManual;$('manualOk').onclick=closeManual;

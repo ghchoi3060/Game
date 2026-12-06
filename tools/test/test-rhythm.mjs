@@ -1,5 +1,5 @@
 // 리듬 게임 확인: 곡 목록·채보 받기, 곡 고르기(미리 듣기), 시작, 자동 연주(노트 시간에 맞춰 누르기·롱노트 떼기)로 끝까지 → 100만 점·ALL PERFECT·결과 창, 오류 없음.
-// 실행: node tools/test/test-rhythm.mjs [곡 id] [난이도]   (headless Chrome, 약 1분)
+// 실행: node tools/test/test-rhythm.mjs [곡 id] [난이도]   (headless Chrome, 곡 길이만큼 1~2분)
 import { serve, launch, sleep, until } from './cdp.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -28,7 +28,7 @@ await sleep(6000);
 await p.shot(join(dirname(fileURLToPath(import.meta.url)), 'rhythm-play.png'));
 const mid = await p.ev(`({score:__R.G.score,combo:__R.G.combo,cnt:__R.G.cnt,t:__R.songTime(performance.now())})`);
 ok(mid.combo > 5 && mid.cnt.m === 0, '연주 중 ' + JSON.stringify(mid));
-const done = await until(() => p.ev(`!document.getElementById('result').hidden&&document.getElementById('resScore').textContent`), 90000, 500);
+const done = await until(() => p.ev(`!document.getElementById('result').hidden&&document.getElementById('resScore').textContent`), 150000, 500);
 ok(!!done, '결과 창: ' + done);
 const res = await p.ev(`({rank:document.getElementById('resRank').textContent,badge:document.getElementById('resBadges').textContent,counts:document.getElementById('resCounts').textContent,best:localStorage.getItem('rhythm.best')})`);
 ok(res.rank === 'S+' && /ALL PERFECT/.test(res.badge), '자동 연주 결과 ' + JSON.stringify(res));
