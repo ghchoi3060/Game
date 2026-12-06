@@ -366,8 +366,8 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
-<script src="../common/sound-map.js?v=1"></script>
-<script src="../common/sound.js?v=1"></script>
+<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound.js?v=2"></script>
 <script src="../common/cloud.js?v=3" data-game="bingo"></script>
 <script src="engine.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -382,7 +382,7 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
 var MAX_PLAYERS=6;
-var VERSION='12.07-2';   // 고칠 때마다 올린다. 친구 탭 맨 아래에 보여서 폰이 새 버전인지 확인할 수 있다
+var VERSION='12.07-4';   // 고칠 때마다 올린다. 친구 탭 맨 아래에 보여서 폰이 새 버전인지 확인할 수 있다
 var BOT_NAMES=['토리','모모','콩이','보리','찰떡'];
 var LEVEL_NAMES=['쉬움','보통','어려움'];
 var COLORS=['#58B030','#2E9BD6','#E0533D','#F2A93B','#9B6BD6','#1AA39A'];
@@ -535,6 +535,7 @@ function applyCall(n,by){
   var sweep={};newLines.forEach(function(j,k){B.LINES[j].forEach(function(p,q){sweep[p]=k*150+q*70;});});
   if(G.mode==='bot')G.players.forEach(function(p){if(p.kind==='bot')p.lines=B.lines(p.board,G.called).length;});
   render({stamp:true,sweep:sweep,newLines:newLines});
+  if(newLines.length){SND.sfx('arp',{vol:.55});SND.sfx('rise',{vol:.4,at:.05});SND.say([newLines.length>1?'Double!':['Great!','Nice!','Excellent!'][Math.min(2,(meP&&meP.lines||1)-1)]]);}   // 줄 완성: 재미나이 딩딩딩 + 칭찬
   callBall(n,by);
   if(newLines.length){sparkLines(newLines);if(myLines.length<G.target){mascot(myLines.length+'줄 완성!','');chime([1046.5,1318.5,1568],.07,.16);}}
   if(navigator.vibrate&&newLines.length){try{navigator.vibrate(30);}catch(e){}}
@@ -559,7 +560,7 @@ function finish(winners){
   winBalls(iWon);
   if(iWon){
     setTimeout(candyRain,700);
-    setTimeout(function(){mascot(winners.length>1?'같이 빙고!':'빙고! 최고!','win',1.5);chime([1046.5,1318.5,1568,2093],.11,.22);},800);
+    setTimeout(function(){mascot(winners.length>1?'같이 빙고!':'빙고! 최고!','win',1.5);chime([1046.5,1318.5,1568,2093],.11,.22);SND.sfx('tada',{vol:.9});SND.sfx('crowd',{vol:.6,at:.4});SND.say(['Bingo!','You win!']);},800);
   }else setTimeout(function(){mascot(winners.map(playerName).join(', ')+' 님 빙고!','sad',1.5);},700);
   setTimeout(function(){showResultCard();},2300);
 }
@@ -704,7 +705,7 @@ function showResultCard(){
 
 // ---------- 이펙트 ----------
 // 띵동: 재미나이로 만든 종소리로 초인종 두 음(미 → 도). 소리 파일·재생은 ../common/sound.js
-var SND=window.SolsolSound||{sfx:function(){}};
+var SND=window.SolsolSound||{sfx:function(){},say:function(){}};
 function unlockAudio(){SND.unlock&&SND.unlock();}
 function f2m(f){return 69+12*Math.log(f/440)/Math.LN2;}
 function dingdong(){SND.sfx('bell',{midi:88,vol:.7});SND.sfx('bell',{midi:84,at:.45,vol:.7});}

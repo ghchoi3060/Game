@@ -275,15 +275,15 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
-<script src="../common/sound-map.js?v=1"></script>
-<script src="../common/sound.js?v=1"></script>
+<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound.js?v=2"></script>
 <script src="../common/cloud.js?v=4" data-game="hidden"></script>
 <script src="engine.js?v=3"></script>
 <script src="pics.js?v=1"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-3';
+var VERSION='12.07-4';
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'똑같은 친구 3명'}};
 var LV_KEYS=['easy','normal','hard'];
@@ -608,6 +608,8 @@ function fanfare(){SND.sfx('fanfare',{vol:.9});SND.sfx('cheer',{at:.5,vol:.45});
 // 감탄 음성: 재미나이 음성(신난 아나운서). 세기 3 이상이면 짧은 함성을 먼저. 켜고 끄기 hidden.voice(기본 켜짐)
 var VOICE={on:store('hidden.voice')!==false};
 function sayPraise(text,power){
+  // 칭찬 효과음(재미나이 sfx2): 작으면 반짝 올라감, 크면 딩딩딩, 아주 크면 레벨업 + 환호
+  if(window.SolsolSound){var Sx=SolsolSound;if(power>=5){Sx.sfx('levelup',{vol:.55});Sx.sfx('crowd',{vol:.35,at:.5});}else if(power>=3)Sx.sfx('arp',{vol:.5});else Sx.sfx('rise',{vol:.4});}
   if(!VOICE.on)return;
   var list=[];if(power>=3){var H=power>=5?['Oh yeah!','Boom!','Whoa!']:['Woo!','Hey!','Wow!'];list.push(H[Math.floor(Math.random()*H.length)]);}
   list.push(text);SND.say(list,{rate:1+Math.min(power,6)*.015});

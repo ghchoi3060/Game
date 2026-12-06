@@ -4,10 +4,12 @@
 (function(){
   'use strict';
   var BASE=(document.currentScript&&document.currentScript.src||'').replace(/sound\.js.*$/,'')+'sounds/';
-  var V='1';   // 소리 파일을 바꾸면 올린다(GitHub Pages 캐시)
+  var V='2';   // 소리 파일을 바꾸면 올린다(GitHub Pages 캐시)
   // 효과음 묶음(sfx.aac) 안의 자리: [시작초, 길이초]. note 는 이 소리의 원래 음높이(MIDI) — 다른 음은 재생 속도로 바꾼다
   var SFX=window.SOLSOL_SFX_MAP||{};
   var VOICES=window.SOLSOL_VOICE_MAP||{};
+  // 둘째 묶음(sfx2.aac·voices2.aac, 2026-12-07 추가): 첫 묶음에 없는 이름이면 여기서 찾는다
+  var SFX2=window.SOLSOL_SFX2_MAP||{},VOICES2=window.SOLSOL_VOICE2_MAP||{};
   var ctx=null,bus={},buf={},loading={},music={name:null,src:null,gain:null,rate:1,want:null},duckUntil=0;
 
   function ac(){
@@ -18,7 +20,7 @@
     return ctx;
   }
   function unlock(){var c=ac();if(c&&c.state==='suspended'){try{c.resume();}catch(e){}}
-    if(c&&!unlock.done){unlock.done=true;load('sfx');load('voices');}}   // 첫 터치 때 효과음·음성을 미리 받아 둔다
+    if(c&&!unlock.done){unlock.done=true;load('sfx');load('voices');if(SFX2._first!=null)load('sfx2');if(VOICES2._first!=null)load('voices2');}}   // 첫 터치 때 효과음·음성을 미리 받아 둔다
   ['pointerdown','touchstart','touchend','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true,capture:true});});
 
   // 파일 받기 + 디코드. 묶음 파일은 디코더가 앞에 넣는 지연(기기마다 다름)을 실제 첫 소리 자리로 재서 맞춘다
@@ -28,7 +30,7 @@
     var c=ac();if(!c)return Promise.reject(new Error('no audio'));
     loading[name]=fetch(BASE+name+'.aac?v='+V).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
       .then(function(a){return new Promise(function(res,rej){c.decodeAudioData(a,res,rej);});})
-      .then(function(b){var map=name==='sfx'?SFX:name==='voices'?VOICES:null;b.shift=0;
+      .then(function(b){var map=name==='sfx'?SFX:name==='voices'?VOICES:name==='sfx2'?SFX2:name==='voices2'?VOICES2:null;b.shift=0;
         if(map&&map._first!=null){var d=b.getChannelData(0),th=map._th||.02,i=0;while(i<d.length&&Math.abs(d[i])<th)i++;b.shift=i/b.sampleRate-map._first;if(Math.abs(b.shift)>.25)b.shift=0;}
         buf[name]=b;return b;})
       .catch(function(e){delete loading[name];throw e;});
@@ -38,8 +40,8 @@
 
   // 효과음. opt: {vol, rate, midi(원하는 음), at(초 뒤), pan}
   function sfx(name,opt){
-    opt=opt||{};var c=ac(),s=SFX[name];if(!c||!s)return;
-    var b=buf.sfx;if(!b){load('sfx').catch(function(){});return;}
+    opt=opt||{};var bank=SFX[name]?'sfx':SFX2[name]?'sfx2':null,c=ac(),s=bank==='sfx2'?SFX2[name]:SFX[name];if(!c||!s)return;
+    var b=buf[bank];if(!b){load(bank).catch(function(){});return;}
     try{
       var src=c.createBufferSource(),g=c.createGain(),t=c.currentTime+(opt.at||0),rate=opt.rate||1;
       if(opt.midi!=null&&s[2])rate*=m2r(opt.midi,s[2]);
@@ -51,15 +53,19 @@
     }catch(e){}
   }
   // 감탄 음성. list 의 문구를 차례로(앞 함성 → 감탄). opt: {rate}
-  var vSrc=[],VLOW={};Object.keys(VOICES).forEach(function(k){if(k.charAt(0)!=='_')VLOW[k.toLowerCase()]=VOICES[k];});
-  function voiceOf(p){p=String(p);return VOICES[p]||VLOW[p.toLowerCase()]||VLOW[p.toLowerCase().replace(/!*$/,'!')]||null;}
+  var vSrc=[],VLOW={};
+  [[VOICES,'voices'],[VOICES2,'voices2']].forEach(function(m){Object.keys(m[0]).forEach(function(k){if(k.charAt(0)!=='_'&&!VLOW[k.toLowerCase()]){var v=m[0][k].slice();v.bank=m[1];VLOW[k.toLowerCase()]=v;}});});
+  // 아직 음성 묶음에 없는 문구는 비슷한 기존 음성으로(새 음성을 넣으면 그게 먼저 쓰인다)
+  var VFALL={'check!':'whoa!','checkmate!':'perfect!','you win!':'oh yeah!','victory!':'legendary!','bingo!':'oh yeah!','so close!':'phew!','draw!':'nice!','solved!':'perfect!','all clear!':'spotless!','kaboom!':'boom!','oops!':'whoa!','well done!':'excellent!','nice capture!':'nice one!','good move!':'good!','lucky!':'wow!','level up!':'super star!','combo!':'on fire!','try again!':'phew!','your turn!':"let's go!"};
+  function voiceOf(p){p=String(p).toLowerCase();var q=p.replace(/!*$/,'!');return VLOW[p]||VLOW[q]||(VFALL[q]&&VLOW[VFALL[q]])||null;}
   function say(list,opt){
     opt=opt||{};var c=ac();if(!c)return;
-    if(!buf.voices){load('voices').catch(function(){});return;}
+    var need={};list.forEach(function(p){var s=voiceOf(p);if(s)need[s.bank]=1;});
+    var miss=Object.keys(need).filter(function(n){return !buf[n];});if(miss.length){miss.forEach(function(n){load(n).catch(function(){});});return;}
     vSrc.forEach(function(s){try{s.stop();}catch(e){}});vSrc=[];
-    var t=c.currentTime+.02,b=buf.voices;
+    var t=c.currentTime+.02;
     list.forEach(function(p,k){
-      var s=voiceOf(p);if(!s)return;
+      var s=voiceOf(p);if(!s)return;var b=buf[s.bank];
       var rate=(opt.rate||1)*(k===0&&list.length>1?1.06:1);
       try{var src=c.createBufferSource();src.buffer=b;src.playbackRate.value=rate;src.connect(bus.voice);src.start(t,Math.max(0,s[0]+b.shift),s[1]);vSrc.push(src);
         t+=s[1]/rate-(k===0&&list.length>1?.08:0);}catch(e){}

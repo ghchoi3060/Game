@@ -357,8 +357,8 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
-<script src="../common/sound-map.js?v=1"></script>
-<script src="../common/sound.js?v=1"></script>
+<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound.js?v=2"></script>
 <script src="../common/cloud.js?v=3" data-game="block"></script>
 <script src="engine.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -368,7 +368,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 'use strict';
 
 var E=BlockEngine(),N=E.N;
-var VERSION='12.07-3';
+var VERSION='12.07-4';
 var RESCUE_MAX=3;   // 초급 혼자 하기 구조 블록 횟수
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
@@ -742,6 +742,8 @@ paintMusic();
 var VOICE={on:store('block.voice')!==false};
 function cheer(power){SND.sfx('cheer',{vol:.25+power*.07});}
 function sayPraise(text,power){
+  // 칭찬 효과음(재미나이 sfx2): 작으면 반짝 올라감, 크면 딩딩딩, 아주 크면 레벨업 + 환호
+  if(window.SolsolSound){var Sx=SolsolSound;if(power>=5){Sx.sfx('levelup',{vol:.55});Sx.sfx('crowd',{vol:.35,at:.5});}else if(power>=3)Sx.sfx('arp',{vol:.5});else Sx.sfx('rise',{vol:.4});}
   if(!VOICE.on)return;
   var list=[];
   if(power>=2){var HYPE=power>=5?['Oh yeah!','Boom!','Whoa!','Yeah!']:['Woo!','Yeah!','Wow!','Hey!'];list.push(HYPE[Math.floor(Math.random()*HYPE.length)]);}

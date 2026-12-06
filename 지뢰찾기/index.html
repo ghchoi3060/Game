@@ -263,6 +263,8 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 <script src="../common/supabase-config.js?v=1"></script>
 <script src="../common/cloud.js?v=3" data-game="mine"></script>
 <script src="engine.js?v=1"></script>
+<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -366,12 +368,16 @@ function openAt(i,order){
   }
   return true;
 }
+// 소리: 재미나이 효과음·감탄 음성(../common/sound.js). 열기 뽁, 깃발 휙, 크게 열리면 딩딩딩, 지뢰 쾅, 다 찾으면 짜잔+환호
+function snd(n,o){if(window.SolsolSound)SolsolSound.sfx(n,o);}
+function say(l){if(window.SolsolSound)SolsolSound.say(l,{rate:1.03});}
 function act(i,asFlag){
   if(!G||G.over)return;
   if(!G.started){if(asFlag)return;start(i);}
   if(G.open[i]){chord(i);return;}
   if(asFlag){
     G.flag[i]=!G.flag[i];
+    snd('fwip',{vol:.55,rate:G.flag[i]?1.1:.9});
     if(navigator.vibrate){try{navigator.vibrate(25);}catch(e){}}
     save();render();return;
   }
@@ -396,12 +402,14 @@ function chord(i){
 }
 function after(ok,order){
   if(!ok){lose(order);return;}
+  var nOpen=Object.keys(order).length;snd('pop',{vol:.6,rate:nOpen>1?.9:1.05});if(nOpen>=15){snd('arp',{vol:.55,at:.05});if(nOpen>=30&&Math.random()<.6)say([['Lucky!','Great!','Whoa!'][Math.floor(Math.random()*3)]]);}
   var left=0;for(var p=0;p<G.open.length;p++)if(!G.open[p]&&!G.mine[p])left++;
   if(!left){win(order);return;}
   save();render(order);
 }
 function lose(order){
   G.over='lose';
+  snd('boom',{vol:1});say(['Kaboom!']);setTimeout(function(){snd('fall',{vol:.45});},700);
   var st=store('mine.stats')||{},s=st[G.lv];if(s){s.recent.unshift({r:'l',t:Math.floor(G.time),ts:Date.now()});s.recent=s.recent.slice(0,10);store('mine.stats',st);}
   save();render(order);
   var wrap=$('wrap');
@@ -419,6 +427,7 @@ function lose(order){
 }
 function win(order){
   G.over='win';
+  snd('tada',{vol:.9});snd('crowd',{vol:.6,at:.4});say(['All clear!','You win!']);
   for(var p=0;p<G.mine.length;p++)if(G.mine[p])G.flag[p]=true;
   var st=store('mine.stats')||{},s=st[G.lv]||(st[G.lv]={played:1,won:0,best:null,recent:[]});
   var t=Math.floor(G.time),record=s.best===null||t<s.best;

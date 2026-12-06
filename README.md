@@ -16,7 +16,7 @@
 
 ## 소리
 
-블록·계단·숨은그림·빙고의 배경음악·효과음·감탄 음성은 재미나이로 만든 소리 파일이다([common/sounds](common/sounds/), 재생 [common/sound.js](common/sound.js)). 리듬은 효과음·음성을 같이 쓰고, 곡은 재미나이 곡(전래 민요 편곡 포함)과 누구나 쓸 수 있는 무료(CC0) 곡이다([리듬/songs](리듬/songs/)). 만드는 법은 [tools/audio/README.md](tools/audio/README.md).
+모든 게임의 효과음·감탄 음성(체스·장기·스도쿠·지뢰찾기는 2026-12-07 부터)과 블록·계단·숨은그림의 배경음악은 재미나이로 만든 소리 파일이다([common/sounds](common/sounds/), 재생 [common/sound.js](common/sound.js)). 리듬은 효과음·음성을 같이 쓰고, 곡은 재미나이 곡(전래 민요 편곡 포함)과 누구나 쓸 수 있는 무료(CC0) 곡이다([리듬/songs](리듬/songs/)). 만드는 법은 [tools/audio/README.md](tools/audio/README.md).
 
 ## 서버 저장
 

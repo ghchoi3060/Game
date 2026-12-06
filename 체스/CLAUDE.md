@@ -42,3 +42,6 @@ push 하면 1~2분 뒤 반영된다. 파일 경로는 전부 상대 경로라 �
 ## 파일 버전
 
 `engine.js?v=N`, `../common/*.js?v=N` 처럼 주소에 버전을 붙여 불러온다. GitHub Pages 10분 캐시 때문에 새 화면과 옛 파일이 섞이지 않게, 파일을 바꾸면 그 번호를 올리고 `sw.js` 의 SHELL·CACHE 도 맞춘다.
+
+## 소리 (12.07)
+- 재미나이 효과음·감탄 음성(`../common/sound.js`): 말 놓기 `tock`, 잡기 `clack`, 장군/체크 `alert` + "Check!", 이기면 `tada`+`crowd` + "Checkmate!/You win!", 지면 `fall` + "So close!", 비기면 "Draw!". 내가 잡으면 가끔 칭찬. `applyMove` 안의 `moveSound`. 페이지 연 직후 1.5초(저장된 판 되살리기)는 조용히.

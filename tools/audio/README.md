@@ -70,3 +70,12 @@ ELECTRON_RUN_AS_NODE=1 Code.exe tools/audio/run.mjs tools/audio/jobs/rhythm.js <
 - `jobs/fever.js`: 원본 폴더에 `fever.mp4`(위 동영상), `fever-bg.png`(이미지). 구간마다 잘라 크기 맞춤 → `fever.aac` + `fever.json`, 그림은 가로 720 `fever.jpg`. 스펙트로그램 `fever-spec.png` 로 구간을 확인하고 PARTS 를 고친다.
 - 그림: 이미지 만들기. `Vertical 9:16 background image for the FEVER TIME mode of a cute mobile rhythm game: ... neon rainbow light rays bursting outward from the lower center ... slightly darker in the center so game notes stay readable. Flat glossy cartoon style. No text, no letters, no characters, no logos.`
 - 동영상 만들기를 고를 때 예시 카드(템플릿)가 같이 붙을 수 있다 → 입력창 위 카드의 close 를 눌러 떼고 보낸다.
+
+## 둘째 효과음 묶음 (sfx2.aac, 2026-12-07)
+
+- `tock clack alert pop fwip`(보드게임: 나무 말 딱, 잡기 딱딱, 딩동, 뽁, 깃발 휙) + `rise arp levelup crowd tada`(칭찬: 반짝 올라감, 딩딩딩, 레벨업, 아이들 환호, 짜잔).
+- 동영상 만들기 2편, 앞의 효과음 프롬프트와 같은 틀(초마다 소리 하나, `Audio: no music, no voices…`). `jobs/sfx2.js` 로 잘라 `sfx2.aac` + `SOLSOL_SFX2_MAP`(sound-map.js 맨 아래에 붙임 — mkmap.js 로 다시 만들면 다시 붙인다).
+- 동영상 다운로드가 Edge 에서 막힐 때: 페이지에서 소리를 24kHz 16비트로 PNG 픽셀에 담아 클립보드로 옮기고 PC 에서 그림으로 저장 → `jobs/sfx2.js` 가 `<이름>.png` 를 소리로 되돌린다.
+- `sound.js`: 첫 묶음에 없는 이름은 둘째 묶음(`sfx2`, `voices2`)에서 찾는다. 음성 묶음에 아직 없는 문구(Check!, Bingo! 등)는 `VFALL` 의 비슷한 기존 음성으로 대신한다.
+- 칭찬 효과음: 블록·숨은그림·계단 `sayPraise` 에서 세기에 따라 `rise` → `arp` → `levelup`+`crowd`, 리듬 콤보 이정표 `arp`/`levelup`, 빙고 줄 완성 `arp`+칭찬, 빙고 승리 `tada`+`crowd`+"Bingo!".
+- 새 감탄 음성(Check!, Checkmate!, You win!, Bingo!, So close! 등): Canvas TTS 앱이 2026-12-07 에 HTTP 401 로 안 돼서, 동영상 만들기로 아나운서 목소리를 초마다 넣어 만들 예정(재미나이 동영상 하루 한도 때문에 대기).

@@ -45,3 +45,6 @@ GitHub 저장소 `ghchoi3060/Game` 을 Pages 로 공개한다. 주소는 `https:
 ## 파일 버전
 
 `engine.js?v=N`, `../common/*.js?v=N` 처럼 주소에 버전을 붙여 불러온다. GitHub Pages 10분 캐시 때문에 새 화면과 옛 파일이 섞이지 않게, 파일을 바꾸면 그 번호를 올리고 `sw.js` 의 SHELL·CACHE 도 맞춘다.
+
+## 소리 (12.07)
+- 재미나이 효과음·감탄 음성(`../common/sound.js`): 맞는 숫자 실로폰(숫자마다 음), 메모 `pop`, 틀리면 `buzz`(+가끔 "Oops!"), 줄·칸·상자 완성 `arp`+`rise` + Great/Excellent/Amazing, 다 풀면 `tada`+`crowd` + "Solved! Well done!".

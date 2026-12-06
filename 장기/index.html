@@ -296,6 +296,8 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 
 <script src="../common/supabase-config.js?v=1"></script>
 <script src="../common/cloud.js?v=3" data-game="janggi"></script>
+<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound.js?v=2"></script>
 <script src="engine.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="../common/peer.js?v=2"></script>
@@ -357,6 +359,16 @@ function replay(list){
   cur.moves=list.slice();
   over=checkOver();
 }
+// 소리: 재미나이 효과음(../common/sounds — 나무 말 딱·잡기 딱딱·장군 딩동·승리 짜잔+환호)과 감탄 음성. 페이지를 연 직후(저장된 판 되살리기)는 조용히
+var quietUntil=Date.now()+1500;
+function moveSound(cap,mover,ov){
+  var S=window.SolsolSound;if(!S||Date.now()<quietUntil)return;
+  if(ov){if(ov.winner&&ov.winner===cur.human){S.sfx('tada',{vol:.9});S.sfx('crowd',{vol:.6,at:.35});S.say([ov.reason==='mate'?'Checkmate!':'Victory!','You win!']);}
+    else if(ov.winner){S.sfx('fall',{vol:.5});S.say(['So close!']);}else{S.sfx('alert',{vol:.6});S.say(['Draw!']);}return;}
+  S.sfx(cap?'clack':'tock',{vol:cap?.95:.85});
+  if(E.inCheck(g)){S.sfx('alert',{vol:.55,at:.1});S.say(['Check!']);}
+  else if(cap&&mover===cur.human&&Math.random()<.6)S.say([['Nice capture!','Good move!','Great!'][Math.floor(Math.random()*3)]]);
+}
 function checkOver(){
   var ms=E.legal(g);
   if(!ms.length)return {winner:g.turn^24,reason:E.inCheck(g)?'mate':'stuck'};
@@ -366,9 +378,11 @@ function checkOver(){
   return null;
 }
 function applyMove(m){
+  var cap=!!(g.b&&g.b[m.t]),mover=g.turn;
   var s=E.notation(g,m);E.make(g,m);notes.push(s);cur.moves.push(toUci(m));keys.push(posKey(g));
   last={f:m.f,t:m.t};selected=-1;targets=[];hint=null;
   over=checkOver();
+  moveSound(cap,mover,over);
 }
 
 // ---------- 판 ----------

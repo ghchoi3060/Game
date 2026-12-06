@@ -282,6 +282,8 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 <script src="../common/supabase-config.js?v=1"></script>
 <script src="../common/cloud.js?v=3" data-game="sudoku"></script>
 <script src="engine.js?v=1"></script>
+<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound.js?v=2"></script>
 <script>
 (function(){
 'use strict';
@@ -350,11 +352,14 @@ function renderStatus(){
 
 // ---------- 입력 ----------
 function snapshot(){G.undo.push({val:G.val.slice(),notes:G.notes.slice()});if(G.undo.length>200)G.undo.shift();}
+// 소리: 재미나이 효과음·감탄 음성(../common/sound.js). 맞으면 실로폰(숫자마다 음), 줄·칸·상자 완성은 딩딩딩+반짝 + 칭찬, 틀리면 부부
+function snd(n,o){if(window.SolsolSound)SolsolSound.sfx(n,o);}
+function say(l){if(window.SolsolSound)SolsolSound.say(l,{rate:1.03});}
 function place(d){
   if(!G||G.done||sel<0||G.puz[sel])return;
   if(notesMode){
     if(G.val[sel])return;
-    snapshot();G.notes[sel]^=1<<(d-1);save();render();return;
+    snapshot();G.notes[sel]^=1<<(d-1);save();render();snd('pop',{vol:.5});return;
   }
   if(G.val[sel]===d)return;
   snapshot();
@@ -362,10 +367,14 @@ function place(d){
   var fx={};fx[sel]='pop';
   if(d!==G.sol[sel]){
     G.mistakes++;fx[sel]='shake';
+    snd('buzz',{vol:.6});if(Math.random()<.5)say(['Oops!']);
     if(navigator.vibrate){try{navigator.vibrate(40);}catch(e){}}
   }else{
     S.PEERS[sel].forEach(function(p){G.notes[p]&=~(1<<(d-1));});
+    var units=completed(sel);
     completed(sel).forEach(function(unit,k){unit.forEach(function(p,j){fx[p]='flash';cells[p].style.animationDelay=(k*60+j*35)+'ms';});});
+    if(units.length){snd('arp',{vol:.75});snd('rise',{vol:.5,at:.05});say([['Great!','Excellent!','Amazing!'][Math.min(2,units.length-1)]]);}
+    else snd('xylo',{midi:79+[0,2,4,5,7,9,11,12,14][d-1],vol:.45});
   }
   save();render(fx);
   setTimeout(function(){cells.forEach(function(c){c.style.animationDelay='';});},900);
@@ -442,6 +451,7 @@ function newGame(lv){
 }
 function win(){
   G.done=true;sel=-1;
+  snd('tada',{vol:.9});snd('crowd',{vol:.6,at:.4});say(['Solved!','Well done!']);
   var st=store('sudoku.stats')||{},s=st[G.lv]||(st[G.lv]={played:1,solved:0,best:null,recent:[]});
   var record=s.best===null||G.time<s.best;
   s.solved++;if(record)s.best=G.time;

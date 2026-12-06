@@ -240,13 +240,13 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
-<script src="../common/sound-map.js?v=1"></script>
-<script src="../common/sound.js?v=1"></script>
+<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound.js?v=2"></script>
 <script src="../common/cloud.js?v=6" data-game="rhythm"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-3';
+var VERSION='12.07-4';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -436,7 +436,7 @@ var MILES=[[50,'Great!'],[100,'Excellent!'],[200,'Amazing!'],[300,'Fantastic!'],
 function milestone(){
   var c=G.combo;if(c<50||c===G.mile)return;
   var hit=null;MILES.forEach(function(x){if(c===x[0])hit=x[1];});if(!hit&&c>500&&c%100===0)hit='Unstoppable!';
-  if(hit){G.mile=c;say(c>=200?['Oh yeah!',hit]:[hit]);SND.sfx('sparkle',{vol:.35});}
+  if(hit){G.mile=c;say(c>=200?['Oh yeah!',hit]:[hit]);SND.sfx('sparkle',{vol:.35});SND.sfx(c>=200?'levelup':'arp',{vol:.5});}
 }
 function press(l,perf){
   if(!G.on||G.paused||G.ended)return;
