@@ -63,3 +63,16 @@ GitHub 저장소 `ghchoi3060/Game` 을 Pages 로 공개한다. 주소는 `https:
 - 찾을 때: 누른 자리에서 `yay()`가 별 모양 폭발 + 글자별 색 튀어나오기 + 이모지가 날아가요. 칭찬 단계 `YAY[0..3]`(Good → Great → Excellent → Amazing)는 찾은 비율로 오르고, 4초 안에 연달아 찾으면 한 단계 더 올라가요. 다 찾으면 기존 `praise()`(가운데 큰 글씨)가 나와요.
 - 배경음악: `TUNES`는 장르 묶음마다 재미나이 곡(게임 `bgm-game` 장난감 마을 일렉트로 팝 / 만화 `bgm-toon` 휘파람 곡 / 영화 `bgm-movie` 보물 찾기 모험). 기본은 켜짐이고 첫 터치 때 시작해요. 🎵 버튼으로 끄면 `hidden.music=false`로 저장돼요. 찾기 "띵동"은 종소리(`bell`)를 찾을수록 올리고, 틀리면 `buzz`, 다 찾으면 팡파르+환호. 소리는 전부 재미나이로 만든 파일(`../common/sounds`, 재생은 `../common/sound.js`, 만드는 법은 `../tools/audio/README.md`). Web Audio 합성음·speechSynthesis 는 2026-12-05 에 걷어냈다.
 - 창(설명서·장르·결과)이 떠 있으면 뒤 화면이 스크롤되지 않아요. CSS(`:has`, overscroll-behavior)와 touchmove 차단을 함께 써요.
+
+## 재미나이 그림 (12.06-1)
+- 초급·중급 틀린 그림은 재미나이로 그린 장면(`scenes/<장르>-<번호>.jpg`, 960×648, 400:270)을 쓴다. 장르마다 1~3장, 지금 22장. 고급(군중)은 똑같은 친구가 정확히 같아야 해서 예전처럼 `engine.js` 그림.
+- 틀린 곳은 게임이 그림 위에 만든다(`pics.js`): 후보 자리마다 **물건 한 덩어리의 색을 통째로** 바꾼다(같은 색으로 이어진 자리 = `m` 줄마다 길이, 색 `h ± tol`). 살색은 안 바꾼다. 판마다 씨앗으로 후보 중 3곳·6곳을 고르고(초급은 큰 것 위주), 위·아래 중 어느 쪽을 바꿀지도 씨앗으로.
+- 그림 고르기: `G.pic`. 그 난이도 수만큼 후보가 있는 그림 중 지난번(`hidden.lastPic`)과 다른 것. 없거나 그림을 못 받으면(오프라인) 예전 `engine.js` 장면.
+- 후보 만들기: `tools/hidden/scenes.js` (headless Chrome, `tools/audio/run.mjs` 로 실행). 원본 폴더에 재미나이 PNG `<장르>-<번호>.png` + `pics.js` 복사본 → `<id>.jpg`, `index.json`, 확인용 `check-<id>.png`(위 후보 상자, 아래 전부 적용). **check 그림을 눈으로 보고** 이상한 게 있으면 기준을 고친다.
+  - 걸러내는 것: 너무 큰 면(1500점↑, 95×85↑), 밝은 파랑(하늘·물 — 조각나 보임), 살색, 가는 것, 작은 것(70점↓), 둘레 밖으로 비슷한 색이 이어지는 것(큰 면의 일부), 바뀐 정도가 약한 것.
+  - 뒤집기·옮겨 붙이기도 만들어 봤는데 붓 질감 그림에서 번짐·이음새가 티 나서 껐다(`USE`).
+  - 후보가 3개 안 되는 그림은 `index.json`·`scenes/` 에 넣지 않는다(animal-2, pirate-2, snow-1 은 뺐다).
+- 재미나이 그림 프롬프트(이미지 만들기): `Wide landscape 3:2 illustration for a kids spot-the-difference puzzle game: <장면>. Style: polished, richly detailed, bright colorful cartoon illustration with clean outlines and soft shading ... Many distinct, separate, clearly drawn objects and characters ... All characters are original cute designs, not based on any existing brand ... No text ...`. 색이 연한 그림은 후보가 적게 나와서 `Use strong distinct solid colors for every object.` 를 붙이면 좋다(animal-3).
+- 받기: 재미나이 다운로드 버튼이 Edge 에서 자주 안 돼서, 페이지가 받아 온 원본 PNG 를 클립보드로 복사하고 PC 에서 클립보드 그림을 저장했다(2026-12-06).
+- 시험: `node tools/test/test-hidden-pics.mjs [장르]` — 초급·중급 그림 장면, 틀린 곳 +3초, 차이 전부 누르면 결과 창. 주소 `?test=1` 이면 `window.__H`.
+- 그림이나 후보를 바꾸면 `index.html` 의 `PICV` 와 `sw.js` 의 `scenes/index.json?v=`·`CACHE` 를 올린다.

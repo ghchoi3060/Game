@@ -235,8 +235,9 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
         <h3>초급·중급: 틀린 그림 찾기</h3>
         <p>위·아래 두 그림에서 <b>다른 곳</b>을 찾아 눌러요(어느 그림을 눌러도 돼요). 초급은 3곳, 중급은 6곳이에요.</p>
         <ul>
-          <li>옷·바지 색, 모자, 들고 있는 것, 팔 자세, 지붕 색, 한쪽에만 있는 물건…</li>
-          <li>중급은 표정, 옷 무늬, 모자 색, 창문 개수처럼 작은 차이도 있어요.</li>
+          <li>그림은 재미나이가 그린 장면이에요. 장르마다 장면이 2가지이고, 판마다 다른 곳이 새로 정해져요.</li>
+          <li>옷·물건 <b>색이 바뀐 곳</b>, 물건이 <b>없어지거나 하나 더 생긴 곳</b>, <b>방향이 뒤집힌 곳</b>을 찾아요.</li>
+          <li>중급은 6곳이라 더 작은 물건도 바뀌어 있어요.</li>
         </ul>
       </section>
       <section>
@@ -278,10 +279,11 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script src="../common/sound.js?v=1"></script>
 <script src="../common/cloud.js?v=4" data-game="hidden"></script>
 <script src="engine.js?v=3"></script>
+<script src="pics.js?v=1"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.05-1';
+var VERSION='12.06-1';
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'똑같은 친구 3명'}};
 var LV_KEYS=['easy','normal','hard'];
@@ -313,31 +315,61 @@ function newGame(lv,th){
   build();save();
   toast(GENRE_EMOJI[E.THEMES[th].genre]+' '+E.THEMES[th].name+' · '+LV[lv].t+' · 버전 '+VERSION);
 }
-function need(){return S.mode==='diff'?S.diffs.length:S.copies.length;}
+function need(){if(S.loading)return G.lv==='easy'?3:6;return S.mode==='diff'?S.diffs.length:S.copies.length;}
+
+// ---------- 재미나이 그림(초급·중급) ----------
+// scenes/index.json 의 그림 중 장르에 맞는 것 하나(G.pic)를 골라, pics.js 가 씨앗으로 틀린 곳을 골라 위·아래 그림을 만든다.
+// 그림을 못 받으면(오프라인 등) 예전처럼 engine.js 로 그린 장면.
+var PICV=1,PX=HiddenPics(),PIDX=null,PIDXP=null,PIMG={},buildSeq=0;
+function picIndex(){if(!PIDXP)PIDXP=fetch('scenes/index.json?v='+PICV).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){PIDX=j;return j;},function(e){PIDXP=null;throw e;});return PIDXP;}
+function picImg(id){if(!PIMG[id])PIMG[id]=new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){delete PIMG[id];no(new Error('img'));};im.src='scenes/'+id+'.jpg?v='+PICV;});return PIMG[id];}
+// 그 난이도의 틀린 곳 수(초급 3·중급 6)만큼 후보가 있는 그림만. 없으면 null → 예전 그림
+function picFor(theme,seed,lv){
+  var n=lv==='easy'?3:6,l=PIDX.pics.filter(function(p){return p.theme===theme&&p.c.length>=n;});if(!l.length)return null;
+  var last=store('hidden.lastPic'),c=l.filter(function(p){return p.id!==last;});if(!c.length)c=l;
+  return c[seed%c.length].id;
+}
+picIndex().catch(function(){});
 
 // ---------- 그리기 ----------
 var zoom=1.6,crowdW=0;
 function build(){
   var TI=E.THEMES[G.theme]||E.THEMES.block;
-  S=G.lv==='hard'?E.genCrowd(G.seed,G.theme):E.genDiff(G.seed,G.lv,G.theme);
+  var seq=++buildSeq,diff=G.lv!=='hard';
   $('pane0').querySelector('.tag').textContent='위 · '+GENRE_EMOJI[TI.genre]+' '+TI.name;
   bgmGenre(TI.genre);
-  var diff=S.mode==='diff';
   $('pair').hidden=!diff;$('crowdBox').hidden=diff;
   if(diff){
-    [0,1].forEach(function(k){
-      var p=$('pane'+k),old=p.querySelector('svg');if(old)old.remove();
-      p.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 '+S.w+' '+S.h+'" aria-label="'+(k?'아래':'위')+' 그림">'+E.diffSvg(S,k,k)+'<g class="marks"></g></svg>');
+    S={mode:'diff',w:400,h:270,diffs:[],loading:true};
+    var put=function(inner){[0,1].forEach(function(k){var p=$('pane'+k),old=p.querySelector('svg');if(old)old.remove();
+      p.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 '+S.w+' '+S.h+'" aria-label="'+(k?'아래':'위')+' 그림">'+inner(k)+'<g class="marks"></g></svg>');});};
+    put(function(){return '<rect width="400" height="270" fill="#DDE8D2"/><text x="200" y="140" text-anchor="middle" font-size="16" font-weight="800" fill="#64735D">그림 불러오는 중…</text>';});
+    renderStatus();
+    picIndex().then(function(){
+      if(!G.pic||!PIDX.pics.some(function(p){return p.id===G.pic&&p.c.length>=(G.lv==='easy'?3:6);})){G.pic=picFor(G.theme,G.seed,G.lv);if(G.pic){store('hidden.lastPic',G.pic);save();}}
+      var pic=PIDX.pics.filter(function(p){return p.id===G.pic;})[0];if(!pic)throw new Error('no pic');
+      return picImg(pic.id).then(function(im){return [pic,im];});
+    }).then(function(a){
+      if(seq!==buildSeq)return;
+      var diffs=PX.choose(a[0],G.seed,G.lv),cv=PX.render(a[1],diffs);
+      S={mode:'diff',w:400,h:270,diffs:diffs,pic:a[0].id};
+      put(function(k){return '<image href="'+cv[k].toDataURL('image/jpeg',.92)+'" x="0" y="0" width="400" height="270" preserveAspectRatio="none"/>';});
+      done();
+    }).catch(function(){
+      if(seq!==buildSeq)return;
+      S=E.genDiff(G.seed,G.lv,G.theme);put(function(k){return E.diffSvg(S,k,k);});done();
     });
+    return;
   }else{
+    S=E.genCrowd(G.seed,G.theme);
     var ts=$('targetSvg');ts.setAttribute('viewBox',E.charView(S.target));ts.innerHTML=E.charSvg(S.target,0,0,1);
     ts.style.background='linear-gradient('+TI.card[0]+','+TI.card[1]+')';
     $('needN').textContent=S.copies.length;
     $('crowdIn').innerHTML='<svg viewBox="0 0 '+S.w+' '+S.h+'" aria-label="'+TI.name+' 그림">'+E.crowdSvg(S)+'<g class="marks"></g></svg>';
     zoom=store('hidden.zoom')||1.6;sizeCrowd(null);
   }
-  G.found.forEach(function(f){markFound(f,true);});
-  renderStatus();
+  done();
+  function done(){G.found=G.found.filter(function(f){return S.mode!=='diff'||f<S.diffs.length;});G.found.forEach(function(f){markFound(f,true);});renderStatus();}
 }
 function sizeCrowd(anchor){
   var box=$('crowd'),svg=$('crowdIn').querySelector('svg');if(!svg)return;
@@ -379,7 +411,7 @@ function sparks(svg,cx,cy){
 // ---------- 누르기 ----------
 function toScene(svg,e){var r=svg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*S.w,(e.clientY-r.top)/r.height*S.h];}
 function tapDiff(svg,e){
-  if(!G||G.over)return;
+  if(!G||G.over||!S||S.loading)return;
   var p=toScene(svg,e),best=-1,bd=1e9;
   S.diffs.forEach(function(d,k){
     if(G.found.indexOf(k)>=0)return;
@@ -446,7 +478,7 @@ function wrong(svg,p,e){
   save();renderStatus();
 }
 $('hintBtn').onclick=function(){
-  if(!G||G.over||G.hints>=HINTS)return;
+  if(!G||G.over||G.hints>=HINTS||!S||S.loading)return;
   var left=[];if(S.mode==='diff')S.diffs.forEach(function(d,k){if(G.found.indexOf(k)<0)left.push(k);});else S.copies.forEach(function(k){if(G.found.indexOf(k)<0)left.push(k);});
   if(!left.length)return;
   G.hints++;G.time+=PEN_HINT[S.mode];
@@ -572,7 +604,7 @@ $('newBtn').onclick=function(){openPick(G?G.lv:(store('hidden.lastLv')||'easy'))
 $('lvSeg').innerHTML=LV_KEYS.map(function(k){return '<button type="button" data-lv="'+k+'">'+LV[k].t+'<small>'+LV[k].d+'</small></button>';}).join('');
 $('lvSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(b)openPick(b.dataset.lv);});
 setInterval(function(){
-  if(!G||G.over||document.hidden||tab!=='play'||!$('manualBg').hidden||!$('pickBg').hidden)return;
+  if(!G||G.over||(S&&S.loading)||document.hidden||tab!=='play'||!$('manualBg').hidden||!$('pickBg').hidden)return;
   G.time+=1;$('timer').textContent=Math.floor(G.time);
   if(Math.floor(G.time)%5===0)save();
 },1000);
@@ -633,6 +665,8 @@ function closeManual(){$('manualBg').hidden=true;$('manualBtn').focus();}
 $('manualBtn').onclick=openManual;$('manualClose').onclick=closeManual;$('manualOk').onclick=closeManual;
 $('manualBg').addEventListener('click',function(e){if(e.target.id==='manualBg')closeManual();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('manualBg').hidden)closeManual();});
+// 시험용: 주소에 ?test=1 이면 상태를 밖에서 볼 수 있게
+if(/[?&]test=1/.test(location.search))window.__H={G:function(){return G;},S:function(){return S;},newGame:function(lv,th){newGame(lv,th);}};
 var toastTimer=0;
 function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},2400);}
 
