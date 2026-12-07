@@ -12,3 +12,4 @@
 - 저장 키: `stairs.stats` {played, best, total, coins, recent[]}, `stairs.voice`, `stairs.music`, `stairs.char`, `stairs.swap`(버튼 자리), `stairs.seenManual`.
 - 서버: cloud.js 게임 키는 `stairs`, 순위 레벨은 `normal`. 층수를 time_sec 칸에 넣는다. 높을수록 위로 가게 하려면 supabase/schema.sql 맨 아래 "계단 추가" 블록을 실행해야 한다.
 - 버전: index.html의 `VERSION`. 바꾸면 sw.js의 CACHE(`solsol-stairs-vN`)도 올린다.
+- 캐릭터 그림을 받는 중에는 아무것도 그리지 않는다(예전 그리기가 잠깐 보였다가 바뀌어 보였다, 2026-12-07). 못 받았을 때(`im.bad`)만 `drawKidOld`.
