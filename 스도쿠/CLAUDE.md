@@ -48,3 +48,4 @@ GitHub 저장소 `ghchoi3060/Game` 을 Pages 로 공개한다. 주소는 `https:
 
 ## 소리 (12.07)
 - 재미나이 효과음·감탄 음성(`../common/sound.js`): 맞는 숫자 실로폰(숫자마다 음), 메모 `pop`, 틀리면 `buzz`(+가끔 "Oops!"), 줄·칸·상자 완성 `arp`+`rise` + Great/Excellent/Amazing, 다 풀면 `tada`+`crowd` + "Solved! Well done!".
+- 판 크기 `fitBoard()`: 판 말고 다른 줄(상태·도구·숫자·버튼)이 실제로 차지하는 높이를 재서 남는 만큼 판을 키운다(resize·visualViewport·fonts.ready·탭 바꿀 때). CSS `calc(100dvh - 330px)` 는 JS 가 돌기 전 대략값. 예전엔 이 대략값만 써서 폰 첫 화면(주소창 펼침)에서 판이 작게 나왔다(2026-12-07).

@@ -405,9 +405,31 @@ boardEl.addEventListener('click',function(e){var b=e.target.closest('.sq');if(b)
 function vToSq(vi){var r=vi>>3,c=vi&7;if(cur.human===BL){r=7-r;c=7-c;}return r*16+c;}
 function sqToV(sq){var r=sq>>4,c=sq&7;if(cur.human===BL){r=7-r;c=7-c;}return r*8+c;}
 var PNAME=['','폰','나이트','비숍','룩','퀸','킹'];
+// 판 그리기: 예전에는 매번 64칸 innerHTML 을 새로 써서 기물 <img> 가 전부 다시 만들어져 누를 때마다 깜빡였다(2026-12-07).
+// 이제 칸마다 기물 그림 하나를 두고 바뀐 것(src·class)만 고친다. 둔 수는 그 기물 <img> 자체를 출발 칸에서 도착 칸으로 옮겨서 미끄러지게 한다.
+var PIECE_PRE=[];['w','b'].forEach(function(c){for(var t=1;t<=6;t++){var im=new Image();im.src='pieces/'+c+t+'.png?v=1';PIECE_PRE.push(im);}});   // 미리 받아 두기(처음 나올 때도 안 깜빡이게)
+function setPiece(el,p,extra){
+  var img=el.querySelector('img.pc');
+  if(!p){if(img)img.remove();return;}
+  var c=(p&W)?'w':'b',src='pieces/'+c+(p&7)+'.png?v=1',cls='pc '+c+extra;
+  if(!img){img=document.createElement('img');img.alt='';img.draggable=false;el.insertBefore(img,el.firstChild);}
+  if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+  if(img.className!==cls)img.className=cls;
+  img.style.transition='';img.style.transform='';img.style.zIndex='';
+}
+function setCoord(el,kind,text){
+  var s=el.querySelector('.coord.'+kind);
+  if(text==null){if(s)s.remove();return;}
+  if(!s){s=document.createElement('span');s.className='coord '+kind;el.appendChild(s);}
+  if(s.textContent!==text)s.textContent=text;
+}
 function render(anim){
   var chkSq=E.inCheck(g)?g.kings[g.turn>>4]:-1;
   var tset={};targets.forEach(function(m){tset[m.t]=1;});
+  if(anim){   // 움직인 기물 그림을 도착 칸으로 옮긴다(잡힌 기물 그림은 지움)
+    var fromEl=sqEls[sqToV(anim.f)],toEl=sqEls[sqToV(anim.t)],mv=fromEl.querySelector('img.pc');
+    if(mv&&fromEl!==toEl){var old=toEl.querySelector('img.pc');if(old)old.remove();toEl.insertBefore(mv,toEl.firstChild);}
+  }
   for(var vi=0;vi<64;vi++){
     var sq=vToSq(vi),el=sqEls[vi],p=g.b[sq],r=vi>>3,c=vi&7;
     el.dataset.sq=sq;
@@ -418,11 +440,9 @@ function render(anim){
     if(hint&&sq===hint.t)cls+=' hint';
     if(tset[sq])cls+=p||(g.ep===sq&&(g.b[selected]&7)===1)?' cap':' tgt';
     el.className=cls;
-    var html='';
-    if(p)html+=pieceSvg(p&7,(p&W)?W:BL,sq===selected?' lift':(anim&&sq===chkSq?' shake':''));
-    if(c===0)html+='<span class="coord r">'+(8-(sq>>4))+'</span>';
-    if(r===7)html+='<span class="coord f">'+'abcdefgh'[sq&7]+'</span>';
-    el.innerHTML=html;
+    setPiece(el,p,sq===selected?' lift':(anim&&sq===chkSq?' shake':''));
+    setCoord(el,'r',c===0?String(8-(sq>>4)):null);
+    setCoord(el,'f',r===7?'abcdefgh'[sq&7]:null);
     el.setAttribute('aria-label',E.sqName(sq)+(p?' '+((p&W)?'백 ':'흑 ')+PNAME[p&7]:'')+(tset[sq]?' 이동 가능':''));
   }
   if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){

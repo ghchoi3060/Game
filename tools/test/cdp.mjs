@@ -31,7 +31,7 @@ export async function launch() {
   let id = 0; const pend = {}; const evh = [];
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend[m.id]) { pend[m.id](m); delete pend[m.id]; } else evh.forEach(f => f(m)); };
   const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const i = ++id; pend[i] = m => m.error ? rej(new Error(method + ': ' + m.error.message)) : res(m.result); ws.send(JSON.stringify({ id: i, method, params, sessionId })); });
-  async function page(url) {
+  async function page(url, vp = {}) {
     const { browserContextId } = await send('Target.createBrowserContext');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -41,7 +41,7 @@ export async function launch() {
     await send('Page.enable', {}, sessionId);
     // 구글 폰트는 막는다(접속이 안 될 때 스타일시트가 스크립트 실행을 막아 시험이 멈춤. 글꼴은 대체 글꼴로)
     await send('Network.enable', {}, sessionId); await send('Network.setBlockedURLs', { urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*'] }, sessionId);
-    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
+    await send('Emulation.setDeviceMetricsOverride', { width: vp.width || 390, height: vp.height || 844, deviceScaleFactor: 1, mobile: true }, sessionId);
     const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, sessionId); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     const nav = async (u) => { await send('Page.navigate', { url: u }, sessionId); await new Promise(r => setTimeout(r, 300)); for (let i = 0; i < 50; i++) { if (await ev('document.readyState').catch(() => '') === 'complete') break; await new Promise(r => setTimeout(r, 100)); } };
     if (url) await nav(url);

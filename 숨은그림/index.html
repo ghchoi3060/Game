@@ -283,7 +283,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-4';
+var VERSION='12.07-5';
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'똑같은 친구 3명'}};
 var LV_KEYS=['easy','normal','hard'];
@@ -406,7 +406,7 @@ function boxOf(f){return S.mode==='diff'?S.diffs[f].box:personBox(S,f);}
 // ---------- 고급: 재미나이 캐릭터 ----------
 // crowd/index.json: 장르마다 캐릭터(160px 그림)와 색 바꿀 부분(모자·옷…). 자리·역할(똑같은 3명·닮은꼴 40명·나머지)은 engine.js genCrowd 그대로 쓰고 그림만 바꾼다.
 // 똑같은 친구 = 보기 그림 그대로, 닮은꼴 = 보기 그림에서 부분 하나만 색 바꿈, 나머지 = 다른 캐릭터(가끔 부분 색도 바꿈).
-var CROWDV=1,CIDX=null,CIDXP=null,CIMG={},CD=58;   // CD = 장면에서 캐릭터 그림 한 변(바닥 가운데가 자리)
+var CROWDV=2,CIDX=null,CIDXP=null,CIMG={},CD=58;   // CD = 장면에서 캐릭터 그림 한 변(바닥 가운데가 자리)
 function crowdIndex(){if(!CIDXP)CIDXP=fetch('crowd/index.json?v='+CROWDV).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){CIDX=j;return j;},function(e){CIDXP=null;throw e;});return CIDXP;}
 crowdIndex().catch(function(){});
 function crowdImg(id){if(!CIMG[id])CIMG[id]=new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im);};im.onerror=function(){delete CIMG[id];no(new Error('img'));};im.src='crowd/'+id+'.png?v='+CROWDV;});return CIMG[id];}

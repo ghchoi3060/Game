@@ -57,3 +57,4 @@ push 하면 1~2분 뒤 반영된다.
 
 ## 소리 (12.07)
 - 재미나이 효과음·감탄 음성(`../common/sound.js`): 말 놓기 `tock`, 잡기 `clack`, 장군/체크 `alert` + "Check!", 이기면 `tada`+`crowd` + "Checkmate!/You win!", 지면 `fall` + "So close!", 비기면 "Draw!". 내가 잡으면 가끔 칭찬. `applyMove` 안의 `moveSound`. 페이지 연 직후 1.5초(저장된 판 되살리기)는 조용히.
+- 판 그리기 `render()`: 자리마다 말 `<svg>` 하나를 두고, 말이 바뀐 자리만 새로 쓰고 나머지는 class 만 고친다(`setPiece`, `data-k`=종류/편). 둔 수는 그 `<svg>` 를 도착 자리로 옮긴 뒤 미끄러지게 한다. 90자리 innerHTML 을 매번 새로 쓰면 누를 때마다 깜빡인다(2026-12-07에 고침).

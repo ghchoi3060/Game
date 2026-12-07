@@ -509,6 +509,7 @@ function setTab(t){
   tab=t;
   ['play','history'].forEach(function(n){$('view-'+n).hidden=n!==t;$('tab-'+n).setAttribute('aria-selected',n===t);});
   if(t==='history')renderHistory();
+  else if(window.fitBoard)fitBoard();
 }
 document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTab(b.dataset.tab);});
 function fmtDate(ts){var d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate();}
@@ -543,6 +544,22 @@ $('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style=
 var saved=store('sudoku.game');
 if(saved&&saved.sol&&!saved.done){G=saved;G.undo=G.undo||[];render();}
 else newGame(store('sudoku.lastLv')||'normal');
+
+// 판 크기: 화면에서 판 말고 다른 줄(상태·도구·숫자·버튼)이 실제로 차지하는 높이를 재서 남는 만큼 판을 키운다.
+// CSS(calc(100dvh - 330px))는 대략값이라 폰 주소창이 펼쳐진 첫 화면처럼 세로가 짧을 때 판이 작게 나왔다(2026-12-07).
+// 글꼴이 늦게 오거나 주소창이 접히면 높이가 바뀌므로 resize·visualViewport·fonts.ready 때마다 다시 잰다.
+function fitBoard(){
+  var view=$('view-play'),wrap=document.querySelector('.board-wrap'),main=document.querySelector('main');
+  if(view.hidden||!main.clientHeight)return;
+  var other=view.scrollHeight-wrap.offsetHeight,room=main.clientHeight-other-8,w=Math.max(260,Math.min(view.clientWidth,room));
+  wrap.style.width=Math.floor(w)+'px';
+}
+window.fitBoard=fitBoard;
+window.addEventListener('resize',fitBoard);
+if(window.visualViewport)visualViewport.addEventListener('resize',fitBoard);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitBoard);
+window.addEventListener('load',fitBoard);
+fitBoard();requestAnimationFrame(fitBoard);setTimeout(fitBoard,300);
 })();
 </script>
 <script src="../common/home.js?v=2"></script>

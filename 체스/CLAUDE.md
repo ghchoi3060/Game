@@ -45,3 +45,4 @@ push 하면 1~2분 뒤 반영된다. 파일 경로는 전부 상대 경로라 �
 
 ## 소리 (12.07)
 - 재미나이 효과음·감탄 음성(`../common/sound.js`): 말 놓기 `tock`, 잡기 `clack`, 장군/체크 `alert` + "Check!", 이기면 `tada`+`crowd` + "Checkmate!/You win!", 지면 `fall` + "So close!", 비기면 "Draw!". 내가 잡으면 가끔 칭찬. `applyMove` 안의 `moveSound`. 페이지 연 직후 1.5초(저장된 판 되살리기)는 조용히.
+- 판 그리기 `render()`: 칸마다 기물 `<img>` 하나를 두고 바뀐 것(src·class)만 고친다(`setPiece`·`setCoord`). 둔 수는 그 `<img>` 를 출발 칸에서 도착 칸으로 옮긴 뒤 미끄러지게 한다. 64칸 innerHTML 을 매번 새로 쓰면 그림이 다시 만들어져 누를 때마다 깜빡인다(2026-12-07에 고침). 기물 그림 12장은 처음에 미리 받아 둔다(`PIECE_PRE`).
