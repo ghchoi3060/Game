@@ -7,7 +7,8 @@ function HiddenEngine(){
   var LEVELS={
     easy:{mode:'diff',n:3,w:400,h:270},
     normal:{mode:'diff',n:6,w:400,h:270},
-    hard:{mode:'crowd',n:3,w:600,h:900}
+    hard:{mode:'diff',n:8,w:400,h:270},
+    crowd:{mode:'crowd',n:3,w:600,h:900}   // 군중 속 찾기: 2026-12-07 고급에서 빼고 남겨 둠(나중에 따로 만들 게임용, 화면에는 없음)
   };
   function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
   function pick(r,a){return a[Math.floor(r()*a.length)];}
@@ -747,7 +748,7 @@ function HiddenEngine(){
   // ---------- 군중 속 찾기 ----------
   function genCrowd(seed,th){
     th=themeOf(th);
-    var T=THEMES[th],ck=T.ch,CK=CT[ck],L=LEVELS.hard,r=rng(seed),W=L.w,H=L.h,s=CK.cs||.5;
+    var T=THEMES[th],ck=T.ch,CK=CT[ck],L=LEVELS.crowd,r=rng(seed),W=L.w,H=L.h,s=CK.cs||.5;
     // 아무도 안 서는 곳(연못·무대·분화구…)과 길
     var pond={x:ri(r,60,W-260),y:ri(r,120,H-320),w:ri(r,150,210),h:ri(r,110,150)};
     var pathY=ri(r,300,600),pathX=ri(r,150,450);
@@ -787,7 +788,7 @@ function HiddenEngine(){
     });
     people.sort(function(a,b){return a.y-b.y;});
     people.forEach(function(p,k){p.id=k;if(p.role==='copy')copies.push(k);});
-    return {mode:'crowd',lv:'hard',seed:seed,theme:th,w:W,h:H,pond:pond,pathX:pathX,pathY:pathY,deco:deco,target:target,people:people,copies:copies};
+    return {mode:'crowd',lv:'crowd',seed:seed,theme:th,w:W,h:H,pond:pond,pathX:pathX,pathY:pathY,deco:deco,target:target,people:people,copies:copies};
   }
   function featSvg(kind,p){
     var x=p.x,y=p.y,w=p.w,h=p.h;

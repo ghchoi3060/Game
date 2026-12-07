@@ -1,4 +1,4 @@
-// 재미나이 그림 틀린 그림찾기(초급·중급).
+// 재미나이 그림 틀린 그림찾기(초급·중급·고급).
 // 그림(scenes/<id>.jpg)은 재미나이로 그린 장면 한 장. 틀린 곳은 게임이 그림 위에 직접 만든다:
 //   hue   그 자리 물건 색 바꾸기
 //   flip  그 자리를 좌우로 뒤집기(물건 방향이 바뀜)
@@ -10,11 +10,12 @@ function HiddenPics() {
   var W = 400, H = 270;
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function overlap(a, b, m) { return a[0] < b[0] + b[2] + m && b[0] < a[0] + a[2] + m && a[1] < b[1] + b[3] + m && b[1] < a[1] + a[3] + m; }
-  // 판마다 틀린 곳 고르기. 초급은 큰 후보 위주 3곳, 중급은 6곳. 같은 씨앗이면 같은 결과
+  // 판마다 틀린 곳 고르기. 초급은 큰 후보 위주 3곳, 중급은 6곳, 고급은 작은 후보 위주 8곳(후보가 모자라면 있는 만큼). 같은 씨앗이면 같은 결과
   function choose(pic, seed, lv) {
-    var r = rng(seed ^ 0x5bd1e995), n = lv === 'easy' ? 3 : 6, c = pic.c.map(function (d, i) { return { d: d, i: i, a: d.b[2] * d.b[3], k: r() }; });
+    var r = rng(seed ^ 0x5bd1e995), n = lv === 'easy' ? 3 : lv === 'hard' ? Math.min(8, pic.c.length) : 6, c = pic.c.map(function (d, i) { return { d: d, i: i, a: d.b[2] * d.b[3], k: r() }; });
     c.sort(function (x, y) { return x.k - y.k; });
     if (lv === 'easy') { var areas = c.map(function (x) { return x.a; }).sort(function (a, b) { return a - b; }), med = areas[Math.floor(areas.length / 2)]; c.sort(function (x, y) { return (y.a >= med) - (x.a >= med) || x.k - y.k; }); }
+    if (lv === 'hard') c.sort(function (x, y) { return x.a - y.a; });   // 작은 것부터(잘 안 보이는 곳)
     var out = [], kinds = {};
     // 같은 종류만 몰리지 않게: 한 종류는 절반까지
     [true, false].forEach(function (limit) {

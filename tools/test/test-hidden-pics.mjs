@@ -12,10 +12,10 @@ const p = await b.page(base + '/' + encodeURIComponent('숨은그림') + '/?test
 await sleep(800);
 await p.ev(`localStorage.setItem('hidden.seenManual','true');localStorage.removeItem('hidden.game');location.reload();1`);
 await sleep(1500);
-for (const lv of ['easy', 'normal']) {
+for (const lv of ['easy', 'normal', 'hard']) {
   await p.ev(`document.getElementById('manualBg').hidden=true;__H.newGame('${lv}','${theme}');1`);
   const ready = await until(() => p.ev(`(function(){var S=__H.S();return S&&!S.loading&&S.diffs.length?{n:S.diffs.length,pic:S.pic||null,img:!!document.querySelector('#pane1 svg image')}:0})()`), 15000, 200);
-  ok(ready && ready.pic && ready.img && ready.n === (lv === 'easy' ? 3 : 6), lv + ' 그림 장면 ' + JSON.stringify(ready));
+  ok(ready && ready.pic && ready.img && (lv === 'hard' ? ready.n >= 6 && ready.n <= 8 : ready.n === (lv === 'easy' ? 3 : 6)), lv + ' 그림 장면 ' + JSON.stringify(ready));
   await p.shot(join(here, 'hidden-' + lv + '.png'));
   // 틀린 자리(모든 상자에서 먼 곳) 한 번
   const t0 = await p.ev(`__H.G().time`);

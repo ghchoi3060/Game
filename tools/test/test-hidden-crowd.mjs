@@ -8,7 +8,7 @@ const { server, base } = await serve(root); const b = await launch(); let fail =
 const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) fail++; };
 const p = await b.page(base + '/' + encodeURIComponent('숨은그림') + '/?test=1'); await sleep(800);
 await p.ev(`localStorage.setItem('hidden.seenManual','true');localStorage.removeItem('hidden.game');location.reload();1`); await sleep(1500);
-await p.ev(`document.getElementById('manualBg').hidden=true;__H.newGame('hard','${theme}');1`);
+await p.ev(`document.getElementById('manualBg').hidden=true;__H.newGame('crowd','${theme}');1`);
 const ready = await until(() => p.ev(`(function(){var S=__H.S();return S&&S.mode==='crowd'&&!S.loading?{pics:!!S.pics,n:S.people.length,imgs:document.querySelectorAll('#crowdIn image').length,copies:S.copies.length,target:document.querySelectorAll('#targetSvg image').length}:0})()`), 20000, 200);
 ok(ready && ready.pics && ready.imgs >= ready.n && ready.target === 1, '캐릭터 그림 ' + JSON.stringify(ready));
 await p.shot(join(here, 'hidden-crowd.png'));
