@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="솔솔대국(장기)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
+<!-- 말 그림 14장(작은 webp)을 맨 먼저 받아 첫 판이 바로 그려지게 -->
+<link rel="preload" as="image" href="pieces/cho-1.webp?v=3"><link rel="preload" as="image" href="pieces/cho-2.webp?v=3"><link rel="preload" as="image" href="pieces/cho-3.webp?v=3"><link rel="preload" as="image" href="pieces/cho-4.webp?v=3"><link rel="preload" as="image" href="pieces/cho-5.webp?v=3"><link rel="preload" as="image" href="pieces/cho-6.webp?v=3"><link rel="preload" as="image" href="pieces/cho-7.webp?v=3"><link rel="preload" as="image" href="pieces/han-1.webp?v=3"><link rel="preload" as="image" href="pieces/han-2.webp?v=3"><link rel="preload" as="image" href="pieces/han-3.webp?v=3"><link rel="preload" as="image" href="pieces/han-4.webp?v=3"><link rel="preload" as="image" href="pieces/han-5.webp?v=3"><link rel="preload" as="image" href="pieces/han-6.webp?v=3"><link rel="preload" as="image" href="pieces/han-7.webp?v=3">
 <link rel="icon" href="logo-96.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -317,7 +319,7 @@ var PNAME=['','졸','포','마','상','사','차','궁'];
 function pieceSvg(t,color,extra){
   var size=t===KING?' k':(t===E.P||t===E.A)?' s':'';
   return '<svg class="pc '+(color===CHO?'cho':'han')+size+(extra||'')+'" viewBox="0 0 100 100" aria-hidden="true">'+
-    '<image href="pieces/'+(color===CHO?'cho':'han')+'-'+t+'.png?v=2" x="0" y="0" width="100" height="100"/></svg>';   // 재미나이로 그린 나무 말(글자까지 그림, 2026-12-07)
+    '<image href="pieces/'+(color===CHO?'cho':'han')+'-'+t+'.webp?v=3" x="0" y="0" width="100" height="100"/></svg>';   // 재미나이로 그린 나무 말(글자까지 그림, 2026-12-07)
 }
 var LEVELS=[
   {t:'새싹',d:'규칙을 막 배운 상대. 아무 수나 자주 둡니다',o:{depth:1,q:false,noise:600,rnd:.45}},
@@ -403,7 +405,7 @@ function vToSq(v){return cur.human===HAN?89-v:v;}
 function sqToV(sq){return cur.human===HAN?89-sq:sq;}
 // 판 그리기: 예전에는 매번 90자리 innerHTML 을 새로 써서 말 그림이 전부 다시 만들어져 누를 때마다 깜빡였다(2026-12-07).
 // 이제 자리마다 말 <svg> 하나를 두고, 말이 바뀐 자리만 새로 쓰고 나머지는 class 만 고친다. 둔 수는 그 <svg> 를 도착 자리로 옮겨서 미끄러지게 한다.
-var PIECE_PRE=[];['cho','han'].forEach(function(c){for(var t=1;t<=7;t++){var im=new Image();im.src='pieces/'+c+'-'+t+'.png?v=2';PIECE_PRE.push(im);}});   // 미리 받아 두기
+var PIECE_PRE=[];['cho','han'].forEach(function(c){for(var t=1;t<=7;t++){var im=new Image();im.src='pieces/'+c+'-'+t+'.webp?v=3';PIECE_PRE.push(im);}});   // 미리 받아 두기
 function setPiece(el,p,extra){
   var svg=el.querySelector('svg.pc:not(.ko)');
   if(!p){if(svg)svg.remove();return;}
