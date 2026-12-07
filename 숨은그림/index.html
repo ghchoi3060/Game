@@ -156,12 +156,11 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 .ghead{grid-column:1/-1;font-family:var(--f-display);font-weight:700;font-size:15px;margin-top:4px}
 .gcard{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 3px 0 var(--line);font-weight:800;font-size:13px;line-height:1.2;min-width:0}
 .gcard:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
-.gcard .pv{width:100%;height:60px;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;gap:2px;overflow:hidden;padding-bottom:3px}
-.gcard .pv svg{height:52px;width:auto;max-width:48%}
+.gcard .pv{display:block;width:100%;aspect-ratio:1;height:auto;border-radius:12px;object-fit:cover}
 .gcard .chip{display:block;font-size:11px;color:var(--muted);font-weight:800}
 .gcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 3px 0 var(--accent-deep)}
 .gcard.any{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;font-size:16px;padding:6px 10px;text-align:left}
-.gcard.any .pv{width:52px;height:44px;font-size:30px;align-items:center;justify-content:center;padding:0;background:linear-gradient(135deg,#FFE6F0,#DDF3FF 50%,#E8F7D8)}
+.gcard.any .pv{width:56px;flex:none}
 /* 창이 떠 있을 때 뒤 화면이 같이 움직이지 않게: 창 안 목록만 스크롤, 끝에 닿아도 뒤로 안 넘어감 */
 html,body{overscroll-behavior:none}
 .modal-bg,.overlay{touch-action:none;overscroll-behavior:contain}
@@ -283,7 +282,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-5';
+var VERSION='12.07-6';var GENREV=1;   // GENREV: 장르 썸네일(genres/) 바꾸면 올린다
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'똑같은 친구 3명'}};
 var LV_KEYS=['easy','normal','hard'];
@@ -689,15 +688,13 @@ function openPick(lv){
   var cur=(G&&G.theme)||store('hidden.lastTheme');
   $('pickLv').textContent=LV[pickLv].t+' · '+LV[pickLv].d+(pickLv==='hard'?' (군중 속 찾기)':' (틀린 그림 찾기)');
   // 🎲 아무거나 → 게임·만화·영화 묶음별로
-  var h='<button type="button" class="gcard any" data-th="any"><span class="pv">🎲</span><span>아무거나<span class="chip">'+E.THEME_KEYS.length+'가지 장르 중 하나</span></span></button>';
+  // 장르 그림: 재미나이로 그린 장르별 썸네일(genres/<장르>.webp, 2026-12-07)
+  var h='<button type="button" class="gcard any" data-th="any"><img class="pv" src="genres/any.webp?v='+GENREV+'" alt=""><span>아무거나<span class="chip">'+E.THEME_KEYS.length+'가지 장르 중 하나</span></span></button>';
   ['게임','만화','영화'].forEach(function(gn){
     h+='<div class="ghead">'+GENRE_EMOJI[gn]+' '+gn+'</div>';
     E.THEME_KEYS.forEach(function(k){
       var t=E.THEMES[k];if(t.genre!==gn)return;
-      var a=E.sample(k,3),b=E.sample(k,11),cl=CIDX&&CIDX.themes&&CIDX.themes[k];
-      if(cl&&cl.length>4){a={view:'0 0 160 160',svg:'<image href="crowd/'+cl[1].id+'.png?v='+CROWDV+'" width="160" height="160"/>'};b={view:'0 0 160 160',svg:'<image href="crowd/'+cl[4].id+'.png?v='+CROWDV+'" width="160" height="160"/>'};}   // 재미나이 캐릭터 미리 보기
-      h+='<button type="button" class="gcard" data-th="'+k+'" aria-pressed="'+(k===cur)+'"><span class="pv" style="background:linear-gradient('+t.card[0]+','+t.card[1]+')">'+
-        '<svg viewBox="'+a.view+'" aria-hidden="true">'+a.svg+'</svg><svg viewBox="'+b.view+'" aria-hidden="true">'+b.svg+'</svg></span>'+t.name+'</button>';
+      h+='<button type="button" class="gcard" data-th="'+k+'" aria-pressed="'+(k===cur)+'"><img class="pv" src="genres/'+k+'.webp?v='+GENREV+'" alt="">'+t.name+'</button>';
     });
   });
   $('genres').innerHTML=h;
