@@ -136,6 +136,14 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .flash{position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 5px rgba(226,59,46,.9),inset 0 0 48px rgba(226,59,46,.55);animation:flash 1s ease-out forwards}
 @keyframes flash{0%,40%{opacity:1}100%{opacity:0}}
 .ring.chkring{border-color:#E23B2E;border-width:5px;width:15%;animation-duration:.7s}
+/* 잡기 이펙트: 잡힌 말이 맞고 찌그러졌다가 빙글 돌며 날아가고, 그 자리에 "콩!" 글자, 판이 살짝 쿵 (2026-12-07) */
+.pc.ko{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:0;animation:tremble .18s linear,ko .62s cubic-bezier(.3,.2,.7,1) .19s forwards}
+@keyframes tremble{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes ko{0%{transform:scale(1.18,.78);opacity:1}35%{transform:translate(var(--mx),var(--my)) rotate(calc(var(--kr)*.4)) scale(1);opacity:1}100%{transform:translate(var(--kx),var(--ky)) rotate(var(--kr)) scale(.45);opacity:0}}
+.hitword{position:absolute;transform:translate(-50%,-50%);font-family:"Jua",var(--f-display);font-size:clamp(20px,7vw,34px);color:#FFFFFF;-webkit-text-stroke:3px #E2782E;paint-order:stroke fill;text-shadow:0 3px 0 rgba(120,60,15,.35);white-space:nowrap;animation:hitword .7s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes hitword{0%{transform:translate(-50%,-30%) scale(.3) rotate(-10deg);opacity:0}25%{transform:translate(-50%,-90%) scale(1.15) rotate(-6deg);opacity:1}70%{transform:translate(-50%,-110%) scale(1) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-150%) scale(.9) rotate(-6deg);opacity:0}}
+.board-wrap.bump{animation:bump .25s ease-out}
+@keyframes bump{30%{transform:translateY(3px) scale(.995)}}
 .board-wrap.jolt{animation:jolt .4s ease-in-out}
 @keyframes jolt{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .conf{position:absolute;top:-6%;width:9px;height:14px;border-radius:2px;animation:fall var(--t) cubic-bezier(.25,.6,.5,1) forwards}
@@ -409,7 +417,7 @@ var PNAME=['','폰','나이트','비숍','룩','퀸','킹'];
 // 이제 칸마다 기물 그림 하나를 두고 바뀐 것(src·class)만 고친다. 둔 수는 그 기물 <img> 자체를 출발 칸에서 도착 칸으로 옮겨서 미끄러지게 한다.
 var PIECE_PRE=[];['w','b'].forEach(function(c){for(var t=1;t<=6;t++){var im=new Image();im.src='pieces/'+c+t+'.png?v=1';PIECE_PRE.push(im);}});   // 미리 받아 두기(처음 나올 때도 안 깜빡이게)
 function setPiece(el,p,extra){
-  var img=el.querySelector('img.pc');
+  var img=el.querySelector('img.pc:not(.ko)');
   if(!p){if(img)img.remove();return;}
   var c=(p&W)?'w':'b',src='pieces/'+c+(p&7)+'.png?v=1',cls='pc '+c+extra;
   if(!img){img=document.createElement('img');img.alt='';img.draggable=false;el.insertBefore(img,el.firstChild);}
@@ -427,8 +435,8 @@ function render(anim){
   var chkSq=E.inCheck(g)?g.kings[g.turn>>4]:-1;
   var tset={};targets.forEach(function(m){tset[m.t]=1;});
   if(anim){   // 움직인 기물 그림을 도착 칸으로 옮긴다(잡힌 기물 그림은 지움)
-    var fromEl=sqEls[sqToV(anim.f)],toEl=sqEls[sqToV(anim.t)],mv=fromEl.querySelector('img.pc');
-    if(mv&&fromEl!==toEl){var old=toEl.querySelector('img.pc');if(old)old.remove();toEl.insertBefore(mv,toEl.firstChild);}
+    var fromEl=sqEls[sqToV(anim.f)],toEl=sqEls[sqToV(anim.t)],mv=fromEl.querySelector('img.pc:not(.ko)');
+    if(mv&&fromEl!==toEl){var old=toEl.querySelector('img.pc:not(.ko)');if(old)knockOut(old,anim);toEl.insertBefore(mv,toEl.firstChild);}
   }
   for(var vi=0;vi<64;vi++){
     var sq=vToSq(vi),el=sqEls[vi],p=g.b[sq],r=vi>>3,c=vi&7;
@@ -446,7 +454,7 @@ function render(anim){
     el.setAttribute('aria-label',E.sqName(sq)+(p?' '+((p&W)?'백 ':'흑 ')+PNAME[p&7]:'')+(tset[sq]?' 이동 가능':''));
   }
   if(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    var pc=sqEls[sqToV(anim.t)].querySelector('.pc');
+    var pc=sqEls[sqToV(anim.t)].querySelector('.pc:not(.ko)');
     if(pc){
       var a=sqToV(anim.f),bb=sqToV(anim.t),size=boardEl.clientWidth/8;
       pc.style.transition='none';
@@ -455,7 +463,7 @@ function render(anim){
       pc.getBoundingClientRect();
       pc.style.transition='transform .2s cubic-bezier(.2,.8,.3,1)';
       pc.style.transform='';
-      setTimeout(function(){pc.style.transition='';pc.classList.add('land');if(anim.cap)burst(anim.t);},200);
+      setTimeout(function(){pc.style.transition='';pc.classList.add('land');if(anim.cap){burst(anim.t);hitFx(anim.t);}},200);
     }
   }
   if(anim&&chkSq>=0)checkFx(chkSq);
@@ -479,6 +487,28 @@ function checkFx(kingSq){
 // ---------- 이펙트 ----------
 var FX_COLORS=['var(--sun)','var(--accent)','var(--sky)','#FF8FA3','var(--danger)'];
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
+// 잡힌 말 그림을 그 자리에 남겨 두었다가, 잡는 말이 닿는 순간 움직인 방향으로 튕겨 날린다
+function knockOut(el,anim){
+  if(reduced()){el.remove();return;}
+  var a=sqToV(anim.f),b=sqToV(anim.t),dx=(b&7)-(a&7),dy=(b>>3)-(a>>3),len=Math.hypot(dx,dy)||1;
+  var cell=boardEl.clientWidth/8,ux=dx/len,uy=dy/len,dist=cell*1.7;
+  el.classList.add('ko');el.style.transition='';el.style.transform='';
+  el.style.setProperty('--mx',ux*dist*.45+'px');el.style.setProperty('--my',(uy*dist*.45-cell*.55)+'px');
+  el.style.setProperty('--kx',ux*dist+'px');el.style.setProperty('--ky',(uy*dist+cell*.3)+'px');
+  el.style.setProperty('--kr',(ux>=0?1:-1)*(300+Math.random()*120)+'deg');
+  setTimeout(function(){el.style.zIndex=5;},190);   // 날아갈 때는 다른 칸·잡은 말보다 위로
+  setTimeout(function(){el.remove();},850);
+}
+// 닿는 순간: "콩!" 글자 + 판이 살짝 쿵
+function hitFx(sq){
+  if(reduced())return;
+  var fx=$('fx'),v=sqToV(sq),w=document.createElement('span'),wrap=boardEl.parentNode;
+  w.className='hitword';w.textContent=['콩!','팡!','뿅!'][Math.floor(Math.random()*3)];
+  w.style.left=((v&7)+.5)*100/8+'%';w.style.top=((v>>3)+.5)*100/8+'%';
+  fx.appendChild(w);setTimeout(function(){w.remove();},750);
+  wrap.classList.remove('bump');void wrap.offsetWidth;wrap.classList.add('bump');
+  setTimeout(function(){wrap.classList.remove('bump');},300);
+}
 function burst(sq){
   if(reduced())return;
   var fx=$('fx'),v=sqToV(sq),x=((v&7)+.5)*12.5+'%',y=((v>>3)+.5)*12.5+'%';
