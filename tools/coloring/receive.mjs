@@ -16,7 +16,7 @@ http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x');
   if (q.method === 'POST' && u.pathname.startsWith('/save/')) {
     const name = basename(decodeURIComponent(u.pathname.slice(6)));
-    if (!/^[a-z]+-(easy|normal|hard)-\d+\.png$|^icon[\w-]*\.png$/.test(name)) { r.statusCode = 400; return r.end('bad name'); }
+    if (!/^[a-z]+-(easy|normal|adv|hard)-\d+\.png$|^icon[\w-]*\.png$/.test(name)) { r.statusCode = 400; return r.end('bad name'); }
     const p = []; q.on('data', (d) => p.push(d)); q.on('end', () => { const b = Buffer.concat(p); writeFileSync(join(out, name), b); console.log('saved', name, b.length); r.end(String(b.length)); });
     return;
   }

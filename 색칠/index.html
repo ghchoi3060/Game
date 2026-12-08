@@ -53,9 +53,9 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .verline{text-align:center;font-size:11px;font-weight:700;color:var(--muted);opacity:.8;padding-top:4px}
 
 /* 고르기 */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--line);border-radius:16px;padding:4px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--line);border-radius:16px;padding:4px}
 .seg button{border:0;background:transparent;border-radius:12px;padding:8px 4px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;line-height:1.2}
-.seg button small{font-size:11px;font-weight:700;opacity:.85}
+.seg button small{font-size:11px;font-weight:700;opacity:.85;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 0 var(--shade)}
 .themes{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;touch-action:pan-x}
 .themes::-webkit-scrollbar{display:none}
@@ -125,7 +125,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .panel{background:var(--surface);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;border:2px solid var(--line)}
 .panel h3{margin:0;font-family:var(--f-display);font-size:18px;font-weight:600}
 .panel .hint{font-size:13px;color:var(--muted);font-weight:600;margin:0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .stats div{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:12px;font-weight:800;color:var(--muted)}
 .stats b{display:block;font-family:var(--f-display);font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
 
@@ -237,8 +237,9 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
         <ul>
           <li><b>초급</b>: 큼직한 칸, 적은 색. 6~7살 친구에게 딱 좋아요.</li>
           <li><b>중급</b>: 배경까지 있는 장면. 10~12살 친구용.</li>
-          <li><b>고급</b>: 촘촘한 칸과 많은 색. 어른도 천천히 즐겨요.</li>
-          <li>동물·바다·공룡·우주·탈것·디저트·꽃·판타지 테마가 있고, 고급에는 만다라도 있어요. 그림은 날마다 조금씩 늘어나요.</li>
+          <li><b>고급</b>: 중급보다 칸이 두세 배 많은 자세한 그림. 13살 이상 친구용.</li>
+          <li><b>어른</b>: 스테인드글라스처럼 촘촘한 칸과 많은 색. 어른도 천천히 즐겨요.</li>
+          <li>동물·바다·공룡·우주·탈것·디저트·꽃·판타지 테마가 있고, 고급·어른에는 만다라도 있어요. 그림은 날마다 조금씩 늘어나요.</li>
         </ul>
       </section>
       <section>
@@ -258,7 +259,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.08-2';
+var VERSION='12.08-3';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -270,8 +271,9 @@ $('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style=
 $('verLine').textContent='솔솔놀이(색칠) · 버전 '+VERSION;
 
 // ---------- 난이도·테마 ----------
-var LEVELS=[['easy','초급','6~7살'],['normal','중급','10~12살'],['hard','고급','어른']];
-var LVNAME={easy:'초급',normal:'중급',hard:'고급'};
+// 2026-12-08: 중급과 어른 사이에 고급(adv)을 넣고, 예전 고급(hard)은 이름만 어른으로(그림 id·기록은 그대로)
+var LEVELS=[['easy','초급','6~7살'],['normal','중급','10~12살'],['adv','고급','13살~'],['hard','어른','성인']];
+var LVNAME={easy:'초급',normal:'중급',adv:'고급',hard:'어른'};
 var THEMES=[['animal','🐶','동물'],['sea','🐠','바다'],['dino','🦕','공룡'],['space','🚀','우주'],['car','🚗','탈것'],['sweet','🍰','디저트'],['flower','🌸','꽃·정원'],['fairy','🧚','판타지'],['mandala','🔶','만다라']];
 var THNAME={};THEMES.forEach(function(t){THNAME[t[0]]=t[1]+' '+t[2];});
 var MAX_PER_LV=20;
@@ -314,8 +316,8 @@ function showTab(t){
 // ---------- 그림 고르기 ----------
 function renderPick(){
   $('lvSeg').innerHTML=LEVELS.map(function(l){var n=INDEX.filter(function(p){return p.lv===l[0];}).length,d=INDEX.filter(function(p){return p.lv===l[0]&&done[p.id];}).length;
-    return '<button type="button" data-lv="'+l[0]+'" aria-pressed="'+(last.lv===l[0])+'">'+l[1]+'<small>'+l[2]+' · '+d+'/'+Math.min(n,MAX_PER_LV)+'</small></button>';}).join('');
-  var ths=THEMES.filter(function(t){return t[0]!=='mandala'||last.lv==='hard';});
+    return '<button type="button" data-lv="'+l[0]+'" aria-pressed="'+(last.lv===l[0])+'">'+l[1]+'<small>'+l[2]+'</small><small>'+d+'/'+Math.min(n,MAX_PER_LV)+'</small></button>';}).join('');
+  var ths=THEMES.filter(function(t){return t[0]!=='mandala'||last.lv==='hard'||last.lv==='adv';});
   if(last.th!=='all'&&!ths.some(function(t){return t[0]===last.th;}))last.th='all';
   $('themes').innerHTML='<button type="button" class="chip" data-th="all" aria-pressed="'+(last.th==='all')+'">🎨 전체</button>'+ths.map(function(t){
     var n=picsOf(last.lv,t[0]).length;return '<button type="button" class="chip" data-th="'+t[0]+'" aria-pressed="'+(last.th===t[0])+'">'+t[1]+' '+t[2]+'<small>'+n+'</small></button>';}).join('');
@@ -640,7 +642,7 @@ function renderGallery(){
   var v=$('view-gallery'),list=INDEX.filter(function(p){return done[p.id];}).sort(function(a,b){return done[b.id].localeCompare(done[a.id]);});
   // 칠하는 중: 한 칸이라도 칠했고 아직 완성 안 한 그림(최근에 손댄 순서는 모르니 칠한 비율 높은 순)
   var wip=INDEX.filter(function(p){return !done[p.id]&&filledOf(p)>0;}).map(function(p){return {p:p,f:filledOf(p)};}).sort(function(a,b){return b.f/b.p.n-a.f/a.p.n;});
-  var by={easy:0,normal:0,hard:0},tsum=0;list.forEach(function(p){by[p.lv]++;tsum+=ptime[p.id]||0;});
+  var by={easy:0,normal:0,adv:0,hard:0},tsum=0;list.forEach(function(p){by[p.lv]++;tsum+=ptime[p.id]||0;});
   var h='<div class="panel"><h3>🖼️ 내 갤러리</h3><div class="stats">'+LEVELS.map(function(l){return '<div>'+l[1]+'<b>'+by[l[0]]+'</b></div>';}).join('')+'</div>'+
     '<p class="hint">다 칠한 그림 '+list.length+'장 · 칠한 칸 '+stats.cells.toLocaleString()+'개'+(tsum?' · 모두 '+fmtTime(tsum):'')+'</p></div>';
   if(wip.length){

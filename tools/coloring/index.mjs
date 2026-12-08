@@ -9,7 +9,7 @@ const idxPath = join(dir, 'index.json');
 const old = existsSync(idxPath) ? JSON.parse(readFileSync(idxPath, 'utf8')) : { pics: [] };
 const added = Object.fromEntries(old.pics.map((p) => [p.id, p.added]));
 const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const pics = readdirSync(dir).filter((f) => /^[a-z]+-(easy|normal|hard)-\d+\.json$/.test(f)).map((f) => {
+const pics = readdirSync(dir).filter((f) => /^[a-z]+-(easy|normal|adv|hard)-\d+\.json$/.test(f)).map((f) => {
   const id = f.replace('.json', ''), [theme, lv] = id.split('-'), j = JSON.parse(readFileSync(join(dir, f), 'utf8'));
   for (const ext of ['.png', '.webp', '-l.webp']) if (!existsSync(join(dir, id + ext))) throw Error(id + ext + ' 없음');
   return { id, theme, lv, n: j.r.filter((e) => !e[4]).length, c: j.pal.length, added: added[id] || today };

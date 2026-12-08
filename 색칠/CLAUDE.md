@@ -19,8 +19,8 @@
 
 ## 구조
 
-- **난이도** `LEVELS`: 초급 easy(6~7살: 큰 대상 하나, 칸 20~45, 8색) · 중급 normal(10~12살: 배경 있는 장면, 칸 230~370, 16색) · 고급 hard(어른: 스테인드글라스처럼 촘촘, 칸 1100~2400, 28색). 난이도마다 최대 `MAX_PER_LV`=20장.
-- **테마** `THEMES`: animal 동물 · sea 바다 · dino 공룡 · space 우주 · car 탈것 · sweet 디저트 · flower 꽃·정원 · fairy 판타지 · mandala 만다라(고급에서만 보임). 그림이 없는 테마는 "곧 추가돼요".
+- **난이도** `LEVELS`(2026-12-08 4단계로): 초급 easy(6~7살: 큰 대상 하나, 칸 20~45, 8색) · 중급 normal(10~12살: 배경 있는 장면, 칸 230~370, 16색) · 고급 adv(13살~: 자세한 장면, 칸 550~980, 22색) · 어른 hard(스테인드글라스처럼 촘촘, 칸 1100~2400, 28색). **예전 고급이 지금의 어른**이다(id 의 hard 는 그대로 — 저장·기록이 이어지게). 중급과 어른 사이가 너무 벌어져서 고급을 새로 넣었다. 난이도마다 최대 `MAX_PER_LV`=20장.
+- **테마** `THEMES`: animal 동물 · sea 바다 · dino 공룡 · space 우주 · car 탈것 · sweet 디저트 · flower 꽃·정원 · fairy 판타지 · mandala 만다라(고급·어른에서만 보임). 그림이 없는 테마는 "곧 추가돼요".
 - **고르기**: 난이도 → 테마 칩 → 그림 카드. 카드 그림은 완성 = 완성 썸네일, 칠하는 중 = 그 폰의 미리보기(`colorsnap.<id>`), 새 그림 = 빈 그림. 추가된 지 2일 안이면 NEW.
 - **색칠판**: 지도 PNG 를 캔버스로 읽어 `ids`(Uint16) → 칸마다 점 목록(`off`/`px`)·상자(`box`). 그림판 캔버스 `P.art`(지도 해상도)에 점 색을 쓰고, 칠할 때 그 칸 상자만 `putImageData`. 화면 = 그림 × z + (tx, ty).
   - 점 색: 테두리 = 진한 잉크, 칠함·고정 = 제 색, 고른 색의 빈 칸 = 회색(`SEL`), 나머지 빈 칸 = 흰색.
@@ -55,7 +55,8 @@
 
 - 초급: `Generate an image: square 1:1 color-by-number coloring page artwork for young children (age 6-7). Subject: <주제>. Style: flat vector cartoon, every area filled with ONE solid flat color, thick uniform pure black outlines (about 8px) around every shape so every area is a closed shape, NO gradients, NO shading, NO texture, NO highlights, NO noise. Big simple shapes only, about 35 areas in total, 7 distinct colors. Fill the whole square. All characters are original cute designs. No text, no numbers, no letters.`
 - 중급: `... for kids age 10-12. Scene: <주제>. Style: flat vector cartoon illustration, ... clean uniform pure black outlines (about 4px) ... Medium detail: about 150 separate areas in total, 14 distinct colors. ...`
-- 고급: `... square 1:1 intricate adult color-by-number artwork. Subject: <주제>. Style: highly detailed stained-glass style flat illustration, every small area filled with ONE solid flat color, thin crisp uniform pure black outlines (about 2px) ... Very dense: 600 or more small separate areas, 24 distinct harmonious colors, decorative patterns in the background too. ...`
+- 고급(adv): `... square 1:1 detailed color-by-number artwork for teenagers (age 13+). Scene: <주제>. Style: detailed flat vector illustration, ... clean uniform pure black outlines (about 3px) ... Detailed: about 400 separate areas in total, 20 distinct colors, some decorative patterns. ...` (만다라는 이 문장으로도 1300칸 넘게 나와서 어른으로 돌렸다)
+- 어른(hard): `... square 1:1 intricate adult color-by-number artwork. Subject: <주제>. Style: highly detailed stained-glass style flat illustration, every small area filled with ONE solid flat color, thin crisp uniform pure black outlines (about 2px) ... Very dense: 600 or more small separate areas, 24 distinct harmonious colors, decorative patterns in the background too. ...`
 
 ## 날마다 그림 추가 (사용자 요청 2026-12-08)
 
@@ -64,11 +65,11 @@
 - 번호는 그 테마·난이도의 다음 번호(예: animal-normal-2).
 - 받는 법: 그리기(새 채팅 → 프롬프트 → 20초 대기)와 저장(그림 기다리기 → 버튼 만들기 → 버튼 누르기 → 6초 뒤 SAVED 확인)을 **따로 보낸다**. 한 번에 여러 장을 묶으면 도구 시간 초과가 난다. 재미나이가 오류·글로 답하면 새 채팅에서 문장을 줄여 다시.
 
-2026-12-08 현재(34장): 초급 11 · 중급 11 · 고급 12.
+2026-12-08 현재(43장): 초급 11 · 중급 11 · 고급 8 · 어른 13. 하루 9장이 네 난이도에 고루 가게 고른다(그림이 적은 고급이 먼저 찬다).
 
 | 테마 | 있는 그림 | 남은 주제(쓰면 지운다) |
 |---|---|---|
-| animal | 초 강아지·고양이 / 중 숲 소풍 / 고 공작 | 중: 농장(소·돼지·닭·헛간·풍차), 사파리 · 초: 아기 판다와 대나무 · 고: 여우와 가을 숲 무늬, 고래와 파도 무늬 |
+| animal | 초 강아지·고양이 / 중 숲 소풍 / 고 공작 | 중: 농장(소·돼지·닭·헛간·풍차), · 초: 아기 판다와 대나무 · 고: 여우와 가을 숲 무늬, 고래와 파도 무늬 |
 | sea | 초 고래 / 중 산호초·바닷속 보물 / 고 바다거북 | 고: 해파리와 산호 무늬 · 초: 웃는 문어, 거북이 · 중: 펭귄 빙하 |
 | dino | 초 아기 티라노 / 중 공룡 계곡 / 고 목긴 공룡·트리케라톱스 | 초: 알에서 나온 아기 공룡, 트리케라톱스 · 중: 공룡 알 둥지, 화석 발굴 |
 | space | 초 로켓·외계인 UFO / 중 달 위 우주인 / 고 우주인 | 중: 우주 정거장 안 아이들 · 고: 행성 만다라 · 초: 별똥별과 달 |
@@ -76,7 +77,7 @@
 | sweet | 초 컵케이크 / 중 디저트 파티 / 고 과자집·찻잔 식탁 | 초: 아이스크림 콘 · 중: 빵집 진열장 · 고: 사탕 가게 무늬 |
 | flower | 초 해바라기·튤립 화분 / 중 꽃밭 / 고 꽃다발 | 중: 온실 정원 · 고: 해바라기 밭 무늬 · 초: 장미 한 송이와 무당벌레 |
 | fairy | 초 유니콘 / 중 동화 성·요정 마을 / 고 요정 숲 | 고: 용과 성 무늬, 인어 궁전 무늬 · 초: 작은 성 · 중: 마법사 탑 |
-| mandala | 고 꽃 만다라·별 기하 만다라 | 고: 나비 만다라, 꽃잎 원형 만다라, 해·달 만다라 |
+| mandala | 어른 꽃·별 기하·나비 만다라 / 고급 없음 | 고급: 꽃잎 원형 만다라(칸이 적게 나오게 "simple, bold" 를 더한다) · 어른: 해·달 만다라 |
 
 ## 배포
 
