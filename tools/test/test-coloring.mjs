@@ -31,6 +31,16 @@ const tap = (expr) => p.ev(`(function(){var P=__C.P,e=${expr};if(!e)return 0;var
 // 틀린 색 칸 누르기 → 안 칠해짐
 const wrongR = await p.ev(`(function(){var P=__C.P,D=P.D;for(var i=0;i<D.paint.length;i++){var r=D.paint[i];if(D.r[r-1][0]!==P.sel)return r;}return 0;})()`);
 if (wrongR) { await tap(`__C.P.D.r[${wrongR - 1}]`); ok(!(await p.ev(`__C.has(${wrongR})`)), '다른 번호 칸은 안 칠해짐'); }
+// 한 칸 칠하고 3초 → 시간이 쌓이고, 갤러리 '칠하는 중' 액자에 나오고, 누르면 다시 열림
+{ const r0 = await p.ev(`(function(){var P=__C.P,D=P.D;for(var i=0;i<D.paint.length;i++){var r=D.paint[i];if(D.r[r-1][0]===P.sel)return r;}return 0;})()`);
+  await tap(`__C.P.D.r[${r0 - 1}]`); await sleep(3300);
+  const tm = await p.ev(`__C.time()['${id}']||0`); ok(tm >= 2, '칠한 시간 세기 ' + tm + '초');
+  await p.ev(`document.getElementById('backBtn').click();document.getElementById('tab-gallery').click();1`); await sleep(500);
+  const w = await p.ev(`[document.querySelectorAll('.gal.wip button').length, (document.querySelector('.gal.wip .plate')||{}).textContent]`);
+  ok(w[0] === 1 && /초/.test(w[1]), '갤러리 칠하는 중 액자 ' + JSON.stringify(w));
+  await p.shot(join(here, 'color-gallery-wip.png'));
+  await p.ev(`document.querySelector('.gal.wip button').click();1`);
+  ok(await until(() => p.ev(`__C.P.D&&document.getElementById('loading').hidden&&__C.has(${r0})`), 8000, 200), '액자 누르면 이어 칠하기'); }
 // 색마다: 팔레트 누르고 → 그 색 칸을 전부 누르기(번호가 작게 보이면 확대 없이도 칸 안 점을 누르면 칠해진다)
 const colors = await p.ev(`[].map.call(document.querySelectorAll('.sw'),function(b){return +b.dataset.c;})`);
 let half = false;
@@ -49,12 +59,13 @@ ok(await p.ev(`!!__C.done()['${id}']`), '완성 기록 저장');
 await p.shot(join(here, 'color-done.png'));
 await p.ev(`document.querySelector('#resBtns [data-a="gallery"]').click();1`);
 await sleep(500);
-ok(await p.ev(`document.querySelectorAll('.gal img').length`) === 1, '갤러리에 1장');
+ok(await p.ev(`document.querySelectorAll('.gal:not(.wip) img').length`) === 1, '갤러리에 1장');
+ok(/⏱/.test(await p.ev(`document.querySelector('.gal:not(.wip) .plate').textContent`)), '완성 액자에 칠한 시간');
 await p.shot(join(here, 'color-gallery.png'));
 // 저장 복원: 다시 열면 갤러리 유지
 await p.ev(`location.reload();1`); await sleep(1500);
 await p.ev(`document.getElementById('tab-gallery').click();1`); await sleep(400);
-ok(await p.ev(`document.querySelectorAll('.gal img').length`) === 1, '새로고침 뒤에도 갤러리 유지');
+ok(await p.ev(`document.querySelectorAll('.gal:not(.wip) img').length`) === 1, '새로고침 뒤에도 갤러리 유지');
 const errs = p.logs.filter((l) => /^(EXC|error)/.test(l) && !/supabase|Failed to load resource|net::/i.test(l));
 ok(!errs.length, '콘솔 오류 없음' + (errs.length ? ': ' + errs.join(' | ') : ''));
 b.close(); server.close();

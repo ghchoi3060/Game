@@ -108,9 +108,20 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 @keyframes wig{20%{transform:rotate(-14deg) scale(1.1)}45%{transform:rotate(12deg) scale(1.1)}70%{transform:rotate(-6deg)}}
 
 /* 갤러리 */
-.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.gal button{border:0;padding:0;background:transparent;display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:800;color:var(--muted);min-width:0}
-.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 3px 0 var(--shade);background:#fff}
+/* 액자: 나무 테 + 흰 매트 + 아래 이름표(날짜·걸린 시간) */
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+@media (min-width:520px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gal button{border:0;padding:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;color:var(--ink)}
+.frame{width:100%;padding:8px;border-radius:6px;background:linear-gradient(135deg,#C8935A,#9A6532 45%,#B98049 70%,#8A5628);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),inset 0 0 0 4px rgba(0,0,0,.18),0 4px 0 var(--shade),0 6px 12px rgba(0,0,0,.18)}
+.frame i{display:block;padding:6px;background:#FBF8F1;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.frame img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
+.gal.wip .frame{background:linear-gradient(135deg,#CFD6DE,#9AA6B2 50%,#BCC5CF)}
+.plate{font-size:11.5px;font-weight:800;line-height:1.3;text-align:center;background:linear-gradient(#F3E2B3,#D9BE7A);color:#5A4317;border-radius:4px;padding:3px 8px;box-shadow:0 1px 0 rgba(0,0,0,.2);max-width:100%}
+.plate small{display:block;font-size:10.5px;font-weight:700;opacity:.85}
+.gal.wip .plate{background:var(--line);color:var(--ink)}
+.gal .pbar{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.gal .pbar b{display:block;height:100%;background:var(--accent)}
+.gal-h{margin:6px 2px 0;font-family:var(--f-display);font-size:16px;font-weight:700}
 .panel{background:var(--surface);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;border:2px solid var(--line)}
 .panel h3{margin:0;font-family:var(--f-display);font-size:18px;font-weight:600}
 .panel .hint{font-size:13px;color:var(--muted);font-weight:600;margin:0}
@@ -247,7 +258,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.08-1';
+var VERSION='12.08-2';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -270,6 +281,9 @@ var MAX_PER_LV=20;
 // 그림판 미리보기(colorsnap.<그림>)는 이 폰에만(서버에 안 올림)
 var prog=store('color.prog')||{},done=store('color.done')||{},last=store('color.last')||{lv:'easy',th:'all'};
 var stats=store('color.stats')||{cells:0};
+// 그림마다 실제로 칠한 시간(초): 색칠판이 보이고, 마지막 손대기에서 60초 안일 때만 센다
+var ptime=store('color.time')||{};
+function fmtTime(t){t=Math.round(t||0);if(t<60)return t+'초';var m=Math.floor(t/60),h=Math.floor(m/60);if(h)return h+'시간 '+(m%60)+'분';return m+'분 '+(t%60)+'초';}
 function b64(bits){var s='';for(var i=0;i<bits.length;i++)s+=String.fromCharCode(bits[i]);return btoa(s);}
 function unb64(s,n){var out=new Uint8Array(Math.ceil(n/8));try{var t=atob(s||'');for(var i=0;i<t.length&&i<out.length;i++)out[i]=t.charCodeAt(i);}catch(e){}return out;}
 function countBits(bits){var c=0;for(var i=0;i<bits.length;i++){var v=bits[i];while(v){c+=v&1;v>>=1;}}return c;}
@@ -365,7 +379,7 @@ function openPaint(p){
     P.D=D;P.bits=unb64(prog[p.id],D.n+1);
     P.left=new Int32Array(D.pal.length);D.paint.forEach(function(r){if(!has(r))P.left[D.r[r-1][0]]++;});
     P.art=document.createElement('canvas');P.art.width=D.w;P.art.height=D.h;P.artG=P.art.getContext('2d');P.img=P.artG.createImageData(D.w,D.h);
-    P.sel=firstLeft(0);
+    P.sel=firstLeft(0);act();
     for(var i=0;i<D.ids.length;i++)px(i);
     P.artG.putImageData(P.img,0,0);
     buildPalette();$('loading').hidden=true;resize(true);updateProgress();
@@ -407,7 +421,7 @@ function paintPalette(){
     b.setAttribute('aria-pressed',k===P.sel);b.classList.toggle('full',l===0);
     b.querySelectorAll('circle')[1].setAttribute('stroke-dashoffset',String(176*(l/t)));});
 }
-$('palette').addEventListener('click',function(e){var b=e.target.closest('.sw');if(!b)return;unlockAudio();selectColor(+b.dataset.c);});
+$('palette').addEventListener('click',function(e){var b=e.target.closest('.sw');if(!b)return;act();unlockAudio();selectColor(+b.dataset.c);});
 function scrollPaletteTo(c){var b=$('palette').querySelector('[data-c="'+c+'"]');if(b&&b.scrollIntoView)try{b.scrollIntoView({behavior:reduced()?'auto':'smooth',inline:'center',block:'nearest'});}catch(e){}}
 
 function setProgress(f,n){$('progTxt').innerHTML=f+' / '+n+'<small>'+Math.floor(f/Math.max(1,n)*100)+'%</small>';$('progBar').style.width=(f/Math.max(1,n)*100)+'%';}
@@ -461,7 +475,10 @@ function splash(sx,sy,col){
   P.dirty=true;
 }
 function queueSave(){clearTimeout(P.saveT);P.saveT=setTimeout(saveNow,700);}
-function saveNow(){clearTimeout(P.saveT);if(!P.D||!P.meta)return;var id=P.meta.id;if(!done[id]){prog[id]=b64(P.bits);store('color.prog',prog);}store('color.stats',stats);}
+function saveNow(){clearTimeout(P.saveT);if(!P.D||!P.meta)return;var id=P.meta.id;if(!done[id]){prog[id]=b64(P.bits);store('color.prog',prog);}store('color.stats',stats);store('color.time',ptime);}
+// 시간 세기: 1초마다. 다른 창(설명서·결과)이 떠 있거나 화면을 떠나 있거나 60초 넘게 손대지 않으면 멈춘다
+var lastAct=0;function act(){lastAct=Date.now();}
+setInterval(function(){if(!P.open||!P.D||!P.meta||done[P.meta.id]||document.hidden||!$('result').hidden||!$('manualBg').hidden||Date.now()-lastAct>60000)return;var id=P.meta.id;ptime[id]=(ptime[id]||0)+1;if(ptime[id]%15===0)store('color.time',ptime);},1000);
 function snapshot(){   // 고르기 화면에 보일 칠하던 그림(이 폰에만)
   if(!P.art||!P.meta||done[P.meta.id])return;
   try{var s=document.createElement('canvas'),S=240;s.width=s.height=S;var g=s.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,S,S);
@@ -476,7 +493,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&P.op
 
 // 완성
 function complete(){
-  var D=P.D,p=P.meta;done[p.id]=today();delete prog[p.id];store('color.done',done);store('color.prog',prog);store('color.stats',stats);
+  var D=P.D,p=P.meta;done[p.id]=today();store('color.time',ptime);delete prog[p.id];store('color.done',done);store('color.prog',prog);store('color.stats',stats);
   try{localStorage.removeItem('colorsnap.'+p.id);}catch(e){}
   setTimeout(function(){
     if(!P.open||P.D!==D)return;
@@ -488,7 +505,7 @@ function showResult(p,D,fresh){
   var c=$('resCv'),g=c.getContext('2d');g.clearRect(0,0,600,600);g.drawImage(fullArt(D,600),0,0);
   $('resTitle').textContent=fresh?'🎉 완성!':(THNAME[p.theme]||'그림');
   var nd=Object.keys(done).length;
-  $('resInfo').textContent=LVNAME[p.lv]+' · '+THNAME[p.theme]+' · '+p.n+'칸'+(fresh?' · 내 갤러리 '+nd+'장째':done[p.id]?' · '+done[p.id].replace(/-/g,'.')+' 완성':'');
+  $('resInfo').innerHTML=esc(LVNAME[p.lv]+' · '+THNAME[p.theme]+' · '+p.n+'칸'+(fresh?' · 내 갤러리 '+nd+'장째':done[p.id]?' · '+done[p.id].replace(/-/g,'.')+' 완성':''))+(ptime[p.id]?'<br>⏱ 칠한 시간 <b style="color:var(--ink)">'+fmtTime(ptime[p.id])+'</b>':'');
   var btns=fresh?[['next','다음 그림 칠하기','primary'],['gallery','내 갤러리 보기',''],['savepic','사진으로 저장','']]:[['close','닫기','primary'],['savepic','사진으로 저장',''],['again','처음부터 다시 칠하기','warn']];
   $('resBtns').innerHTML=btns.map(function(b){return '<button type="button" class="btn '+b[2]+'" data-a="'+b[0]+'">'+b[1]+'</button>';}).join('');
   $('result').hidden=false;$('result').dataset.id=p.id;
@@ -502,7 +519,7 @@ $('resBtns').addEventListener('click',function(e){
     nx.sort(function(x,y){return (y.theme===p.theme)-(x.theme===p.theme);});
     if(nx.length)openPaint(nx[0]);else{toast('이 난이도 그림을 다 칠했어요! 내일 새 그림이 와요');showTab('pick');}}
   else if(a==='gallery')showTab('gallery');
-  else if(a==='again'){delete done[id];delete prog[id];store('color.done',done);store('color.prog',prog);openPaint(p);}
+  else if(a==='again'){delete done[id];delete prog[id];delete ptime[id];store('color.done',done);store('color.prog',prog);store('color.time',ptime);openPaint(p);}
   else if(a==='close'){if(tab==='gallery')renderGallery();}
 });
 function savePicture(p){
@@ -577,7 +594,7 @@ function draw(){
 // ---------- 누르기·확대 ----------
 var ptrs={},gest=null;
 function local(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
-stage.addEventListener('pointerdown',function(e){
+stage.addEventListener('pointerdown',function(e){act();
   if(e.target.closest('.zoomer')||!P.D)return;e.preventDefault();unlockAudio();
   try{stage.setPointerCapture(e.pointerId);}catch(_){}
   ptrs[e.pointerId]=local(e);anim=null;
@@ -602,7 +619,7 @@ function ptrEnd(e){
   else if(gest&&gest.mode==='pinch'){var q=ptrs[left[0]];gest={mode:'pan',lx:q.x,ly:q.y,sx:q.x,sy:q.y};}
 }
 stage.addEventListener('pointerup',ptrEnd);stage.addEventListener('pointercancel',ptrEnd);
-stage.addEventListener('wheel',function(e){if(!P.D)return;e.preventDefault();var p=local(e);zoomAt(Math.exp(-e.deltaY*.0018),p.x,p.y);},{passive:false});
+stage.addEventListener('wheel',function(e){if(!P.D)return;act();e.preventDefault();var p=local(e);zoomAt(Math.exp(-e.deltaY*.0018),p.x,p.y);},{passive:false});
 ['gesturestart','gesturechange'].forEach(function(n){stage.addEventListener(n,function(e){e.preventDefault();});});
 $('zIn').addEventListener('click',function(){zoomAt(1.6,P.sw/2,P.sh/2);});
 $('zOut').addEventListener('click',function(){zoomAt(1/1.6,P.sw/2,P.sh/2);});
@@ -621,18 +638,26 @@ $('hintBtn').addEventListener('click',function(){
 // ---------- 갤러리 ----------
 function renderGallery(){
   var v=$('view-gallery'),list=INDEX.filter(function(p){return done[p.id];}).sort(function(a,b){return done[b.id].localeCompare(done[a.id]);});
-  var by={easy:0,normal:0,hard:0};list.forEach(function(p){by[p.lv]++;});
+  // 칠하는 중: 한 칸이라도 칠했고 아직 완성 안 한 그림(최근에 손댄 순서는 모르니 칠한 비율 높은 순)
+  var wip=INDEX.filter(function(p){return !done[p.id]&&filledOf(p)>0;}).map(function(p){return {p:p,f:filledOf(p)};}).sort(function(a,b){return b.f/b.p.n-a.f/a.p.n;});
+  var by={easy:0,normal:0,hard:0},tsum=0;list.forEach(function(p){by[p.lv]++;tsum+=ptime[p.id]||0;});
   var h='<div class="panel"><h3>🖼️ 내 갤러리</h3><div class="stats">'+LEVELS.map(function(l){return '<div>'+l[1]+'<b>'+by[l[0]]+'</b></div>';}).join('')+'</div>'+
-    '<p class="hint">다 칠한 그림 '+list.length+'장 · 칠한 칸 '+stats.cells.toLocaleString()+'개</p></div>';
-  if(!list.length)h+='<div class="empty"><b>🎨</b>아직 완성한 그림이 없어요.<br>그림을 끝까지 칠하면 여기에 모여요!</div>';
-  else h+='<div class="gal">'+list.map(function(p){return '<button type="button" data-id="'+p.id+'"><img src="pics/'+p.id+'.webp" alt="" loading="lazy"><span>'+LVNAME[p.lv]+' · '+done[p.id].slice(5).replace('-','.')+'</span></button>';}).join('')+'</div>';
+    '<p class="hint">다 칠한 그림 '+list.length+'장 · 칠한 칸 '+stats.cells.toLocaleString()+'개'+(tsum?' · 모두 '+fmtTime(tsum):'')+'</p></div>';
+  if(wip.length){
+    h+='<h3 class="gal-h">🖍️ 칠하는 중 '+wip.length+'</h3><div class="gal wip">'+wip.map(function(o){var p=o.p,snap=null;try{snap=localStorage.getItem('colorsnap.'+p.id);}catch(e){}
+      var pct=Math.floor(o.f/p.n*100);
+      return '<button type="button" data-id="'+p.id+'" data-wip="1"><span class="frame"><i><img src="'+(snap||'pics/'+p.id+'-l.webp')+'" alt="" loading="lazy"></i></span><span class="pbar"><b style="width:'+pct+'%"></b></span><span class="plate">'+LVNAME[p.lv]+' · '+pct+'%<small>⏱ '+fmtTime(ptime[p.id]||0)+'</small></span></button>';}).join('')+'</div>';
+  }
+  h+='<h3 class="gal-h">🏆 완성한 그림 '+list.length+'</h3>';
+  if(!list.length)h+='<div class="empty"><b>🎨</b>아직 완성한 그림이 없어요.<br>그림을 끝까지 칠하면 액자에 걸려요!</div>';
+  else h+='<div class="gal">'+list.map(function(p){return '<button type="button" data-id="'+p.id+'"><span class="frame"><i><img src="pics/'+p.id+'.webp" alt="" loading="lazy"></i></span><span class="plate">'+done[p.id].slice(2).replace(/-/g,'.')+(ptime[p.id]?'<small>⏱ '+fmtTime(ptime[p.id])+'</small>':'<small>'+LVNAME[p.lv]+'</small>')+'</span></button>';}).join('')+'</div>';
   h+='<div id="cloudBox" style="display:contents"></div><div class="verline">솔솔놀이(색칠) · 버전 '+VERSION+'</div>';
   v.innerHTML=h;
   if(window.SolsolCloud)SolsolCloud.mount($('cloudBox'),{board:false});
 }
-$('view-gallery').addEventListener('click',function(e){var b=e.target.closest('.gal button');if(!b)return;openViewer(byId[b.dataset.id]);});
+$('view-gallery').addEventListener('click',function(e){var b=e.target.closest('.gal button');if(!b)return;unlockAudio();var p=byId[b.dataset.id];if(b.dataset.wip)openPaint(p);else openViewer(p);});
 function openViewer(p){loadPic(p.id).then(function(D){showResult(p,D,false);}).catch(function(){toast('그림을 불러오지 못했어요');});}
-window.addEventListener('storage',function(e){if(/^color\./.test(e.key||'')){prog=store('color.prog')||prog;done=store('color.done')||done;if(tab==='pick')renderPick();if(tab==='gallery')renderGallery();}});
+window.addEventListener('storage',function(e){if(/^color\./.test(e.key||'')){prog=store('color.prog')||prog;done=store('color.done')||done;ptime=store('color.time')||ptime;if(tab==='pick')renderPick();if(tab==='gallery')renderGallery();}});
 
 // ---------- 칭찬·이펙트 ----------
 var YCOL=[['#58B030','#2E9BD6','#F6A019'],['#2E9BD6','#8E5BE8','#FF6B9A'],['#FF6B9A','#F6A019','#8E5BE8','#2E9BD6'],['#E8402F','#F6A019','#58B030','#2E9BD6','#8E5BE8']];
@@ -697,7 +722,7 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 loadIndex().then(function(){renderPick();});
 renderPick();
 if(!store('color.seenManual')){store('color.seenManual',true);openManual();}
-if(TEST)window.__C={P:P,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;}};
+if(TEST)window.__C={time:function(){return ptime;},P:P,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;}};
 })();
 </script>
 <script src="../common/home.js?v=2"></script>
