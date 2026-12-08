@@ -7,7 +7,7 @@ const b = await launch();
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 const fv = P => P.ev(`document.getElementById('view-friends').innerText`);
 try {
-  for (const g of ['체스', '장기'])  // 블록은 초대 링크로 바로 들어가므로 [data-act=join] 클릭 없이 따로 확인 {
+  for (const g of ['체스', '장기']) {  // 블록은 초대 링크로 바로 들어가므로 [data-act=join] 클릭 없이 따로 확인
     console.log('=== ' + g);
     const U = base + '/' + encodeURIComponent(g) + '/';
     const H = await b.page(U);
@@ -16,7 +16,9 @@ try {
     const code = await until(() => H.ev(`(document.querySelector('.code')||{}).textContent`), 10000);
     ok(/^[A-Z0-9]{6}$/.test(code || ''), 'room ' + code);
     const t0 = Date.now();
-    const G = await b.page(U + '#join-' + code); await sleep(800); await G.ev(`document.querySelector('[data-tab=friends]').click();document.querySelector('[data-act=join]').click();1`);
+    // 손님은 게임을 이미 열어 둔 채로 초대 링크를 누른다: 페이지를 다시 읽지 않고 주소의 # 뒤만 바뀐다(카카오톡 안 브라우저 등)
+    const G = await b.page(U); await G.ev(`localStorage.setItem('solsol.name',JSON.stringify('손님'));1`); await G.nav(U);
+    await G.nav(U + '#join-' + code);
     const linked = async () => {
       const h = await fv(H), gg = await fv(G);
       if (g === '블록') return /2\/|2명/.test(h) && !/찾는 중|연결하는 중/.test(gg);

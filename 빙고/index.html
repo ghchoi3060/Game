@@ -371,7 +371,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 <script src="../common/cloud.js?v=3" data-game="bingo"></script>
 <script src="engine.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="../common/peer.js?v=2"></script>
+<script src="../common/peer.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -875,6 +875,7 @@ function openHostRoom(code,target){
 function hostPeer(){
   peer=new Peer('solsolbg-'+room.code);
   peer.on('open',function(){online=true;renderFriends();});
+  peer.on('reopen',function(){online=true;renderFriends();});
   peer.on('connection',function(c){
     c.on('open',function(){
       c.on('data',function(d){if(d&&d.t==='hello'){c.__id=String(d.id||'').slice(0,40);hostHello(c,d);}else if(c.__id)hostHandle(c.__id,d);});
@@ -882,7 +883,8 @@ function hostPeer(){
     });
   });
   peer.on('disconnected',function(){online=false;renderFriends();setTimeout(function(){if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect();}catch(e){}}},2000);});
-  peer.on('error',function(e){if(e.type==='unavailable-id'){setTimeout(function(){if(room&&room.host){dropPeer();hostPeer();}},4000);}});
+  // 새로고침 직후 옛 연결이 남아 있거나(unavailable-id), 서버·라이브러리를 잠깐 못 쓰면 다시 연다
+  var hp=peer;peer.on('error',function(e){if(e.type!=='peer-unavailable'){setTimeout(function(){if(room&&room.host&&peer===hp){dropPeer();hostPeer();}},e.type==='unavailable-id'?4000:5000);}});
 }
 function hostHello(c,d){
   var id=c.__id,nm=String(d.name||'친구').slice(0,20),exists=room.players.some(function(p){return p.id===id;});
@@ -1177,15 +1179,26 @@ newBotGame(prefs.bots,prefs.level,prefs.target);
 var savedRoom=store('bingo.room');
 if(m){
   // 초대 링크: 이름이 없어도 바로 들어간다
-  pendingJoin=m[1].toUpperCase();
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-  setTab('friends');
-  if(peerOk())joinRoom(pendingJoin);else toast('연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요');
+  openInvite(m[1].toUpperCase());
 }else if(savedRoom&&savedRoom.code&&Date.now()-savedRoom.ts<2*3600*1000&&peerOk()){
   // 앱이 새로 열렸어도 있던 방으로 돌아간다
   if(savedRoom.host){openHostRoom(savedRoom.code,savedRoom.target||3);toast('방 '+savedRoom.code+'을(를) 다시 열었어요');setTab('friends');}
   else{joinRoom(savedRoom.code);setTab('friends');}
 }
+function openInvite(code){
+  pendingJoin=code;setTab('friends');
+  if(peerOk())joinRoom(code);else{renderFriends();toast('연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요');}
+}
+// 이미 열려 있는 화면에서 초대 링크를 누르면 브라우저(카카오톡 안 브라우저 포함)가 페이지를 다시 읽지 않고
+// 주소의 # 뒤만 바꾼다. 처음 열 때만 읽으면 새로고침해야 들어가지므로 hashchange 에서도 받는다
+window.addEventListener('hashchange',function(){
+  var h=(location.hash||'').match(/^#join-([A-Za-z0-9]{6})$/);if(!h)return;
+  var code=h[1].toUpperCase();
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(room&&room.code===code){setTab('friends');renderFriends();return;}   // 이미 그 방(방장이거나 들어가 있음)
+  openInvite(code);
+});
 })();
 </script>
 <script src="../common/home.js?v=2"></script>

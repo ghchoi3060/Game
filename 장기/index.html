@@ -303,7 +303,7 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 <script src="../common/sound.js?v=2"></script>
 <script src="engine.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="../common/peer.js?v=2"></script>
+<script src="../common/peer.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -1126,22 +1126,33 @@ function start(){
   $('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style="display:block;border-radius:7px">';   // 재미나이 그림(앱 아이콘과 같은 그림)
   resumeBot();say('hello');
   room=store('janggi.room');
-  var m=(location.hash||'').match(/^#join-([A-Za-z0-9]{6})$/);
-  if(m){
-    pendingJoin=m[1].toUpperCase();
-    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-    if(room&&room.id===pendingJoin)pendingJoin=null;
-  }
+  var code=inviteHash();
+  if(room&&room.id===code)code=null;
   if(room){
     if(peerOk())(room.host?hostPeer:joinPeer)();
     if(room.gid&&room.status!=='joining')openFriendGame();
   }
-  if(pendingJoin){
-    setTab('friends');
-    if(myName)joinRoom(pendingJoin);
-    else toast('이름을 적고 "들어가기"를 누르세요');
-  }
+  if(code)openInvite(code);
 }
+// 주소의 #join-코드 를 읽고 지운다
+function inviteHash(){
+  var m=(location.hash||'').match(/^#join-([A-Za-z0-9]{6})$/);
+  if(!m)return null;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  return m[1].toUpperCase();
+}
+function openInvite(code){
+  pendingJoin=code;setTab('friends');
+  if(myName)joinRoom(code);
+  else{renderFriends();toast('이름을 적고 "들어가기"를 누르세요');}
+}
+// 이미 열려 있는 화면에서 초대 링크를 누르면 브라우저(카카오톡 안 브라우저 포함)가 페이지를 다시 읽지 않고
+// 주소의 # 뒤만 바꾼다. 처음 열 때만 읽으면 새로고침해야 들어가지므로 hashchange 에서도 받는다
+window.addEventListener('hashchange',function(){
+  var code=inviteHash();if(!code)return;
+  if(room&&room.id===code){setTab(room.gid&&room.status!=='joining'?'play':'friends');reconnect();return;}
+  openInvite(code);
+});
 start();
 })();
 </script>

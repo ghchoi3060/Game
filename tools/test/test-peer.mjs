@@ -5,7 +5,9 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const T = `<!DOCTYPE html><meta charset=utf-8><script src="/common/supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/common/peer.js"></script><script>window.L=[];function log(s){L.push(s);}</script>`;
-const { server, base } = await serve(ROOT, { '/__t.html': T });
+// supabase 라이브러리 없이 연 페이지: peer.js 가 직접 받아 와야 한다
+const T2 = T.replace(/<script src="https:[^>]*><\/script>\n/, '');
+const { server, base } = await serve(ROOT, { '/__t.html': T, '/__t2.html': T2 });
 const b = await launch();
 const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
 try {
@@ -35,6 +37,17 @@ try {
   // 방장 새로 열기(같은 id, 옛 실행 사라짐) → 손님 close
   await A.nav(base + '/__t.html');
   ok(await until(() => G1.ev(`L.includes('cclose')`), 40000), 'guest1 sees host restart/leave');
+  // 방장 채널을 새로 열면(reconnect(true)) 손님은 fin 을 받고 다시 연결해야 한다(옛 채널로 보내는 것은 사라지므로)
+  await A.ev(`window.h=new Peer('${HID}');h.on('open',id=>log('open2'));1`);
+  ok(await until(() => A.ev(`L.includes('open2')`), 15000), 'host open again');
+  await G1.ev("L=[];window.p=new Peer();p.on('open',()=>{window.c=p.connect('"+HID+"');c.on('open',()=>log('copen2'));c.on('close',()=>log('cclose2'));});1");
+  ok(await until(() => G1.ev("L.includes('copen2')"), 20000), 'guest1 reconnected to restarted host');
+  await A.ev('h.reconnect(true);1');
+  ok(await until(() => G1.ev("L.includes('cclose2')"), 15000), 'guest1 told to reconnect after host channel reopen');
+  // 라이브러리를 페이지가 못 받았을 때
+  const NL = await b.page(base + '/__t2.html');
+  await NL.ev("window.p=new Peer();p.on('open',()=>log('open'));p.on('error',e=>log('err '+e.type));1");
+  ok(await until(() => NL.ev("L.includes('open')"), 20000), 'peer loads supabase library itself');
   console.log('host logs', JSON.stringify(await A.ev('L')).slice(0, 300));
 } catch (e) { console.log('ERROR', e.message); }
 finally { b.close(); server.close(); process.exit(0); }
