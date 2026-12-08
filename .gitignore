@@ -7,3 +7,6 @@ Thumbs.db
 
 # 테스트가 만드는 스크린샷
 tools/test/*.png
+
+# 색칠 재미나이 원본 그림(장당 5~10MB). 게임은 색칠/pics 의 변환본만 쓴다
+tools/coloring/src/

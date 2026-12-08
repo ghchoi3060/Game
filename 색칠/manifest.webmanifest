@@ -1,0 +1,15 @@
+{
+  "name": "솔솔놀이(색칠)",
+  "short_name": "솔솔놀이(색칠)",
+  "description": "번호에 맞는 색을 콕콕 눌러 칠하는 숫자 색칠. 초급·중급·고급, 테마별 그림, 내 갤러리.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F6EC",
+  "theme_color": "#FF7EA8",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

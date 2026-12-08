@@ -1,0 +1,83 @@
+# 솔솔놀이(색칠)
+
+폰에서 링크로 여는 숫자 색칠 웹앱(PWA). 다른 게임과 같은 디자인. 빌드 단계 없음 — 파일을 고치면 그대로 배포된다.
+사용자 응답·문서·화면 문구는 한국어. 다른 회사 게임·캐릭터 이름과 그 그림은 쓰지 않는다(저장소가 공개). 그림은 전부 재미나이로 새로 그린 것.
+
+## 파일
+
+| 파일 | 내용 |
+|---|---|
+| `index.html` | 화면·스타일·앱 로직 전부. 고르기, 색칠판(확대·이동·누르기), 팔레트, 완성, 갤러리 |
+| `pics/index.json` | 그림 목록 `{v, pics:[{id, theme, lv, n(칠할 칸), c(색 수), added(추가 날짜)}]}`. `tools/coloring/index.mjs` 가 만든다 |
+| `pics/<id>.png` | 칸 지도: 점마다 R + G×256 = 칸 번호(1부터), 0 = 테두리 |
+| `pics/<id>.json` | `{w,h,pal:[색…],r:[[색번호,글자x,글자y,글자 반지름,고정?]…]}`. r 의 k번째 = 칸 번호 k+1. 고정 칸은 처음부터 칠해져 있고 번호 없음 |
+| `pics/<id>.webp`, `pics/<id>-l.webp` | 완성 그림 / 빈 그림 썸네일(360px) |
+| `sw.js` | 오프라인 캐시(네트워크 우선). 껍데기 파일이 바뀌면 `CACHE` 를 올린다 |
+| `manifest.webmanifest`, `icon-512.png`, `logo-96.png` | 홈 화면 앱 정보·아이콘(재미나이 그림, `../tools/art/icons.js`) |
+
+그림 id 는 `<테마>-<난이도>-<번호>` (예: `animal-easy-1`).
+
+## 구조
+
+- **난이도** `LEVELS`: 초급 easy(6~7살: 큰 대상 하나, 칸 20~45, 8색) · 중급 normal(10~12살: 배경 있는 장면, 칸 230~370, 16색) · 고급 hard(어른: 스테인드글라스처럼 촘촘, 칸 1100~2400, 28색). 난이도마다 최대 `MAX_PER_LV`=20장.
+- **테마** `THEMES`: animal 동물 · sea 바다 · dino 공룡 · space 우주 · car 탈것 · sweet 디저트 · flower 꽃·정원 · fairy 판타지 · mandala 만다라(고급에서만 보임). 그림이 없는 테마는 "곧 추가돼요".
+- **고르기**: 난이도 → 테마 칩 → 그림 카드. 카드 그림은 완성 = 완성 썸네일, 칠하는 중 = 그 폰의 미리보기(`colorsnap.<id>`), 새 그림 = 빈 그림. 추가된 지 2일 안이면 NEW.
+- **색칠판**: 지도 PNG 를 캔버스로 읽어 `ids`(Uint16) → 칸마다 점 목록(`off`/`px`)·상자(`box`). 그림판 캔버스 `P.art`(지도 해상도)에 점 색을 쓰고, 칠할 때 그 칸 상자만 `putImageData`. 화면 = 그림 × z + (tx, ty).
+  - 점 색: 테두리 = 진한 잉크, 칠함·고정 = 제 색, 고른 색의 빈 칸 = 회색(`SEL`), 나머지 빈 칸 = 흰색.
+  - 번호는 화면 좌표로 그린다. 글자 크기 = 칸 반지름 × 1.15 × z, 화면 8px 미만이면 안 그림(확대하면 보임), 최대 40px.
+  - 누르기: 한 손가락 = 8px 넘게 움직이면 이동, 아니면 누르기. 두 손가락 = 확대·이동. 휠 확대. 테두리를 누르면 8px 안의 가까운 칸. 번호가 다른 칸은 안 칠해지고 그 색 팔레트가 흔들린다(벌점 없음).
+  - 확대 한도: 지도 폭 1200 넘으면 맞춤의 14배, 아니면 8배.
+  - 🔍: 고른 색의 남은 칸 중 화면 가운데에서 가까운 칸으로 날아가 번호가 16px 이상 보이게 확대 + 주황 점선 원.
+  - 한 색을 다 칠하면 칭찬(Good!·Nice!…) + 다음 남은 색 자동 선택.
+- **완성**: `color.done[id] = 날짜`, 팡파르·색종이·"Perfect!", 결과 창(다음 그림 — 같은 테마 먼저 / 갤러리 / 사진으로 저장). 사진 저장은 공유 시트(파일 공유가 되면) 아니면 PNG 다운로드.
+- **갤러리** 탭: 완성한 그림(최근 순), 난이도별 수, 칠한 칸 수, 누르면 크게 보기·사진 저장·처음부터 다시. 아래에 기기 옮기기(`SolsolCloud.mount`, 순위표 없음).
+- **소리**: 칠할 때 실로폰 5음계, 틀리면 buzz, 배경음악 `bgm-toon`(기본 켜짐), 감탄 음성(`color.voice`).
+- **버전 표시**: `VERSION` 을 고르기 아래·갤러리 아래에. 고칠 때마다 올린다.
+
+## 저장
+
+`color.prog`(그림별 칠한 칸 비트 base64), `color.done`, `color.last`(난이도·테마), `color.stats`(칠한 칸 수), `color.voice`, `color.music`, `color.seenManual`.
+서버: `../common/cloud.js?v=6` 를 `data-game="color"` 로 불러온다(`OWN` 의 `color: prefix 'color.'`). 미리보기 `colorsnap.*` 는 이름이 `color.` 로 시작하지 않아 서버에 안 올라간다(크기 때문).
+
+## 그림 만들기
+
+1. **재미나이 그림 받기**: Chrome 재미나이(gemini.google.com)에서 새 채팅마다 아래 프롬프트. 이 PC 의 Chrome 은 다운로드가 `.crdownload` 로 멈춰 새 다운로드가 막히는 일이 있어서, `node ../tools/coloring/receive.mjs` 로 받는 창(127.0.0.1:8765)을 켜고 재미나이 탭에 그 파일 끝의 SNIPPET 으로 저장 버튼을 만든 뒤 **버튼을 실제로 눌러** 넘긴다(누름이 없으면 창 열기가 막힘). 결과는 `../tools/coloring/src/<id>.png`.
+   - 화면 배율 때문에 스크린샷 좌표 ≠ CSS 좌표일 수 있다(2026-12-08: 1502 폭 스크린샷 = 1912 CSS). 버튼은 CSS (300~520, 8~52).
+   - 재미나이가 그림 대신 글로 답하면(유니콘·부엉이가 그랬다) 주제를 조금 바꿔 다시.
+2. **칸 나누기**: `node tools/audio/run.mjs tools/coloring/regions.js tools/coloring/src <결과 폴더>` → `<id>.png/.json/.webp/-l.webp` + 확인용 `check-<id>.png`(왼쪽 번호 붙은 빈 그림, 오른쪽 완성). **check 를 눈으로 본다.** 칸 수가 난이도 범위를 크게 벗어나면 다시 그린다.
+   - 어두운 점(밝기 < 92) = 테두리. 테두리 한가운데 깊이 중간값의 2.2배보다 두꺼운 어두운 곳은 칠할 면(남색 바다·밤하늘·눈동자). 둘레 흰 여백 + 검은 액자 줄은 잘라 낸다.
+   - 난이도별 `LV`: 작업 폭, 최소 넓이·반지름(그보다 작으면 옆 칸에 붙이거나 고정), 색 수.
+3. 결과 폴더에서 `check-*` 를 뺀 파일을 `색칠/pics/` 에 넣고 `node tools/coloring/index.mjs` (새 그림에 오늘 날짜).
+4. 시험: `node tools/test/test-coloring.mjs <id>` — 고르기 → 열기(지도 정확) → 틀린 색 → 화면 누르기로 전부 → 완성 → 갤러리.
+
+### 프롬프트 (이 틀에 주제만 바꾼다)
+
+- 초급: `Generate an image: square 1:1 color-by-number coloring page artwork for young children (age 6-7). Subject: <주제>. Style: flat vector cartoon, every area filled with ONE solid flat color, thick uniform pure black outlines (about 8px) around every shape so every area is a closed shape, NO gradients, NO shading, NO texture, NO highlights, NO noise. Big simple shapes only, about 35 areas in total, 7 distinct colors. Fill the whole square. All characters are original cute designs. No text, no numbers, no letters.`
+- 중급: `... for kids age 10-12. Scene: <주제>. Style: flat vector cartoon illustration, ... clean uniform pure black outlines (about 4px) ... Medium detail: about 150 separate areas in total, 14 distinct colors. ...`
+- 고급: `... square 1:1 intricate adult color-by-number artwork. Subject: <주제>. Style: highly detailed stained-glass style flat illustration, every small area filled with ONE solid flat color, thin crisp uniform pure black outlines (about 2px) ... Very dense: 600 or more small separate areas, 24 distinct harmonious colors, decorative patterns in the background too. ...`
+
+## 날마다 그림 추가 (사용자 요청 2026-12-08)
+
+하루에 난이도마다 1장씩(3장) 더해서 **난이도별 20장**까지 채운다. 그날 추가한 뒤 위 1~4 를 하고, 게임 저장소에 커밋하고 **push 까지 자동으로 한다**(2026-12-08 사용자 허락: 날마다 그림 추가는 묻지 않고 push).
+테마는 아래 순서로 돌린다(이미 있는 번호 다음 번호로, 예: `animal-easy-2`). 남은 주제:
+
+| 순서 | 초급 | 중급 | 고급 |
+|---|---|---|---|
+| 1 | animal: 아기 고양이와 실뭉치 | animal: 농장(소·돼지·닭·헛간) | mandala: 별 모양 기하 만다라 |
+| 2 | sea: 웃는 문어 | sea: 해적선 아래 바닷속 보물 | animal: 여우와 가을 숲(무늬) |
+| 3 | dino: 알에서 나온 아기 공룡 | dino: 공룡 알 둥지와 엄마 공룡 | sea: 해파리와 산호(무늬) |
+| 4 | space: 웃는 외계인과 UFO | space: 우주 정거장 안 아이들 | space: 행성 만다라 |
+| 5 | car: 소방차 | car: 기차역과 기차 | car: 열기구 축제 풍경 |
+| 6 | sweet: 아이스크림 콘 | sweet: 빵집 진열장 | sweet: 찻잔과 디저트 무늬 식탁 |
+| 7 | flower: 튤립 화분과 나비 | flower: 온실 정원 | flower: 해바라기 밭(무늬) |
+| 8 | fairy: 작은 성 | fairy: 요정 마을 | fairy: 용과 성(무늬) |
+| 9 | animal: 아기 판다와 대나무 | animal: 사파리(사자·기린·코끼리) | mandala: 나비 만다라 |
+| 10 | sea: 거북이 | sea: 펭귄 빙하 | animal: 고래와 파도(무늬) |
+| 11 | dino: 트리케라톱스 | dino: 화석 발굴 현장 | mandala: 꽃잎 원형 만다라 |
+| 12 | car: 비행기와 구름 | car: 항구와 배 | fairy: 인어 궁전(무늬) |
+
+쓴 주제는 표에서 지우거나 ✓ 를 붙인다.
+
+## 배포
+
+GitHub 저장소 `ghchoi3060/Game` 을 Pages 로 공개한다. 주소는 `https://ghchoi3060.github.io/Game/색칠/`.

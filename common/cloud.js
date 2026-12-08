@@ -17,7 +17,8 @@
     block:{prefix:['block.'],skip:['block.room']},
     hidden:{prefix:['hidden.'],skip:['hidden.zoom']},
     stairs:{prefix:['stairs.']},
-    rhythm:{prefix:['rhythm.']}
+    rhythm:{prefix:['rhythm.']},
+    color:{prefix:['color.']}
   }[GAME]||{prefix:[]};
   function owned(k){
     if(!k)return false;
