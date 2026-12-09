@@ -1,4 +1,4 @@
-{"v":6,"pics":[{"id":"animal-adv-1","theme":"animal","lv":"adv","n":763,"c":22,"added":"2026-12-08"},
+{"v":7,"pics":[{"id":"animal-adv-1","theme":"animal","lv":"adv","n":763,"c":22,"added":"2026-12-08"},
 {"id":"animal-easy-1","theme":"animal","lv":"easy","n":25,"c":8,"added":"2026-12-08"},
 {"id":"animal-easy-2","theme":"animal","lv":"easy","n":35,"c":8,"added":"2026-12-08"},
 {"id":"animal-easy-3","theme":"animal","lv":"easy","n":47,"c":8,"added":"2026-12-08"},
@@ -56,4 +56,13 @@
 {"id":"sweet-hard-1","theme":"sweet","lv":"hard","n":1166,"c":27,"added":"2026-12-08"},
 {"id":"sweet-hard-2","theme":"sweet","lv":"hard","n":2007,"c":27,"added":"2026-12-08"},
 {"id":"sweet-normal-1","theme":"sweet","lv":"normal","n":240,"c":16,"added":"2026-12-08"},
-{"id":"sweet-normal-2","theme":"sweet","lv":"normal","n":301,"c":12,"added":"2026-12-08"}]}
+{"id":"sweet-normal-2","theme":"sweet","lv":"normal","n":301,"c":12,"added":"2026-12-08"},
+{"id":"animal-adv-2","theme":"animal","lv":"adv","n":611,"c":21,"added":"2026-12-09"},
+{"id":"car-hard-2","theme":"car","lv":"hard","n":1572,"c":28,"added":"2026-12-09"},
+{"id":"dino-easy-3","theme":"dino","lv":"easy","n":39,"c":8,"added":"2026-12-09"},
+{"id":"fairy-hard-2","theme":"fairy","lv":"hard","n":1431,"c":28,"added":"2026-12-09"},
+{"id":"flower-adv-2","theme":"flower","lv":"adv","n":771,"c":20,"added":"2026-12-09"},
+{"id":"mandala-adv-1","theme":"mandala","lv":"adv","n":988,"c":21,"added":"2026-12-09"},
+{"id":"sea-adv-2","theme":"sea","lv":"adv","n":699,"c":21,"added":"2026-12-09"},
+{"id":"space-adv-2","theme":"space","lv":"adv","n":812,"c":21,"added":"2026-12-09"},
+{"id":"sweet-normal-3","theme":"sweet","lv":"normal","n":311,"c":16,"added":"2026-12-09"}]}
