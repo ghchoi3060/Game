@@ -1,0 +1,15 @@
+{
+  "name": "솔솔학습(코딩)",
+  "short_name": "솔솔학습(코딩)",
+  "description": "블록을 쌓아 다람쥐를 움직이는 어린이 코딩 놀이. 차례대로·반복하기·점프·도전 24단계.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F6EC",
+  "theme_color": "#58B030",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

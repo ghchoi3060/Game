@@ -10,3 +10,11 @@ tools/test/*.png
 
 # 색칠 재미나이 원본 그림(장당 5~10MB). 게임은 색칠/pics 의 변환본만 쓴다
 tools/coloring/src/
+
+# 코딩 재미나이 원본 그림·중간 결과. 게임은 코딩/art 의 webp 만 쓴다(만드는 법 tools/coding/README.md)
+tools/coding/src/
+tools/coding/mood/
+tools/coding/icon/
+tools/coding/out/
+tools/coding/iconout/
+tools/coding/sel/

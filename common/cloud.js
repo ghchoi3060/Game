@@ -18,7 +18,8 @@
     hidden:{prefix:['hidden.'],skip:['hidden.zoom']},
     stairs:{prefix:['stairs.']},
     rhythm:{prefix:['rhythm.']},
-    color:{prefix:['color.']}
+    color:{prefix:['color.']},
+    coding:{prefix:['coding.']}
   }[GAME]||{prefix:[]};
   function owned(k){
     if(!k)return false;
