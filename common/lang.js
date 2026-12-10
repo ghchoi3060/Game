@@ -4,7 +4,7 @@
 // 저장(키 앞에 cfg.key + '.'): done(레슨별 완료 횟수), xp(날짜별 XP), romaji, voice, music, seenManual.
 (function(){
 'use strict';
-var C=window.LANG_CFG, K=C.key+'.', VERSION='12.10-1', HEARTS=3, GOAL=30;
+var C=window.LANG_CFG, K=C.key+'.', VERSION='12.11-1', HEARTS=3, GOAL=30;
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
 var ld=function(k,d){try{var v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v);}catch(e){return d;}};
@@ -73,14 +73,14 @@ var css=':root{--bg:'+C.bg+';--surface:#fff;--ink:#22302F;--muted:#6A7775;--line
 '.verline{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0}'+
 // 레슨
 '#lesson{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top,0px)) 14px 0}'+
-'.lt{display:flex;align-items:center;gap:10px}.lt .bar{flex:1;height:16px;margin:0}.lt .bar i{background:var(--ok)}.hearts{font-weight:800;color:var(--bad);font-size:17px;white-space:nowrap}'+
+'.lt{display:flex;align-items:center;gap:10px}.lt .bar{flex:1;height:16px;margin:0}.lt .bar i{background:var(--ok)}.cnt{font-weight:800;color:var(--muted);font-size:14px;white-space:nowrap}.hearts{font-weight:800;color:var(--bad);font-size:17px;white-space:nowrap}'+
 '.q{flex:1;overflow-y:auto;padding:18px 2px 10px;display:flex;flex-direction:column;gap:14px}.q h3{margin:0;font-family:var(--f-display);font-size:21px}'+
 '.prompt{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px}.prompt img{width:64px;height:64px;object-fit:contain;flex:none}.prompt .tx{font-size:24px;font-weight:800;line-height:1.3}.prompt .rd{font-size:14px;color:var(--muted);font-weight:700}'+
 '.spk{flex:none;width:52px;height:52px;border-radius:16px;border:none;background:var(--sky);color:#fff;font-size:24px;box-shadow:0 4px 0 #1D74A6;display:grid;place-items:center}.spk.slow{width:44px;height:44px;font-size:18px;background:#7DBBE0;box-shadow:0 4px 0 #4F95BF}.spk:active{transform:translateY(3px);box-shadow:none}'+
 '.big-listen{display:flex;gap:14px;justify-content:center;padding:10px}.big-listen .spk{width:96px;height:96px;font-size:44px;border-radius:26px}.big-listen .spk.slow{width:70px;height:70px;font-size:28px;align-self:flex-end}'+
 '.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts.one{grid-template-columns:1fr}'+
 '.opt{border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:14px 10px;box-shadow:0 4px 0 var(--line);font-weight:800;font-size:18px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.opt .em{font-size:30px}.opt .rd{font-size:12px;color:var(--muted)}'+
-'.opt.sel{border-color:var(--sky);background:#E3F2FC;box-shadow:0 4px 0 var(--sky)}.opt.ok{border-color:var(--ok);background:var(--ok-bg);box-shadow:0 4px 0 var(--ok)}.opt.bad{border-color:var(--bad);background:var(--bad-bg);box-shadow:0 4px 0 var(--bad);animation:shake .3s}.opt.gone{opacity:.25;pointer-events:none}'+
+'.opt.sel{border-color:var(--accent-deep);border-width:3px;background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-deep)}.opt.sel .rd{color:rgba(255,255,255,.85)}.opt.ok{border-color:var(--ok);background:var(--ok-bg);box-shadow:0 4px 0 var(--ok)}.opt.bad{border-color:var(--bad);background:var(--bad-bg);box-shadow:0 4px 0 var(--bad);animation:shake .3s}.opt.gone{opacity:.25;pointer-events:none}'+
 '@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}'+
 '.answer{min-height:112px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:8px 0}.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-top:6px}'+
 '.tile{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px;font-weight:800;font-size:18px;box-shadow:0 3px 0 var(--line);min-height:46px}.tile.used{visibility:hidden}.tile:active{transform:translateY(2px);box-shadow:none}'+
@@ -140,7 +140,7 @@ $('btnSet').onclick=function(){
   $('tgV').onclick=function(){sv('voice',!v);closeModal();$('btnSet').onclick();};
   $('tgH').onclick=manual;
 };
-function manual(){modal('<h2>사용 방법</h2><p>📖 동그라미를 눌러 레슨을 시작해요. 한 레슨은 문제 10개쯤이에요.</p><p>❤️ 하트는 3개. 틀리면 하나씩 줄고, 틀린 문제는 끝에 다시 나와요.</p><p>🔊 파란 단추를 누르면 읽어 줘요. 🐢 는 천천히.</p><p>⚡ 레슨을 끝내면 XP, 날마다 하면 🔥 연속 학습일이 늘어요.</p><button class="cta" data-close>시작하기</button>');sv('seenManual',true);}
+function manual(){modal('<h2>사용 방법</h2><p>📖 동그라미를 눌러 레슨을 시작해요. 한 레슨은 문제 5~7개예요. 위 막대와 숫자는 맞힌 문제 수예요.</p><p>❤️ 하트는 3개. 틀리면 하나씩 줄고, 틀린 문제는 끝에 다시 나와요.</p><p>🔊 파란 단추를 누르면 읽어 줘요. 🐢 는 천천히.</p><p>⚡ 레슨을 끝내면 XP, 날마다 하면 🔥 연속 학습일이 늘어요.</p><button class="cta" data-close>시작하기</button>');sv('seenManual',true);}
 
 // ---------- 문제 만들기 ----------
 function pool(u,l){return l.kind==='w1'?u._w1:l.kind==='w2'?u._w2:u.words;}
@@ -168,7 +168,7 @@ function makeQs(l){
 // ---------- 레슨 ----------
 var L=null;
 function startLesson(i){
-  var l=LESSONS[i];L={l:l,qs:makeQs(l),k:0,hearts:HEARTS,wrong:0,total:0,t0:Date.now()};L.total=L.qs.length;
+  var l=LESSONS[i];L={l:l,qs:makeQs(l),k:0,hearts:HEARTS,wrong:0,right:0,total:0,t0:Date.now()};L.total=L.qs.length;
   $('lesson').hidden=false;SND.music&&SND.music('bgm-bunny');showQ();
 }
 function quit(){modal('<h2>그만할까요?</h2><p>지금 그만두면 이 레슨의 진행은 사라져요.</p><div class="row2"><button class="cta ghost" id="qY">그만하기</button><button class="cta" data-close>계속하기</button></div>');
@@ -178,8 +178,8 @@ function rd(w){return C.romaji&&ld('romaji',true)&&w[3]?'<span class="rd">'+esc(
 function rdS(s){return C.romaji&&ld('romaji',true)&&s[2]?'<div class="rd">'+esc(s[2])+'</div>':'';}
 
 function showQ(){
-  var q=L.qs[L.k],done0=L.k,h='';
-  h+='<div class="lt"><button class="ibtn" id="lqX" aria-label="그만하기">✕</button><div class="bar"><i style="width:'+(done0/L.qs.length*100)+'%"></i></div><span class="hearts">❤️ '+L.hearts+'</span></div><div class="q" id="qBody">';
+  var q=L.qs[L.k],h='';
+  h+='<div class="lt"><button class="ibtn" id="lqX" aria-label="그만하기">✕</button><div class="bar"><i style="width:'+(L.right/L.total*100)+'%"></i></div><span class="cnt" id="lqN">'+L.right+'/'+L.total+'</span><span class="hearts">❤️ '+L.hearts+'</span></div><div class="q" id="qBody">';
   var st={sel:null,ans:[]};
   if(q.type==='pick'){
     h+='<h3>무슨 뜻일까요?</h3><div class="prompt"><button class="spk" id="sp">🔊</button><div><div class="tx">'+esc(q.w[0])+'</div>'+rd(q.w)+'</div></div><div class="opts">';
@@ -252,7 +252,7 @@ function judge(ok,answer){
   fb.innerHTML='<img src="'+(ok?ART.happy:ART.oops)+'" alt=""><div><b>'+(ok?['잘했어요!','정답!','멋져요!','좋아요!'][Math.random()*4|0]:'아쉬워요')+'</b>'+(!ok&&answer?'<div class="ans">정답: '+esc(answer)+'</div>':'')+'</div>';
   cta.disabled=false;cta.textContent='계속';cta.className='cta '+(ok?'ok':'bad');
   cta.onclick=next;
-  if(ok){SND.sfx('coin');}
+  if(ok){SND.sfx('coin');L.right++;var bi=$('lesson').querySelector('.lt .bar i');if(bi)bi.style.width=(L.right/L.total*100)+'%';$('lqN').textContent=L.right+'/'+L.total;}
   else{SND.sfx('buzz');L.hearts--;L.wrong++;L.qs.push(q);
     var hh=$('lesson').querySelector('.hearts');if(hh)hh.textContent='❤️ '+L.hearts;}
 }
