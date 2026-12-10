@@ -17,37 +17,15 @@
   a:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shade)}
   a img{width:min(72px,22vw);aspect-ratio:1;border-radius:22%;box-shadow:0 2px 6px var(--shade)}
   a b{font-size:17px;font-weight:800}
-  /* 묶음 제목: 솔솔대국 / 솔솔퍼즐 / 솔솔놀이 / 솔솔학습 */
+  /* 묶음 제목(솔솔대국 …): games.js 가 그린다 */
   h2{font-size:15px;font-weight:800;color:var(--muted);margin:22px 4px 10px;letter-spacing:.02em}
   h1+h2{margin-top:4px}
 </style>
 </head>
-<body>
+<body data-prefix="솔솔">
 <main>
 <h1>게임 모음</h1>
-<h2>솔솔대국</h2>
-<nav>
-<a href="체스/"><img src="체스/icon-512.png" alt=""><b>체스</b></a>
-<a href="장기/"><img src="장기/icon-512.png" alt=""><b>장기</b></a>
-<a href="빙고/"><img src="빙고/icon-512.png" alt=""><b>빙고</b></a>
-</nav>
-<h2>솔솔퍼즐</h2>
-<nav>
-<a href="스도쿠/"><img src="스도쿠/icon-512.png" alt=""><b>스도쿠</b></a>
-<a href="지뢰찾기/"><img src="지뢰찾기/icon-512.png" alt=""><b>지뢰찾기</b></a>
-<a href="블록/"><img src="블록/icon-512.png" alt=""><b>블록</b></a>
-<a href="숨은그림/"><img src="숨은그림/icon-512.png" alt=""><b>숨은그림</b></a>
-</nav>
-<h2>솔솔놀이</h2>
-<nav>
-<a href="계단/"><img src="계단/icon-512.png" alt=""><b>계단</b></a>
-<a href="리듬/"><img src="리듬/icon-512.png" alt=""><b>리듬</b></a>
-<a href="색칠/"><img src="색칠/icon-512.png" alt=""><b>색칠</b></a>
-</nav>
-<h2>솔솔학습</h2>
-<nav>
-<a href="코딩/"><img src="코딩/icon-512.png" alt=""><b>코딩</b></a>
-</nav>
 </main>
+<script src="games.js?v=1"></script>
 </body>
 </html>

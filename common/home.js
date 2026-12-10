@@ -7,6 +7,8 @@
   function inRoom(){
     try{return !!(window.SolsolPeer&&window.SolsolPeer.openCount&&window.SolsolPeer.openCount()>0);}catch(e){return false;}
   }
+  // 들어온 게임 모음 페이지로 돌아간다(jw.html 에서 들어왔으면 jw.html, 아니면 index). games.js 가 기억한다
+  function home(){try{var p=localStorage.getItem('solsol.home')||'';return /^[a-z]+\.html$/.test(p)?p:'';}catch(e){return '';}}
   function init(){
     var brand=document.querySelector('.brand');if(!brand)return;
     brand.setAttribute('role','button');brand.tabIndex=0;brand.style.cursor='pointer';
@@ -46,7 +48,7 @@
     bg.addEventListener('click',function(e){
       if(e.target===bg){close();return;}
       var b=e.target.closest('button');if(!b)return;
-      if(b.dataset.a==='go')location.href='../';else close();
+      if(b.dataset.a==='go')location.href='../'+home();else close();
     });
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bg.hidden)close();});
   }

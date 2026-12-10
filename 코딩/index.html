@@ -123,6 +123,17 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .repbox .body{border-left:14px solid var(--b-rep);padding:5px 0 5px 8px;min-height:36px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .repbox .foot{height:16px;width:96px;background:var(--b-rep);border-radius:0 0 12px 12px;box-shadow:0 4px 0 var(--b-rep-d);border:0;padding:0}
 .empty{font-size:12px;font-weight:800;color:var(--muted);border:2px dashed var(--line);border-radius:10px;padding:6px 10px;background:transparent}
+.grip{flex:none;width:10px;height:22px;margin-right:-2px;touch-action:none;opacity:.75;background:radial-gradient(circle,#fff 1.6px,transparent 2px) 0 0/5px 5.5px}
+/* 블록 위에서는 브라우저 스크롤 대신 끌기(스크롤은 블록 옆 빈 곳을 끌거나, 끄는 중 칸 끝에서 저절로) */
+.list .blk{touch-action:none;-webkit-touch-callout:none}
+.list .dragging{opacity:.3}
+.list .blk.lift{animation:lift .25s ease-out}
+@keyframes lift{50%{transform:scale(1.08)}}
+.ghost{position:fixed;z-index:50;pointer-events:none;margin:0;transform:translate(-50%,-60%) scale(1.08) rotate(-2deg);box-shadow:0 10px 18px rgba(0,0,0,.28),0 4px 0 var(--cd)!important;opacity:.95}
+.ghost .x,.ghost .cnt button{display:none}
+.slot.drop{height:12px;width:150px;animation:none;background:var(--sun);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 45%,transparent)}
+#clearBtn.trash{background:var(--danger);border-color:var(--danger);color:#fff;box-shadow:0 4px 0 #A8382A;transform:scale(1.12)}
+.pal .blk{touch-action:none}
 .slot{height:8px;width:120px;border-radius:5px;background:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 35%,transparent);animation:blink 1s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 .code .start{font-size:13px;font-weight:800;color:var(--muted);padding:8px 4px}
@@ -226,7 +237,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.10-1';
+var VERSION='12.10-2';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -323,7 +334,7 @@ function renderPal(){
     return '<button type="button" class="blk '+CLS[b]+(FIRST[b]===l.id?' new':'')+'" data-t="'+b+'">'+ICON[b]+label+'</button>';}).join('');
 }
 $('pal').addEventListener('click',function(e){
-  var b=e.target.closest('.blk');if(!b||running)return;
+  var b=e.target.closest('.blk');if(!b||running||Date.now()<noClickUntil)return;
   if(count(prog)>=MAXB){toast('블록은 '+MAXB+'개까지 놓을 수 있어요');return;}
   if(failed||done)resetWorld();
   var t=b.dataset.t,node=t==='rep'?{t:'rep',n:2,body:[],id:uid++}:{t:t,id:uid++};
@@ -356,22 +367,26 @@ function renderCode(focusId){
 }
 function listHtml(arr,path){
   var s='',pk=path.join('.');
-  var slotHere=function(i){return samePath(cursor.path,path)&&cursor.idx===i?'<div class="slot" aria-hidden="true"></div>':'';};
+  var sp=slotPos();
+  var slotHere=function(i){return sp&&samePath(sp.path,path)&&sp.idx===i?'<div class="slot'+(drag&&drag.started?' drop':'')+'" aria-hidden="true"></div>':'';};
   s+=slotHere(0);
-  if(!arr.length&&path.length&&!(samePath(cursor.path,path)))s+='<button type="button" class="empty" data-in="'+pk+'">여기에 블록을 넣어요</button>';
+  if(!arr.length&&path.length&&!(sp&&samePath(sp.path,path)))s+='<button type="button" class="empty" data-in="'+pk+'">여기에 블록을 넣어요</button>';
   arr.forEach(function(x,i){
     var p=path.concat(i).join('.');
     if(x.t==='rep'){
-      s+='<div class="repbox"><div class="blk rep" data-p="'+p+'" data-id="'+x.id+'" data-head="1">'+ICON.rep+'<span class="cnt"><button type="button" data-dec="'+p+'" aria-label="횟수 줄이기">−</button><b>'+x.n+'</b><button type="button" data-inc="'+p+'" aria-label="횟수 늘리기">+</button></span>번 반복<button type="button" class="x" data-del="'+p+'" aria-label="지우기">✕</button></div>'+
+      s+='<div class="repbox'+(dragging(x)?' dragging':'')+'"><div class="blk rep" data-p="'+p+'" data-id="'+x.id+'" data-head="1">'+GRIP+ICON.rep+'<span class="cnt"><button type="button" data-dec="'+p+'" aria-label="횟수 줄이기">−</button><b>'+x.n+'</b><button type="button" data-inc="'+p+'" aria-label="횟수 늘리기">+</button></span>번 반복<button type="button" class="x" data-del="'+p+'" aria-label="지우기">✕</button></div>'+
         '<div class="body">'+listHtml(x.body,path.concat(i))+'</div><button type="button" class="foot" data-after="'+p+'" aria-label="반복 다음에 넣기"></button></div>';
-    }else s+='<div class="blk '+CLS[x.t]+'" data-p="'+p+'" data-id="'+x.id+'">'+ICON[x.t]+NAME[x.t]+'<button type="button" class="x" data-del="'+p+'" aria-label="지우기">✕</button></div>';
+    }else s+='<div class="blk '+CLS[x.t]+(dragging(x)?' dragging':'')+'" data-p="'+p+'" data-id="'+x.id+'">'+GRIP+ICON[x.t]+NAME[x.t]+'<button type="button" class="x" data-del="'+p+'" aria-label="지우기">✕</button></div>';
     s+=slotHere(i+1);
   });
   return s;
 }
+var GRIP='<span class="grip" aria-hidden="true"></span>';
+function slotPos(){if(drag&&drag.started)return drag.target&&drag.target.path?drag.target:null;return cursor;}   // 휴지통 위면 노란 줄 없음
+function dragging(x){return drag&&drag.started&&drag.node===x;}
 function parseP(p){var a=p.split('.').map(Number);return {path:a.slice(0,-1),i:a[a.length-1]};}
 $('code').addEventListener('click',function(e){
-  if(running)return;
+  if(running||Date.now()<noClickUntil)return;
   if(failed||done)resetWorld();
   var t=e.target,q;
   if((q=t.closest('[data-del]'))){var r=parseP(q.dataset.del);listAt(r.path).splice(r.i,1);cursor={path:r.path,idx:r.i};SND.sfx('fwip',{vol:.35});saveCode();renderCode();return;}
@@ -598,7 +613,9 @@ $('manualBody').innerHTML=
   '<li>블록 상자에서 블록을 누르면 <b>내 코드</b>에 차례대로 쌓여요. 노란 줄이 다음 블록이 들어갈 자리예요.</li>'+
   '<li><b>▶ 실행</b>을 누르면 다람쥐가 위에서부터 한 블록씩 그대로 움직여요. 지금 하는 블록은 노랗게 빛나요.</li>'+
   '<li>도토리를 <b>모두</b> 줍고 집에 들어가면 성공! 블록을 적게 쓸수록 별을 많이 받아요.</li>'+
-  '<li>블록을 누르면 그 아래가 넣을 자리가 되고, ✕ 로 지워요. 휴지통은 두 번 누르면 모두 지워요.</li></ul></section>'+
+  '<li>블록을 누르면 그 아래가 넣을 자리가 되고, ✕ 로 지워요. 휴지통은 두 번 누르면 모두 지워요.</li>'+
+  '<li><b>순서 바꾸기</b>: 블록을 잡고 끌어서 원하는 자리에 놓아요(노란 줄이 놓일 자리). 반복 블록은 안의 블록까지 함께 움직여요. 휴지통에 놓으면 지워져요. 내 코드가 길면 블록 옆 빈 곳을 끌어 올리고 내려요.</li>'+
+  '<li>블록 상자의 블록도 끌어서 원하는 자리에 바로 넣을 수 있어요.</li></ul></section>'+
   '<section><h3>블록</h3><ul>'+
   '<li>'+blkHtml('move')+' 보는 쪽으로 한 칸 가요.</li>'+
   '<li>'+blkHtml('left')+' '+blkHtml('right')+' 그 자리에서 몸만 돌려요(다람쥐 기준 왼쪽·오른쪽).</li>'+
@@ -614,6 +631,7 @@ $('helpBtn').addEventListener('click',openManual);$('manualClose').addEventListe
 var touchY=0;
 document.addEventListener('touchstart',function(e){touchY=e.touches[0].clientY;},{passive:true});
 document.addEventListener('touchmove',function(e){
+  if(drag&&drag.started){e.preventDefault();return;}
   if($('manualBg').hidden&&$('result').hidden&&$('intro').hidden)return;
   var sc=e.target.closest&&e.target.closest('.manual,.card');
   if(!sc||sc.closest('[hidden]')){e.preventDefault();return;}
@@ -626,6 +644,134 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('manu
 var toastTimer=0;
 function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},2600);}
 
+// ---------- 블록 끌기 ----------
+// 내 코드: 블록을 8px 넘게 끌면 끌기 시작(살짝 누르기는 그 아래를 넣을 자리로). 반복은 안의 블록까지 통째로.
+// 처음에는 손가락 꾹 누르기로 했지만, 블록 위가 스크롤 영역이면 움직이는 순간 브라우저가 스크롤로 가져가(pointercancel) 끌 수 없었다(2026-12-10).
+// 블록 상자: 조금 끌면 새 블록을 끌어 원하는 자리에 놓는다(누르기만 하면 지금처럼 노란 줄 자리에 들어감). 휴지통에 놓으면 지운다.
+var drag=null,noClickUntil=0;
+function pathOf(el){return parseP(el.dataset.p);}
+function nodeAt(r){return listAt(r.path)[r.i];}
+function isPrefix(a,b){if(a.length>b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;}
+function pressStart(e,src){
+  if(running||e.button>0)return;
+  drag={src:src,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,pid:e.pointerId,started:false,touch:e.pointerType!=='mouse',timer:0};
+  if(src.from){drag.node=nodeAt(src.from);}
+  if(src.grip)begin();
+}
+function begin(){
+  if(!drag||drag.started)return;
+  if(drag.src.palette&&count(prog)>=MAXB){toast('블록은 '+MAXB+'개까지 놓을 수 있어요');drag=null;return;}
+  if(failed||done)resetWorld();
+  drag.started=true;clearTimeout(drag.timer);
+  if(drag.src.palette){var t=drag.src.t;drag.node=t==='rep'?{t:'rep',n:2,body:[],id:uid++}:{t:t,id:uid++};}
+  var el=drag.src.el,g=document.createElement('div');
+  g.className=el.className.replace(/\b(new|now|err|dragging)\b/g,'')+' ghost';
+  g.innerHTML=el.innerHTML;
+  if(drag.src.palette){g.className='blk '+CLS[drag.node.t]+' ghost';g.innerHTML=ICON[drag.node.t]+NAME[drag.node.t];}
+  document.body.appendChild(g);drag.ghost=g;
+  drag.target=drag.src.from?{path:drag.src.from.path,idx:drag.src.from.i}:null;
+  moveGhost();SND.sfx('pop',{vol:.3,rate:.8});
+  if(navigator.vibrate&&drag.touch)try{navigator.vibrate(15);}catch(e){}
+  renderCode();scrollTimer=setInterval(autoScroll,30);
+}
+function moveGhost(){if(drag&&drag.ghost){drag.ghost.style.left=drag.x+'px';drag.ghost.style.top=drag.y+'px';}}
+// 손가락 아래 자리: 블록 위쪽 반이면 그 앞, 아래쪽 반이면 그 뒤. 반복 머리 아래쪽 반·빈 반복 = 그 안 맨 앞, 보라 막대 = 반복 다음
+function targetAt(x,y){
+  var el=document.elementFromPoint(x,y);if(!el)return null;
+  if(el.closest('#clearBtn'))return {trash:true};
+  if(el.closest('.slot'))return undefined;   // 노란 줄 위: 자리 그대로
+  var code=$('code');if(!code.contains(el))return undefined;   // 코드 밖: 자리 그대로
+  var q,r,rc;
+  if((q=el.closest('[data-in]')))return {path:q.dataset.in.split('.').map(Number),idx:0};
+  if((q=el.closest('.foot[data-after]'))){r=parseP(q.dataset.after);return {path:r.path,idx:r.i+1};}
+  if((q=el.closest('.blk[data-p]'))&&!q.closest('.dragging')){
+    r=pathOf(q);rc=q.getBoundingClientRect();var low=y>rc.top+rc.height/2;
+    if(q.dataset.head)return low?{path:r.path.concat(r.i),idx:0}:{path:r.path,idx:r.i};
+    return {path:r.path,idx:r.i+(low?1:0)};
+  }
+  if((q=el.closest('.repbox'))&&!q.closest('.dragging')){
+    var h=q.querySelector('.blk[data-head]');r=pathOf(h);var nd=nodeAt(r);
+    var foot=q.querySelector(':scope>.foot').getBoundingClientRect();
+    if(y>=foot.top)return {path:r.path,idx:r.i+1};
+    return {path:r.path.concat(r.i),idx:nd.body.length};
+  }
+  if(el.closest('.dragging'))return undefined;
+  // 블록 사이 틈·노란 줄 위: 세로로 가장 가까운 블록을 기준으로(그냥 맨 끝으로 보내면 노란 줄이 깜빡인다)
+  var root=code.querySelector('.list');
+  if(!prog.length||!root||y>root.getBoundingClientRect().bottom)return {path:[],idx:prog.length};
+  var best=null,bd=1e9;
+  code.querySelectorAll('.blk[data-p]').forEach(function(b){if(b.closest('.dragging'))return;var rc=b.getBoundingClientRect(),dd=Math.abs(y-(rc.top+rc.height/2));if(dd<bd){bd=dd;best=b;}});
+  if(!best)return {path:[],idx:prog.length};
+  r=pathOf(best);rc=best.getBoundingClientRect();var low2=y>rc.top+rc.height/2;
+  if(best.dataset.head)return low2?{path:r.path.concat(r.i),idx:0}:{path:r.path,idx:r.i};
+  return {path:r.path,idx:r.i+(low2?1:0)};
+}
+function validTarget(t){
+  if(!t||t.trash)return true;
+  if(drag.src.from&&drag.node.t==='rep'&&isPrefix(drag.src.from.path.concat(drag.src.from.i),t.path))return false;   // 반복을 제 안으로는 못 넣음
+  return true;
+}
+var scrollTimer=0;
+function autoScroll(){
+  if(!drag||!drag.started)return;
+  var c=$('code'),r=c.getBoundingClientRect();
+  if(drag.x<r.left||drag.x>r.right)return;
+  if(drag.y<r.top+28&&drag.y>r.top-40)c.scrollTop-=8;else if(drag.y>r.bottom-28&&drag.y<r.bottom+40)c.scrollTop+=8;
+}
+function sameTarget(a,b){if(!a||!b)return a===b;if(a.trash||b.trash)return !!a.trash===!!b.trash;return a.idx===b.idx&&samePath(a.path,b.path);}
+document.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==drag.pid)return;
+  drag.x=e.clientX;drag.y=e.clientY;
+  var dist=Math.hypot(drag.x-drag.x0,drag.y-drag.y0);
+  if(!drag.started){
+    if(dist>8)begin();
+    return;
+  }
+  e.preventDefault();moveGhost();
+  var t=targetAt(drag.x,drag.y);
+  if(t===undefined)return;
+  if(!validTarget(t))t=null;
+  $('clearBtn').classList.toggle('trash',!!(t&&t.trash));
+  if(!sameTarget(t,drag.target)){drag.target=t;renderCode();}
+},{passive:false});
+function endDrag(e,cancel){
+  if(!drag||(e&&e.pointerId!==drag.pid))return;
+  var d=drag;drag=null;clearTimeout(d.timer);clearInterval(scrollTimer);
+  if(!d.started)return;
+  noClickUntil=Date.now()+350;
+  if(d.ghost)d.ghost.remove();$('clearBtn').classList.remove('trash');
+  var t=cancel?null:d.target;
+  if(t&&t.trash){
+    if(d.src.from){listAt(d.src.from.path).splice(d.src.from.i,1);cursor={path:d.src.from.path,idx:d.src.from.i};SND.sfx('fwip',{vol:.4});toast('블록을 지웠어요');saveCode();}
+    renderCode();return;
+  }
+  if(!t){renderCode();return;}
+  var path=t.path.slice(),idx=t.idx;
+  if(d.src.from){
+    var fp=d.src.from.path,fi=d.src.from.i;
+    if(samePath(path,fp)&&idx===fi||samePath(path,fp)&&idx===fi+1){renderCode();return;}   // 제자리
+    listAt(fp).splice(fi,1);
+    if(samePath(path,fp)&&idx>fi)idx--;
+    else if(path.length>fp.length&&isPrefix(fp,path)&&path[fp.length]>fi)path[fp.length]--;
+  }
+  listAt(path).splice(idx,0,d.node);
+  cursor=d.node.t==='rep'&&d.src.palette?{path:path.concat(idx),idx:0}:{path:path,idx:idx+1};
+  SND.sfx('tock',{vol:.4});saveCode();renderCode();
+  var el=$('code').querySelector('[data-id="'+d.node.id+'"]');if(el){el.classList.add('lift');}
+}
+document.addEventListener('pointerup',function(e){endDrag(e);});
+document.addEventListener('pointercancel',function(e){endDrag(e,true);});
+$('code').addEventListener('pointerdown',function(e){
+  if(e.target.closest('.x,.cnt button,[data-in],.foot'))return;
+  var b=e.target.closest('.blk[data-p]');if(!b)return;
+  pressStart(e,{from:pathOf(b),el:b,grip:!!e.target.closest('.grip')});
+});
+$('pal').addEventListener('pointerdown',function(e){
+  var b=e.target.closest('.blk');if(!b)return;
+  pressStart(e,{palette:true,t:b.dataset.t,el:b});
+});
+$('code').addEventListener('contextmenu',function(e){if(e.target.closest('.blk'))e.preventDefault();});
+
 // ---------- 시작 ----------
 showPick();
 if(!store('coding.seenManual')){store('coding.seenManual',true);openManual();}
@@ -636,7 +782,7 @@ if(TEST)window.__K={K:K,open:function(id){openLevel(LEVELS.filter(function(l){re
   fast:function(){fast=true;}};
 })();
 </script>
-<script src="../common/home.js?v=2"></script>
+<script src="../common/home.js?v=3"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
