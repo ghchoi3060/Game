@@ -10,11 +10,12 @@ function HiddenPics() {
   var W = 400, H = 270;
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function overlap(a, b, m) { return a[0] < b[0] + b[2] + m && b[0] < a[0] + a[2] + m && a[1] < b[1] + b[3] + m && b[1] < a[1] + a[3] + m; }
-  // 판마다 틀린 곳 고르기. 초급은 큰 후보 위주 3곳, 중급은 6곳, 고급은 작은 후보 위주 8곳(후보가 모자라면 있는 만큼). 같은 씨앗이면 같은 결과
+  // 판마다 틀린 곳 고르기. 초급은 가장 큰 후보들 중 3곳(색은 정반대로, 더 진하게), 중급은 6곳, 고급은 작은 후보 위주 8곳(후보가 모자라면 있는 만큼). 같은 씨앗이면 같은 결과
   function choose(pic, seed, lv) {
     var r = rng(seed ^ 0x5bd1e995), n = lv === 'easy' ? 3 : lv === 'hard' ? Math.min(8, pic.c.length) : 6, c = pic.c.map(function (d, i) { return { d: d, i: i, a: d.b[2] * d.b[3], k: r() }; });
     c.sort(function (x, y) { return x.k - y.k; });
-    if (lv === 'easy') { var areas = c.map(function (x) { return x.a; }).sort(function (a, b) { return a - b; }), med = areas[Math.floor(areas.length / 2)]; c.sort(function (x, y) { return (y.a >= med) - (x.a >= med) || x.k - y.k; }); }
+    // 초급: 짧은 쪽이 가장 긴(가늘지 않은) 후보 4개 중에서 무작위로, 겹치면 그다음 큰 것 → 큰 곳만 나온다
+    if (lv === 'easy') { var sz = function (x) { return Math.min(x.d.b[2], x.d.b[3]) * 1000 + x.a; }; c.sort(function (x, y) { return sz(y) - sz(x); }); var top = c.slice(0, 4); top.sort(function (x, y) { return x.k - y.k; }); c = top.concat(c.slice(4)); }
     if (lv === 'hard') c.sort(function (x, y) { return x.a - y.a; });   // 작은 것부터(잘 안 보이는 곳)
     var out = [], kinds = {};
     // 같은 종류만 몰리지 않게: 한 종류는 절반까지
@@ -23,7 +24,7 @@ function HiddenPics() {
         if (out.length >= n || out.some(function (o) { return o.i === x.i || overlap(o.box, x.d.b, 6); })) return;
         if (limit && (kinds[x.d.t] || 0) >= Math.ceil(n / 2)) return;
         kinds[x.d.t] = (kinds[x.d.t] || 0) + 1;
-        out.push({ i: x.i, id: pic.id + ':' + x.i, box: x.d.b.slice(), op: x.d, side: r() < 0.5 ? 0 : 1, deg: (r() < 0.5 ? -1 : 1) * (110 + Math.floor(r() * 50)) });
+        out.push({ i: x.i, id: pic.id + ':' + x.i, box: x.d.b.slice(), op: x.d, side: r() < 0.5 ? 0 : 1, deg: lv === 'easy' ? 180 : (r() < 0.5 ? -1 : 1) * (110 + Math.floor(r() * 50)), boost: lv === 'easy' });
       });
     });
     return out;
@@ -44,19 +45,19 @@ function HiddenPics() {
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var on = 0; for (var dy = -1; dy <= 1 && !on; dy++) for (var dx = -1; dx <= 1; dx++) { var X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && a[Y * w + X]) { on = 1; break; } } o[y * w + x] = on; }
     return (MASKS[key] = o);
   }
-  function applyRegion(src, dst, iw, ih, k, d, deg) {
+  function applyRegion(src, dst, iw, ih, k, d, deg, boost) {
     var b = d.b, mk = maskOf(d), x0 = Math.floor(b[0] * k), y0 = Math.floor(b[1] * k), x1 = Math.min(iw, Math.ceil((b[0] + b[2]) * k)), y1 = Math.min(ih, Math.ceil((b[1] + b[3]) * k));
     for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
       var mx = Math.floor(x / k) - b[0], my = Math.floor(y / k) - b[1]; if (mx < 0 || my < 0 || mx >= b[2] || my >= b[3] || !mk[my * b[2] + mx]) continue;
       var o = (y * iw + x) * 4, hs = rgb2hsl(src[o], src[o + 1], src[o + 2]); if (hs[1] < 0.12 || hs[2] < 0.08 || hs[2] > 0.95) continue;
       if (hs[0] < 0.13 && hs[1] < 0.62 && hs[2] > 0.45 && hs[2] < 0.93) continue;   // 살색은 안 바꾼다
       var hd = Math.abs(hs[0] - d.h); hd = Math.min(hd, 1 - hd); if (hd > d.tol * 1.3) continue;
-      var m = Math.min(1, (d.tol * 1.3 - hd) / (d.tol * 0.5)) * Math.min(1, (hs[1] - 0.12) / 0.1), c = hsl2rgb((hs[0] + deg / 360 + 1) % 1, hs[1], hs[2]);
+      var m = Math.min(1, (d.tol * 1.3 - hd) / (d.tol * 0.5)) * Math.min(1, (hs[1] - 0.12) / 0.1), c = hsl2rgb((hs[0] + deg / 360 + 1) % 1, boost ? Math.min(1, hs[1] * 1.3 + 0.15) : hs[1], hs[2]);
       dst[o] = dst[o] * (1 - m) + c[0] * m; dst[o + 1] = dst[o + 1] * (1 - m) + c[1] * m; dst[o + 2] = dst[o + 2] * (1 - m) + c[2] * m;
     }
   }
-  function apply(src, dst, iw, ih, k, d, deg) {
-    if (d.t === 'hue' && d.m) return applyRegion(src, dst, iw, ih, k, d, deg);
+  function apply(src, dst, iw, ih, k, d, deg, boost) {
+    if (d.t === 'hue' && d.m) return applyRegion(src, dst, iw, ih, k, d, deg, boost);
     var b = d.b, x0 = Math.max(0, Math.floor(b[0] * k)), y0 = Math.max(0, Math.floor(b[1] * k)), x1 = Math.min(iw, Math.ceil((b[0] + b[2]) * k)), y1 = Math.min(ih, Math.ceil((b[1] + b[3]) * k));
     var cx = (b[0] + b[2] / 2) * k, cy = (b[1] + b[3] / 2) * k, rx = b[2] / 2 * k, ry = b[3] / 2 * k, dx = d.t === 'patch' ? Math.round((d.s[0] - b[0]) * k) : 0, dy = d.t === 'patch' ? Math.round((d.s[1] - b[1]) * k) : 0;
     for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
@@ -68,7 +69,7 @@ function HiddenPics() {
         if (hs[0] < 0.13 && hs[1] < 0.62 && hs[2] > 0.45 && hs[2] < 0.93) continue;   // 살색은 안 바꾼다
         // d.h 가 있으면 그 색(물건 색) 근처만 바꾼다 → 물건 한 부분의 색이 통째로 바뀐 것처럼
         if (d.h != null) { var hd = Math.abs(hs[0] - d.h); hd = Math.min(hd, 1 - hd); if (hd > d.tol) continue; m *= Math.min(1, (d.tol - hd) / (d.tol * 0.4)); }
-        var c = hsl2rgb((hs[0] + deg / 360 + 1) % 1, hs[1], hs[2]); m *= Math.min(1, (hs[1] - 0.16) / 0.12); r = c[0]; g = c[1]; bb = c[2];
+        var c = hsl2rgb((hs[0] + deg / 360 + 1) % 1, boost ? Math.min(1, hs[1] * 1.3 + 0.15) : hs[1], hs[2]); m *= Math.min(1, (hs[1] - 0.16) / 0.12); r = c[0]; g = c[1]; bb = c[2];
       } else {
         var sx = d.t === 'flip' ? Math.round(2 * cx - x - 1) : x + dx, sy = y + dy; sx = Math.max(0, Math.min(iw - 1, sx)); sy = Math.max(0, Math.min(ih - 1, sy));
         var q = (sy * iw + sx) * 4; r = src[q]; g = src[q + 1]; bb = src[q + 2];
@@ -83,7 +84,7 @@ function HiddenPics() {
     var src = g0.getImageData(0, 0, iw, ih);
     [0, 1].forEach(function (side) {
       var cv = document.createElement('canvas'); cv.width = iw; cv.height = ih; var g = cv.getContext('2d'), id = g.createImageData(iw, ih); id.data.set(src.data);
-      diffs.forEach(function (d) { if (d.side === side) apply(src.data, id.data, iw, ih, k, d.op, d.deg); });
+      diffs.forEach(function (d) { if (d.side === side) apply(src.data, id.data, iw, ih, k, d.op, d.deg, d.boost); });
       g.putImageData(id, 0, 0); out.push(cv);
     });
     return out;

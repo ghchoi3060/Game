@@ -66,11 +66,12 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .song .tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:7px;padding:0 6px;margin-right:4px;color:#fff}
 .tag.ai{background:#8E5BE8}.tag.free{background:#2E9BD6}
 .song .rk{flex:none;display:flex;gap:3px}
-.rk i{font-style:normal;font-family:var(--f-display);font-weight:700;font-size:12px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--bg);color:var(--muted)}
+.rk i{font-style:normal;font-family:var(--f-display);font-weight:700;font-size:11px;width:19px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--bg);color:var(--muted)}
 .rk i.on{color:#fff}
-.diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.diffs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .diffs button{border:2.5px solid var(--line);background:var(--surface);border-radius:14px;padding:6px 4px;font-weight:800;box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .diffs button small{font-size:11px;color:var(--muted);font-weight:800}
+.diffs button[aria-pressed="true"][data-d="beginner"]{border-color:#2E9BD6;background:#2E9BD6;color:#fff;box-shadow:0 3px 0 #1B6F9E}
 .diffs button[aria-pressed="true"][data-d="easy"]{border-color:#58B030;background:#58B030;color:#fff;box-shadow:0 3px 0 #3E871C}
 .diffs button[aria-pressed="true"][data-d="normal"]{border-color:#F29B1D;background:#F29B1D;color:#fff;box-shadow:0 3px 0 #B86E0B}
 .diffs button[aria-pressed="true"][data-d="hard"]{border-color:#E8406A;background:#E8406A;color:#fff;box-shadow:0 3px 0 #A82148}
@@ -212,7 +213,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
       <section>
         <h3>곡과 난이도</h3>
         <ul>
-          <li>곡마다 <b>쉬움·보통·어려움</b>이 있어요. 숫자(Lv)가 클수록 노트가 많아요.</li>
+          <li>곡마다 <b>초급·쉬움·보통·어려움</b>이 있어요. 숫자(Lv)가 클수록 노트가 많아요. 처음이면 <b>초급</b>부터! 노트가 천천히, 한 번에 하나씩만 내려와요.</li>
           <li><span style="color:#8E5BE8;font-weight:800">재미나이</span> 표시 곡은 재미나이로 만든 곡이에요. <span style="color:#2E9BD6;font-weight:800">무료 곡</span>은 누구나 쓸 수 있게 공개된(CC0) 곡이에요.</li>
           <li>노트는 곡 소리를 분석해서 실제로 소리가 나는 박자에 놓았어요.</li>
         </ul>
@@ -246,7 +247,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-4';
+var VERSION='12.10-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -267,7 +268,7 @@ var SONGS=[
   {id:'shine',t:'Shine Blitz',ko:'반짝 겨울 질주',em:'❄️',c:['#8FE3FF','#5B6CFF'],key:74,src:'free',by:'Chris Murphy (zesona) · OpenGameArt (CC0)'},
   {id:'rocket',t:'Star Rocket Rush',ko:'별빛 로켓 질주',em:'🚀',c:['#7FD8FF','#FF5FA2'],key:74,src:'ai'}
 ];
-var DIFFS=[['easy','쉬움'],['normal','보통'],['hard','어려움']];
+var DIFFS=[['beginner','초급'],['easy','쉬움'],['normal','보통'],['hard','어려움']];
 var LANE_COL=['#FF7EB6','#FFC94D','#5FE0B5','#6FB8FF'],LANE_DEEP=['#C2427F','#C98C0E','#1E9C76','#2F74C4'];
 var RANK_COL={'S+':'#FF4FA3','S':'#F29B1D','A':'#58B030','B':'#2E9BD6','C':'#8E5BE8','D':'#8A8F99'};
 var J={p:.045,g:.09,o:.135};   // 판정 창(초): PERFECT / GREAT / GOOD, 그 밖은 MISS
@@ -275,7 +276,8 @@ var PTS={p:1,g:.7,o:.35,m:0};
 var FEVER_AT=50;   // 콤보가 이만큼 되면 피버 타임(점수 2배), MISS 가 나면 끝
 
 var set=Object.assign({speed:2.5,offset:0,tap:true,voice:true},store('rhythm.set')||{});
-var sel=Object.assign({song:SONGS[0].id,diff:'easy'},store('rhythm.sel')||{});
+var sel=Object.assign({song:SONGS[0].id,diff:'beginner'},store('rhythm.sel')||{});
+if(!DIFFS.some(function(d){return d[0]===sel.diff;}))sel.diff='beginner';
 if(!SONGS.some(function(s){return s.id===sel.song;}))sel.song=SONGS[0].id;
 var best=store('rhythm.best')||{};
 var stats=Object.assign({played:0,notes:0,perfect:0,fc:0,ap:0,recent:[]},store('rhythm.stats')||{});
@@ -285,9 +287,15 @@ function fmtLen(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(se
 function levelOf(m,d){var n=m.charts[d];if(!n||!n.length)return 0;var nps=n.length/Math.max(20,(n[n.length-1][0]-n[0][0])/1000);return Math.max(1,Math.min(15,Math.round(nps*2.3)));}
 function rankOf(s){return s>=970000?'S+':s>=930000?'S':s>=880000?'A':s>=800000?'B':s>=700000?'C':'D';}
 
+// 초급 채보: 쉬움 채보에서 만든다. 노트 사이를 1초 이상 띄우고, 긴 노트·동시 노트 없이 한 번씩 톡
+function beginnerChart(easy){
+  var out=[],last=-1e9;
+  (easy||[]).forEach(function(n){if(n[0]-last<1000)return;out.push([n[0],n[1],0]);last=n[0];});
+  return out;
+}
 function loadMeta(id){
   if(META[id])return Promise.resolve(META[id]);
-  return fetch('songs/'+id+'.json?v='+VERSION).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(m){META[id]=m;return m;});
+  return fetch('songs/'+id+'.json?v='+VERSION).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(m){m.charts.beginner=m.charts.beginner||beginnerChart(m.charts.easy);META[id]=m;return m;});
 }
 
 // ---------- 곡 고르기 화면 ----------
@@ -652,7 +660,7 @@ function renderHistory(){
   $('view-history').innerHTML='<div class="panel"><h3>내 기록</h3><div class="stats">'+
     '<div>플레이<b>'+stats.played+'판</b></div><div>PERFECT 비율<b>'+(stats.notes?Math.round(stats.perfect/stats.notes*100):0)+'%</b></div>'+
     '<div>FULL COMBO<b>'+stats.fc+'</b></div><div>ALL PERFECT<b>'+stats.ap+'</b></div></div></div>'+
-    '<div class="panel"><h3>곡별 최고</h3><table class="btab"><tr><th>곡</th><th>쉬움</th><th>보통</th><th>어려움</th></tr>'+rows+'</table></div>'+
+    '<div class="panel"><h3>곡별 최고</h3><table class="btab"><tr><th>곡</th>'+DIFFS.map(function(d){return '<th>'+d[1]+'</th>';}).join('')+'</tr>'+rows+'</table></div>'+
     '<div class="panel"><h3>최근 판</h3>'+(rec?'<div style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)">'+rec+'</div>':'<p class="hint">아직 끝낸 판이 없어요</p>')+'<p class="hint">'+(window.SolsolCloud&&SolsolCloud.enabled?'기록은 이 폰과 서버에 함께 저장돼요.':'기록은 이 폰에만 저장돼요.')+'</p></div>'+
     '<p class="verline">솔솔놀이(리듬) · 버전 '+VERSION+'</p>';
   var s=songOf(sel.song);

@@ -22,7 +22,7 @@ for (const lv of ['easy', 'normal', 'hard']) {
   const miss = await p.ev(`(function(){var S=__H.S();for(var y=10;y<260;y+=10)for(var x=10;x<390;x+=10){if(S.diffs.every(function(d){var b=d.box;return Math.abs(x-(b[0]+b[2]/2))>b[2]/2+30&&Math.abs(y-(b[1]+b[3]/2))>b[3]/2+30;}))return [x,y];}return null;})()`);
   if (miss) { await p.ev(`(function(){var s=document.querySelector('#pane0 svg'),r=s.getBoundingClientRect();s.parentNode.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+${miss[0]}/400*r.width,clientY:r.top+${miss[1]}/270*r.height}));})();1`); }
   const t1 = await p.ev(`__H.G().time`);
-  ok(!miss || t1 - t0 >= 3, '틀린 곳 벌점 ' + (t1 - t0) + '초');
+  ok(!miss || t1 - t0 >= (lv === 'easy' ? 1 : 3), '틀린 곳 벌점 ' + (t1 - t0) + '초');
   // 차이 전부 누르기(번갈아 위·아래)
   const n = ready ? ready.n : 0;
   for (let k = 0; k < n; k++) {
