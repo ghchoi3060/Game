@@ -259,7 +259,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.08-3';
+var VERSION='12.10-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -276,7 +276,7 @@ var LEVELS=[['easy','초급','6~7살'],['normal','중급','10~12살'],['adv','�
 var LVNAME={easy:'초급',normal:'중급',adv:'고급',hard:'어른'};
 var THEMES=[['animal','🐶','동물'],['sea','🐠','바다'],['dino','🦕','공룡'],['space','🚀','우주'],['car','🚗','탈것'],['sweet','🍰','디저트'],['flower','🌸','꽃·정원'],['fairy','🧚','판타지'],['mandala','🔶','만다라']];
 var THNAME={};THEMES.forEach(function(t){THNAME[t[0]]=t[1]+' '+t[2];});
-var MAX_PER_LV=20;
+var MAX_PER_LV=30;
 
 // ---------- 저장 ----------
 // color.prog = {그림: 칠한 칸 비트(base64)}, color.done = {그림: 완성 날짜}, color.last = {lv, th}, color.voice, color.music
