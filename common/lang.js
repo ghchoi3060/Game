@@ -1,10 +1,10 @@
 // 솔솔학습 외국어(영어·일본어) 공통 앱. 각 폴더의 lessons.js 가 window.LANG_CFG 를 정하고 이 파일을 불러온다.
 // 화면: 코스 길(단원 → 레슨 동그라미) → 레슨(문제 10개 안팎, 하트 3개) → 결과(XP·연속 학습일).
 // 문제 종류: pick(낱말 → 뜻), pickT(뜻 → 낱말), listen(듣고 낱말), match(짝 맞추기), build(뜻 → 조각으로 문장), buildK(문장 → 뜻 조각).
-// 저장(키 앞에 cfg.key + '.'): done(레슨별 완료 횟수), xp(날짜별 XP), romaji, voice, music, seenManual.
+// 저장(키 앞에 cfg.key + '.'): done(레슨별 완료 횟수), xp(날짜별 XP), romaji, voice, seenManual. 배경 음악은 없음(2026-12-11 사용자 요청), 효과음만.
 (function(){
 'use strict';
-var C=window.LANG_CFG, K=C.key+'.', VERSION='12.11-1', HEARTS=3, GOAL=30;
+var C=window.LANG_CFG, K=C.key+'.', VERSION='12.11-2', HEARTS=3, GOAL=30;
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
 var ld=function(k,d){try{var v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v);}catch(e){return d;}};
@@ -169,7 +169,7 @@ function makeQs(l){
 var L=null;
 function startLesson(i){
   var l=LESSONS[i];L={l:l,qs:makeQs(l),k:0,hearts:HEARTS,wrong:0,right:0,total:0,t0:Date.now()};L.total=L.qs.length;
-  $('lesson').hidden=false;SND.music&&SND.music('bgm-bunny');showQ();
+  $('lesson').hidden=false;showQ();
 }
 function quit(){modal('<h2>그만할까요?</h2><p>지금 그만두면 이 레슨의 진행은 사라져요.</p><div class="row2"><button class="cta ghost" id="qY">그만하기</button><button class="cta" data-close>계속하기</button></div>');
   $('qY').onclick=function(){closeModal();endLesson();};}
