@@ -1,0 +1,15 @@
+{
+  "name": "솔솔학습(영어)",
+  "short_name": "솔솔학습(영어)",
+  "description": "낱말·문장을 듣고 고르고 맞추며 배우는 영어. 인사·가족·음식·동물·숫자와 색·하루 6단원.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EAF4FB",
+  "theme_color": "#2E9BD6",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

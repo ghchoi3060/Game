@@ -19,7 +19,9 @@
     stairs:{prefix:['stairs.']},
     rhythm:{prefix:['rhythm.']},
     color:{prefix:['color.']},
-    coding:{prefix:['coding.']}
+    coding:{prefix:['coding.']},
+    english:{prefix:['eng.']},
+    japanese:{prefix:['jpn.']}
   }[GAME]||{prefix:[]};
   function owned(k){
     if(!k)return false;
