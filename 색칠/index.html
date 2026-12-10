@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>솔솔놀이(색칠)</title>
 <meta name="description" content="번호에 맞는 색을 콕콕 눌러 칠하는 숫자 색칠. 초급·중급·고급, 테마별 그림, 다 칠한 그림은 내 갤러리에.">
 <meta name="theme-color" content="#F2F6EC" media="(prefers-color-scheme: light)">
@@ -35,10 +35,10 @@
   color-scheme:dark;
 }}
 [hidden]{display:none!important}
-html{height:100%;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:none}
+html{height:100%;box-sizing:border-box;touch-action:manipulation;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:none}
 body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 *,*::before,*::after{box-sizing:inherit}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 #app{height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
   padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-block:10px 8px}
@@ -83,9 +83,13 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .ibtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--accent-deep)}
 .ibtn[aria-pressed="false"]{position:relative}
 .ibtn[aria-pressed="false"]::after{content:"";position:absolute;width:24px;height:3px;border-radius:2px;background:var(--danger);transform:rotate(-40deg)}
+.mk{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18);background:#CCD0D8}
+.mk.m1{background:#F7A9A0}
+.mk.m2{background:repeating-linear-gradient(45deg,#F28B7E 0 3px,#fff 3px 6px)}
+.mk.m3{background:repeating-conic-gradient(#F28B7E 0 25%,#fff 0 50%) 0 0/8px 8px}
 .ibtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .prog{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.prog b{font-family:var(--f-display);font-size:17px;line-height:1;font-variant-numeric:tabular-nums}
+.prog b{font-family:var(--f-display);font-size:17px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums}
 .prog b small{font-size:12px;color:var(--muted);font-family:var(--f-body);font-weight:800;margin-left:4px}
 .prog .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--accent));border-radius:4px;transition:width .3s}
@@ -164,6 +168,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{overflow:hidden}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;z-index:40;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:420px){.pbar .ibtn{min-width:34px;padding:0 6px}.prog b{font-size:15px}.prog b small{display:none}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}.sw{width:48px;height:48px}.sw .dot{width:40px;height:40px;font-size:16px}.sw svg{width:56px;height:56px}}
 </style>
 </head>
@@ -192,6 +197,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
         <button class="ibtn" id="backBtn" type="button" aria-label="그림 고르기로">←</button>
         <div class="prog"><b id="progTxt">0 / 0</b><div class="bar"><i id="progBar"></i></div></div>
         <button class="ibtn" id="hintBtn" type="button" aria-label="남은 칸 찾기">🔍</button>
+        <button class="ibtn" id="markBtn" type="button" aria-label="칠할 칸 표시 바꾸기"><i class="mk" id="markIc"></i></button>
         <button class="ibtn" id="helpBtn" type="button" aria-label="설명서">?</button>
         <button class="ibtn" id="voiceBtn" type="button" aria-pressed="true" aria-label="음성 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button class="ibtn" id="musicBtn" type="button" aria-pressed="false" aria-label="배경음악 켜기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3" fill="currentColor"/><circle cx="17.5" cy="15.5" r="3" fill="currentColor"/></svg></button>
@@ -223,6 +229,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
           <li>고른 색의 칸은 회색으로 보여서 찾기 쉬워요. 번호가 다른 칸은 칠해지지 않아요.</li>
           <li>한 색을 다 칠하면 ✓ 표시가 되고 다음 색으로 넘어가요.</li>
           <li>🔍 를 누르면 고른 색 중 남은 칸으로 데려다줘요.</li>
+          <li>그 옆 네모 버튼으로 칠할 칸 표시를 바꿔요: 회색 → 연한 색 → 줄무늬 → 체크무늬. 고른 표시는 이 기기에 기억돼요.</li>
         </ul>
       </section>
       <section>
@@ -259,7 +266,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.10-1';
+var VERSION='12.10-3';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -381,7 +388,7 @@ function openPaint(p){
     P.D=D;P.bits=unb64(prog[p.id],D.n+1);
     P.left=new Int32Array(D.pal.length);D.paint.forEach(function(r){if(!has(r))P.left[D.r[r-1][0]]++;});
     P.art=document.createElement('canvas');P.art.width=D.w;P.art.height=D.h;P.artG=P.art.getContext('2d');P.img=P.artG.createImageData(D.w,D.h);
-    P.sel=firstLeft(0);act();
+    P.sel=firstLeft(0);tintCache={};patCache={};act();
     for(var i=0;i<D.ids.length;i++)px(i);
     P.artG.putImageData(P.img,0,0);
     buildPalette();$('loading').hidden=true;resize(true);updateProgress();
@@ -394,9 +401,24 @@ function setBit(r){P.bits[r>>3]|=1<<(r&7);}
 function firstLeft(from){var n=P.left.length;for(var k=0;k<n;k++){var c=(from+k)%n;if(P.left[c]>0)return c;}return 0;}
 function px(i){   // 점 하나 색: 테두리 / 칠함·고정 = 제 색 / 고른 색의 빈 칸 = 회색 / 빈 칸 = 흰색
   var D=P.D,r=D.ids[i],col,a=P.img.data,o=i*4;
-  if(!r)col=INK;else{var e=D.r[r-1];col=e[4]||has(r)?D.rgb[e[0]]:e[0]===P.sel?SEL:WHITE;}
+  if(!r)col=INK;else{var e=D.r[r-1];col=e[4]||has(r)?D.rgb[e[0]]:e[0]===P.sel?selCol(i,e[0]):WHITE;}
   a[o]=col[0];a[o+1]=col[1];a[o+2]=col[2];a[o+3]=255;
 }
+// 칠할 칸 표시: 0 회색 / 1 연한 제 색 / 2 줄무늬 / 3 체크무늬(이 기기에 저장)
+var MARKS=['회색','연한 색','줄무늬','체크무늬'],mark=+(store('colormark')||0);if(!(mark>=0&&mark<MARKS.length))mark=0;
+function tintOf(c,strong){var k=P.D.rgb[c],L=.299*k[0]+.587*k[1]+.114*k[2],a=L>200?.8:strong?.75:.42;   // 밝은 색은 더 진하게 섞어 흰색과 구별
+  var g=L>200?[150,155,165]:[255,255,255];return [Math.round(k[0]*a+g[0]*(1-a)),Math.round(k[1]*a+g[1]*(1-a)),Math.round(k[2]*a+g[2]*(1-a))];}
+var tintCache={},patCache={};
+function selCol(i,c){
+  if(mark===0)return SEL;
+  var t=tintCache[c]||(tintCache[c]=tintOf(c));if(mark===1)return t;
+  var D=P.D,x=i%D.w,y=(i/D.w)|0,q=Math.max(6,Math.round(D.w/80));t=patCache[c]||(patCache[c]=tintOf(c,1));
+  if(mark===2)return ((x+y)/q|0)%2?WHITE:t;
+  return (((x/q|0)+(y/q|0))%2)?WHITE:t;
+}
+function showMark(){var ic=$('markIc');if(ic)ic.className='mk m'+mark;$('markBtn').setAttribute('aria-label','칠할 칸 표시: '+MARKS[mark]+' (눌러서 바꾸기)');}
+function setMark(m){mark=m;store('colormark',m);showMark();
+  if(P.D&&P.img){var D=P.D;for(var i=0;i<D.ids.length;i++)px(i);P.artG.putImageData(P.img,0,0);P.dirty=true;}}
 function repaintRegion(r){var D=P.D;for(var k=D.off[r];k<D.off[r+1];k++)px(D.px[k]);
   var o=r*4,x0=D.box[o],y0=D.box[o+1];if(D.box[o+2]<0)return;P.artG.putImageData(P.img,0,0,x0,y0,D.box[o+2]-x0+1,D.box[o+3]-y0+1);P.dirty=true;}
 function selectColor(c){
@@ -622,10 +644,17 @@ function ptrEnd(e){
 }
 stage.addEventListener('pointerup',ptrEnd);stage.addEventListener('pointercancel',ptrEnd);
 stage.addEventListener('wheel',function(e){if(!P.D)return;act();e.preventDefault();var p=local(e);zoomAt(Math.exp(-e.deltaY*.0018),p.x,p.y);},{passive:false});
-['gesturestart','gesturechange'].forEach(function(n){stage.addEventListener(n,function(e){e.preventDefault();});});
+// 페이지 전체가 확대되지 않게(그림판 밖 두 손가락·버튼 빠른 두 번 누르기). 그림 확대는 그림판 안에서만 한다
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!(e.target.closest&&e.target.closest('.stage')))e.preventDefault();},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
+// 이미 페이지가 확대돼 있으면 원래 크기로 되돌린다(뷰포트 설정을 다시 넣으면 브라우저가 1배로 맞춘다)
+function resetPageZoom(){var vv=window.visualViewport;if(vv&&vv.scale<=1.01)return;var m=document.querySelector('meta[name=viewport]');if(!m)return;var c=m.content;m.content=c.replace('maximum-scale=1','maximum-scale=1.0');setTimeout(function(){m.content=c;},60);}
 $('zIn').addEventListener('click',function(){zoomAt(1.6,P.sw/2,P.sh/2);});
 $('zOut').addEventListener('click',function(){zoomAt(1/1.6,P.sw/2,P.sh/2);});
-$('zFit').addEventListener('click',function(){if(!P.D)return;flyTo(P.D.w/2,P.D.h/2,P.fit);});
+$('markBtn').addEventListener('click',function(){act();setMark((mark+1)%MARKS.length);toast('칠할 칸: '+MARKS[mark]);SND.sfx('pop',{vol:.3});});
+showMark();
+$('zFit').addEventListener('click',function(){resetPageZoom();if(!P.D)return;resize(false);flyTo(P.D.w/2,P.D.h/2,P.fit);});
 
 // 찾기: 고른 색의 남은 칸 중 화면 가운데에서 가까운 것(작은 칸이면 번호가 보이게 확대)
 $('hintBtn').addEventListener('click',function(){
