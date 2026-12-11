@@ -13,7 +13,7 @@ await p.ev(`localStorage.clear();location.reload();1`); await sleep(1500);
 ok(await p.ev(`!document.getElementById('modal').hidden`), '처음 열면 사용 방법');
 await p.ev(`document.querySelector('#modalBox [data-close]').click();1`);
 const nodes = await p.ev(`[document.querySelectorAll('.node').length,document.querySelectorAll('.node.lock').length,document.querySelectorAll('.unit').length]`);
-ok(nodes[0] === 21 && nodes[2] === 5, '레슨·퀴즈 동그라미 ' + JSON.stringify(nodes));
+ok(nodes[0] === 31 && nodes[2] === 7, '레슨·퀴즈 동그라미 ' + JSON.stringify(nodes));
 ok(await p.ev(`!document.querySelector('.node[data-id="n1"]').classList.contains('lock')&&document.querySelector('.node[data-id="m2"]').classList.contains('lock')`), '단원 첫 레슨은 열림(중학생은 조동사 2부터), 다음 레슨은 잠김');
 await p.shot(join(here, 'gram-home.png'));
 
@@ -46,6 +46,24 @@ for (let i = 0; i < 5 && await p.ev(`__G.L.card>=0`); i++) { await p.ev(`documen
 const n0 = await p.ev(`__G.L.qs.length`);
 const w = await p.ev(SOLVE + '(false)');
 ok(/bad/.test(w.res) && await p.ev(`__G.L.hearts===2&&__G.L.qs.length===${n0 + 1}`), '틀리면 하트 2, 문제가 끝에 다시');
+await p.ev(`document.getElementById('lqX').click();document.getElementById('qY').click();1`); await sleep(150);
+
+// 문장 만들기: 낱말을 틀린 순서로 고른 뒤, 끌어서 자리 바꾸기 → 정답
+await p.ev(`__G.start(__G.BYID.m1);__G.L.card=-1;__G.L.qs[0]=__G.prep({s:'I can swim well.',ko:'나는 수영을 잘해.',x:['cans']});__G.showQ();1`); await sleep(150);
+await p.ev(`(function(){var q=__G.L.qs[0];['can','I','swim','well.'].forEach(function(w){[].filter.call(document.querySelectorAll('#bank .tile'),function(e){return q.bank[+e.dataset.i]===w&&!e.classList.contains('used');})[0].click();});})();1`);
+const before = await p.ev(`[].map.call(document.querySelectorAll('#ans .tile'),function(t){return t.textContent;}).join(' ')`);
+// 둘째 낱말(I)을 첫째(can) 왼쪽으로 끌기
+await p.ev(`(function(){var ts=document.querySelectorAll('#ans .tile'),a=ts[1],b=ts[0].getBoundingClientRect(),r=a.getBoundingClientRect(),sx=r.left+r.width/2,sy=r.top+r.height/2,ex=b.left+3,ey=b.top+b.height/2;
+  var ev=function(t,x,y){a.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:5,isPrimary:true}));};
+  ev('pointerdown',sx,sy);for(var i=1;i<=6;i++)ev('pointermove',sx+(ex-sx)*i/6,sy+(ey-sy)*i/6);ev('pointerup',ex,ey);})();1`); await sleep(100);
+const after = await p.ev(`[].map.call(document.querySelectorAll('#ans .tile'),function(t){return t.textContent;}).join(' ')`);
+ok(before === 'can I swim well.' && after === 'I can swim well.', '끌어서 순서 바꾸기 ' + before + ' → ' + after);
+// 누르기(끌지 않음)는 빼기
+await p.ev(`(function(){var a=document.querySelectorAll('#ans .tile')[3],r=a.getBoundingClientRect();['pointerdown','pointerup'].forEach(function(t){a.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:r.left+5,clientY:r.top+5,pointerId:6,isPrimary:true}));});})();1`); await sleep(80);
+ok(await p.ev(`document.querySelectorAll('#ans .tile').length===3`), '낱말 누르면 빠짐');
+await p.ev(`(function(){var q=__G.L.qs[0];[].filter.call(document.querySelectorAll('#bank .tile'),function(e){return q.bank[+e.dataset.i]==='well.';})[0].click();document.getElementById('cta').click();})();1`); await sleep(80);
+ok(/ ok/.test(await p.ev(`document.getElementById('foot').className`)), '바꾼 순서로 정답');
+await p.shot(join(here, 'gram-drag.png'));
 await p.ev(`document.getElementById('lqX').click();document.getElementById('qY').click();1`); await sleep(150);
 
 // 퀴즈: 10문제, 3개 틀림 → 70% 통과

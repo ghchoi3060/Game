@@ -1,4 +1,4 @@
-// 솔솔학습(영문법) 코스: 조동사·형용사·부사. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
+// 솔솔학습(영문법) 코스: 조동사·형용사·부사·시제·to부정사. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
 // 레슨 = 설명 카드(card: [제목, 설명, 예문(영어|우리말)…]) → 문제(qs). 퀴즈(quiz:true)는 앞 레슨 문제 + 퀴즈 전용 문제(qs)에서 10개.
 // 문제 종류(키로 구별):
 //   c  빈칸 고르기   {c:'She ___ swim.', o:['can','cans','can to'], e:'설명'}            o 의 첫째가 정답(화면에서 섞는다)
@@ -194,8 +194,106 @@ units:[
   {c:'She ___ forgets her homework. She is very careful.',o:['never','always','often'],e:'조심성이 많으니 "절대 잊지 않는다" → never'},
   {c:'The turtle moved ___.',o:['slowly','slow','slowness'],e:'동사 moved 를 꾸밈 → slowly'}]}
 ]},
+{t:'시제',lv:'초5~중2',ic:'⏰',lessons:[
+ {id:'t1',t:'현재 · 현재진행',card:[
+  ['현재: 늘 하는 일·사실','주어가 he·she·it(3인칭 하나)이면 동사에 -s/-es. 부정은 don\'t / doesn\'t + 동사원형.','I play soccer every day.|나는 매일 축구를 해.','She watches TV after dinner.|그녀는 저녁 먹고 TV를 봐.','He doesn\'t like carrots.|그는 당근을 안 좋아해.'],
+  ['현재진행: 지금 하고 있는 일','am/is/are + 동사-ing','I am reading a book now.|나는 지금 책을 읽고 있어.','They are swimming.|그들은 수영하고 있어.'],
+  ['-ing 붙이는 법','make → making(e 빼기), run → running(자음 하나 더), lie → lying']],
+ qs:[
+  {c:'My brother ___ to school by bus.',o:['goes','go','going'],e:'My brother(3인칭 하나) → goes'},
+  {c:'Look! The baby ___.',o:['is sleeping','sleeps','sleep'],e:'Look!(지금 보이는 일) → 현재진행 is sleeping'},
+  {c:'She ___ like spicy food.',o:['doesn\'t','don\'t','isn\'t'],e:'She + doesn\'t + 동사원형'},
+  {f:'He play the piano every Sunday.',w:1,r:'plays',e:'He(3인칭 하나) + plays'},
+  {f:'They are runing in the park.',w:2,r:'running',e:'run → running(n 하나 더)'},
+  {k:'What are you doing?',o:['너 지금 뭐 하고 있어?','너 뭐 했어?','너 뭐 할 거야?'],e:'are you -ing? = 지금 ~하고 있니?'},
+  {s:'We are making a cake.',ko:'우리는 케이크를 만들고 있어.',x:['makeing'],e:'make → making(e 빼고 -ing)'}]},
+ {id:'t2',t:'과거',card:[
+  ['과거: 이미 끝난 일','보통 동사 + -ed: play → played, study → studied, stop → stopped','I played games yesterday.|나는 어제 게임을 했어.'],
+  ['모양이 바뀌는 동사(불규칙)','go → went, eat → ate, see → saw, have → had, make → made, come → came, buy → bought','We went to the zoo last week.|우리는 지난주에 동물원에 갔어.'],
+  ['부정·질문은 did','didn\'t + 동사원형 / Did you + 동사원형 ~?','I didn\'t see him.|나는 그를 못 봤어.','Did you finish your homework?|숙제 다 했어?']],
+ qs:[
+  {c:'I ___ a movie last night.',o:['watched','watch','watching'],e:'last night(과거) → watched'},
+  {c:'We ___ to the beach last summer.',o:['went','goed','go'],e:'go 의 과거는 went(불규칙)'},
+  {c:'She ___ her homework yesterday.',o:['didn\'t do','didn\'t did','doesn\'t do'],e:'didn\'t 뒤에는 동사원형 do'},
+  {f:'Did you saw the rainbow?',w:2,r:'see',e:'Did + 주어 + 동사원형 see'},
+  {f:'He studyed hard for the test.',w:1,r:'studied',e:'study → studied(y 를 i 로)'},
+  {k:'I bought a new bag.',o:['새 가방을 샀다','새 가방을 살 것이다','새 가방을 사고 있다'],e:'bought = buy 의 과거'},
+  {s:'They ate pizza for lunch.',ko:'그들은 점심으로 피자를 먹었어.',x:['eated'],e:'eat → ate(불규칙)'}]},
+ {id:'t3',t:'미래: will · be going to',card:[
+  ['will: 미래·그 자리에서 정한 일','I will call you later.|이따가 전화할게.'],
+  ['be going to: 이미 계획한 일, 곧 일어날 일','am/is/are going to + 동사원형','I am going to visit Jeju next month.|다음 달에 제주에 갈 거야(계획).','Look at the clouds! It is going to rain.|구름 좀 봐! 비가 오겠어.']],
+ qs:[
+  {c:'We ___ going to have a party tomorrow.',o:['are','will','do'],e:'We + are going to'},
+  {c:'She is going to ___ a new phone.',o:['buy','buys','bought'],e:'be going to 뒤 동사원형'},
+  {c:'"The phone is ringing." — "OK, I ___ get it."',o:['will','am going','was'],e:'그 자리에서 정한 일 → will'},
+  {f:'He is going to visits his uncle.',w:4,r:'visit',e:'going to 뒤 동사원형 visit'},
+  {k:'It is going to snow tonight.',o:['오늘 밤 눈이 올 것 같다','오늘 밤 눈이 왔다','오늘 밤 눈 속으로 간다'],e:'be going to = ~할 것이다(곧 일어날 일)'},
+  {s:'I am going to learn Chinese.',ko:'나는 중국어를 배울 거야.',x:['will']}]},
+ {id:'t4',t:'현재완료 (중학)',card:[
+  ['have/has + 과거분사(p.p.)','과거에 일어난 일이 지금까지 이어지거나 지금과 관련 있을 때. he·she 는 has.','I have lived here for five years.|나는 여기서 5년째 살고 있어(계속).','She has lost her key.|그녀는 열쇠를 잃어버렸어(그래서 지금 없음).'],
+  ['경험: ever · never','Have you ever ~? = ~해 본 적 있니?','Have you ever been to Japan?|일본에 가 본 적 있어?','I have never seen snow.|나는 눈을 본 적이 없어.'],
+  ['for · since / already · yet','for + 기간(for two years), since + 시작점(since 2020) / already 이미, yet (부정문) 아직','I haven\'t finished it yet.|아직 못 끝냈어.'],
+  ['조심! 과거 시점 말과는 못 씀','yesterday, last year, ago 가 있으면 과거형. I have seen him yesterday ✗ → I saw him yesterday ○']],
+ qs:[
+  {c:'I ___ in this town since 2019.',o:['have lived','lived','am living'],e:'since(그때부터 지금까지) → 현재완료'},
+  {c:'___ you ever eaten Indian food?',o:['Have','Did','Are'],e:'경험 → Have you ever + p.p.?'},
+  {c:'She has studied English ___ three years.',o:['for','since','ago'],e:'기간(three years) 앞에는 for'},
+  {c:'I ___ him two days ago.',o:['met','have met','meet'],e:'ago(과거 시점)와는 과거형 met'},
+  {f:'He have already finished his lunch.',w:1,r:'has',e:'He → has + p.p.'},
+  {k:'I have never ridden a horse.',o:['말을 타 본 적이 없다','말을 탈 수 없다','말을 타지 않을 것이다'],e:'have never + p.p. = ~해 본 적이 없다'},
+  {s:'Have you finished your homework yet?',ko:'너 숙제 벌써 다 했어?',x:['Did']}]},
+ {id:'tq1',t:'시제 퀴즈',quiz:true,from:['t1','t2','t3','t4'],qs:[
+  {c:'Listen! Someone ___ at the door.',o:['is knocking','knocks','knocked'],e:'Listen!(지금 일어나는 일) → 현재진행'},
+  {c:'My father ___ a doctor ten years ago.',o:['was','has been','is'],e:'ten years ago(과거 시점) → was'}]}
+]},
+{t:'to부정사',lv:'중1~3',ic:'🎯',lessons:[
+ {id:'i1',t:'to + 동사원형 (~하는 것)',card:[
+  ['to부정사 = to + 동사원형','"~하는 것"처럼 명사 자리에 와요. 동사 뒤에 자주 나와요: want to, like to, hope to, plan to, decide to, need to','I want to be a vet.|나는 수의사가 되고 싶어.','She decided to join the club.|그녀는 동아리에 들어가기로 했어.'],
+  ['주어 자리는 It ~ to …','To learn English is fun. 보다 It is fun to learn English. 를 더 많이 써요.','It is important to sleep well.|잘 자는 것은 중요해.']],
+ qs:[
+  {c:'I want ___ a new bike.',o:['to buy','buy','buying to'],e:'want + to + 동사원형'},
+  {c:'She hopes to ___ a singer.',o:['become','becomes','became'],e:'to 뒤에는 동사원형'},
+  {c:'It is fun ___ with friends.',o:['to play','play','played'],e:'It is ~ to + 동사원형'},
+  {f:'We decided to went home early.',w:3,r:'go',e:'to 뒤 동사원형 go'},
+  {k:'My plan is to travel around the world.',o:['내 계획은 세계 여행을 하는 것이다','나는 세계 여행을 했다','나는 세계 여행을 계획했다'],e:'to travel = 여행하는 것'},
+  {s:'I need to study tonight.',ko:'나는 오늘 밤 공부해야 해.',x:['studies']}]},
+ {id:'i2',t:'명사 꾸미기 (~할)',card:[
+  ['명사 + to부정사 = ~할 (명사)','명사 바로 뒤에서 꾸며요.','I have a lot of homework to do.|나는 할 숙제가 많아.','Do you want something to drink?|마실 것 좀 줄까?'],
+  ['-thing + 형용사 + to','something cold to drink (차가운 마실 것)','It\'s time to go to bed.|잘 시간이야.']],
+ qs:[
+  {c:'I have no time ___ TV.',o:['to watch','watch','watches'],e:'time + to watch = 볼 시간'},
+  {c:'Give me something ___.',o:['to eat','eat','eating to'],e:'something + to eat = 먹을 것'},
+  {c:'She needs a friend ___ with.',o:['to talk','talk','talking'],e:'a friend to talk with = 이야기할 친구'},
+  {c:'It is hot. I want something ___.',o:['cold to drink','to drink cold','drink cold'],e:'-thing + 형용사 + to: something cold to drink'},
+  {k:'He has many books to read.',o:['그는 읽을 책이 많다','그는 책을 많이 읽었다','그는 책을 읽기 위해 산다'],e:'books to read = 읽을 책'},
+  {s:'It is time to say goodbye.',ko:'작별 인사를 할 시간이야.',x:['saying']}]},
+ {id:'i3',t:'~하기 위해 · ~해서',card:[
+  ['목적: ~하기 위해','문장 뒤에 to + 동사원형','I went to the store to buy milk.|나는 우유를 사러 가게에 갔어.','She studies hard to pass the test.|그녀는 시험에 붙으려고 열심히 공부해.'],
+  ['감정의 이유: ~해서','glad / happy / sad / sorry / surprised + to','I\'m glad to see you.|만나서 반가워.','She was sad to hear the news.|그녀는 그 소식을 듣고 슬펐어.']],
+ qs:[
+  {c:'He got up early ___ the first bus.',o:['to catch','catch','catches'],e:'목적(~하기 위해) → to catch'},
+  {c:'I\'m happy ___ you again.',o:['to meet','meet','met'],e:'감정 + to = ~해서'},
+  {k:'She saved money to buy a laptop.',o:['노트북을 사려고 돈을 모았다','노트북을 사서 돈을 모았다','노트북을 산 돈을 모았다'],e:'to buy = 사기 위해(목적)'},
+  {k:'We were surprised to see him there.',o:['거기서 그를 보고 놀랐다','그를 보려고 놀랐다','그를 볼 것에 놀랄 것이다'],e:'surprised to see = 보고 놀랐다(감정의 이유)'},
+  {f:'I came here for meet you.',w:3,r:'to',e:'목적은 to + 동사원형: to meet you'},
+  {s:'We went to the library to borrow books.',ko:'우리는 책을 빌리러 도서관에 갔어.',x:['for']}]},
+ {id:'i4',t:'too~to · enough to · how to',card:[
+  ['too + 형용사 + to = 너무 ~해서 …할 수 없다','The box is too heavy to lift.|상자가 너무 무거워서 들 수 없어.'],
+  ['형용사 + enough + to = …할 만큼 충분히 ~하다','He is tall enough to touch the ceiling.|그는 천장에 닿을 만큼 키가 커.'],
+  ['의문사 + to','how to (~하는 방법), what to (무엇을 ~할지), where to (어디로 ~할지)','I don\'t know how to swim.|나는 수영하는 법을 몰라.','Tell me what to do.|뭘 해야 할지 말해 줘.']],
+ qs:[
+  {c:'The tea is ___ hot to drink.',o:['too','enough','very'],e:'너무 뜨거워서 못 마심 → too ~ to'},
+  {c:'She is old ___ to go to school.',o:['enough','too','so'],e:'형용사 + enough + to'},
+  {c:'Can you teach me ___ to use this app?',o:['how','what','who'],e:'how to = ~하는 방법'},
+  {k:'I was too tired to walk.',o:['너무 피곤해서 걸을 수 없었다','걸을 만큼 피곤했다','걸어서 피곤했다'],e:'too ~ to = 너무 ~해서 …할 수 없다'},
+  {f:'He is enough strong to carry it.',w:2,r:'strong enough',e:'enough 는 형용사 뒤: strong enough'},
+  {s:'I don\'t know what to say.',ko:'무슨 말을 해야 할지 모르겠어.',x:['how']}]},
+ {id:'iq1',t:'to부정사 퀴즈',quiz:true,from:['i1','i2','i3','i4'],qs:[
+  {c:'She went to the bakery ___ some bread.',o:['to buy','buying','bought'],e:'목적(~하러) → to buy'},
+  {c:'Do you know where ___ the tickets?',o:['to get','get','getting'],e:'where to + 동사원형 = 어디서 ~할지'}]}
+]},
 {t:'총정리',lv:'중1~3',ic:'🏆',lessons:[
- {id:'z1',t:'총정리 퀴즈',quiz:true,from:['m1','m2','m3','m4','n1','n2','n3','n4','a1','a2','a3','a4','d1','d2','d3','d4'],n:15,qs:[
+ {id:'z1',t:'총정리 퀴즈',quiz:true,from:['m1','m2','m3','m4','n1','n2','n3','n4','a1','a2','a3','a4','d1','d2','d3','d4','t1','t2','t3','t4','i1','i2','i3','i4'],n:20,qs:[
   {c:'You ___ be hungry. You just had dinner!',o:['can\'t','must','should'],e:'방금 저녁을 먹었으니 "배고플 리 없다"'},
   {c:'She speaks English ___ than her brother.',o:['better','gooder','more well'],e:'well 의 비교급 better'},
   {f:'He was very exciting about the trip.',w:3,r:'excited',e:'사람이 신남을 느낌 → excited'}]}

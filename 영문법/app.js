@@ -3,7 +3,7 @@
 // 저장(gram.*): done(레슨별 끝낸 횟수), best(퀴즈 최고 점수 %), xp(날짜별), seenManual.
 (function(){
 'use strict';
-var G=window.GRAM,K=G.key+'.',VERSION='12.12-1',HEARTS=3,GOAL=30,PASS=.7;
+var G=window.GRAM,K=G.key+'.',VERSION='12.12-2',HEARTS=3,GOAL=30,PASS=.7;
 var C={bg:'#EEF7EC',accent:'#3FA34D',accentDeep:'#2C7A37'};
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -82,6 +82,7 @@ css+='.ulv{font-size:11px;font-weight:800;background:rgba(255,255,255,.25);borde
 '.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}'+
 '.sent{font-size:21px;font-weight:800;line-height:1.5}.sent u{text-decoration:none;display:inline-block;min-width:64px;border-bottom:3px solid var(--accent);text-align:center;color:var(--accent-deep)}'+
 '.words{display:flex;flex-wrap:wrap;gap:8px}.words .tile.sel{border-color:var(--accent-deep);background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent-deep)}.words .tile.ok{border-color:var(--ok);background:var(--ok-bg)}.words .tile.bad{border-color:var(--bad);background:var(--bad-bg)}'+
+'.tipline{font-size:12px;font-weight:800;color:var(--muted);text-align:center;margin-top:-6px}.answer .tile{position:relative;touch-action:none}.answer .tile.before::before{content:"";position:absolute;left:-7px;top:4px;bottom:4px;width:4px;border-radius:2px;background:var(--accent)}.answer.atend::after{content:"";width:4px;height:38px;border-radius:2px;background:var(--accent);align-self:center}.answer .tile.drag{z-index:5;box-shadow:0 8px 16px rgba(0,0,0,.25);transition:none}'+
 '.fb .why{font-weight:700;font-size:14px;line-height:1.5;margin-top:2px}'+
 '.score{font-family:var(--f-display);font-size:44px;font-weight:700}.stars{font-size:34px;letter-spacing:4px}'+
 '.review{width:100%;display:flex;flex-direction:column;gap:8px;text-align:left;max-height:34vh;overflow:auto}.review div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:8px 10px;font-size:14px;font-weight:700}.review em{font-style:normal;color:var(--ok)}';
@@ -174,7 +175,7 @@ function showQ(){
     h+='<h3>틀린 낱말을 눌러 보세요</h3><div class="prompt"><div class="words">';
     q.words.forEach(function(w,i){h+='<button class="tile" data-i="'+i+'">'+esc(w)+'</button>';});h+='</div></div>';
   }else{
-    h+='<h3>영어 문장으로 만들어 보세요</h3><div class="prompt"><div class="sent" style="font-size:19px">'+esc(q.src.ko)+'</div></div><div class="answer" id="ans"></div><div class="bank" id="bank">';
+    h+='<h3>영어 문장으로 만들어 보세요</h3><div class="prompt"><div class="sent" style="font-size:19px">'+esc(q.src.ko)+'</div></div><div class="answer" id="ans"></div><div class="tipline" id="ansTip" hidden>↔ 고른 낱말을 끌어서 순서를 바꿔요 · 누르면 빼요</div><div class="bank" id="bank">';
     q.bank.forEach(function(t,i){h+='<button class="tile" data-i="'+i+'">'+esc(t)+'</button>';});h+='</div>';
   }
   h+='</div><div class="foot" id="foot"><div class="fb" id="fb" hidden></div><button class="cta" id="cta" disabled>확인</button></div>';
@@ -195,11 +196,29 @@ function showQ(){
     var bank=$('bank'),ansEl=$('ans');
     var redraw=function(){ansEl.innerHTML=st.ans.map(function(i,k){return '<button class="tile" data-k="'+k+'">'+esc(q.bank[i])+'</button>';}).join('');
       [].forEach.call(bank.querySelectorAll('.tile'),function(t){t.classList.toggle('used',st.ans.indexOf(+t.dataset.i)>=0);});
-      [].forEach.call(ansEl.querySelectorAll('.tile'),function(t){t.onclick=function(){if(L.locked)return;st.ans.splice(+t.dataset.k,1);SND.sfx('pop');redraw();};});
+      [].forEach.call(ansEl.querySelectorAll('.tile'),function(t){dragTile(t,ansEl,st,redraw);});
+      $('ansTip').hidden=st.ans.length<2;
       cta.disabled=!st.ans.length;};
     [].forEach.call(bank.querySelectorAll('.tile'),function(t){t.onclick=function(){if(L.locked||st.ans.indexOf(+t.dataset.i)>=0)return;st.ans.push(+t.dataset.i);SND.sfx('pop');redraw();};});
     cta.onclick=function(){var mine=st.ans.map(function(i){return q.bank[i];});judge(norm(mine.join(' '))===norm(q.src.s),q.src.s);};
   }
+}
+// 고른 낱말 끌어서 순서 바꾸기(2026-12-12 사용자: 확인 누르기 전에 위치를 옮기고 싶다). 8px 넘게 움직이면 끌기, 아니면 누르기(빼기).
+// 끄는 동안 들어갈 자리 왼쪽에 초록 세로줄(맨 끝이면 줄 끝에)
+function dragTile(t,box,st,redraw){
+  t.addEventListener('pointerdown',function(e){
+    if(L.locked)return;e.preventDefault();
+    var k=+t.dataset.k,sx=e.clientX,sy=e.clientY,moved=false,target=k,others=[].filter.call(box.querySelectorAll('.tile'),function(x){return x!==t;});
+    try{t.setPointerCapture(e.pointerId);}catch(_){}
+    var idxAt=function(px,py){for(var i=0;i<others.length;i++){var r=others[i].getBoundingClientRect();if(py<r.top)return i;if(py<=r.bottom&&px<r.left+r.width/2)return i;}return others.length;};
+    var mv=function(ev){var dx=ev.clientX-sx,dy=ev.clientY-sy;if(!moved&&Math.hypot(dx,dy)>8){moved=true;t.classList.add('drag');}
+      if(!moved)return;t.style.transform='translate('+dx+'px,'+dy+'px)';var ni=idxAt(ev.clientX,ev.clientY);
+      if(ni!==target){target=ni;others.forEach(function(o,i){o.classList.toggle('before',i===ni);});box.classList.toggle('atend',ni===others.length);}};
+    var up=function(ev){t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up);box.classList.remove('atend');
+      if(!moved){if(ev.type==='pointerup'){st.ans.splice(k,1);SND.sfx('pop');redraw();}return;}
+      var it=st.ans.splice(k,1)[0];st.ans.splice(target,0,it);SND.sfx('pop');redraw();};
+    t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
+  });
 }
 function judge(ok,answer){
   L.locked=true;var q=L.qs[L.k],foot=$('foot'),fb=$('fb'),cta=$('cta');
@@ -243,7 +262,7 @@ function finish(){
   $('hm').onclick=endLesson;if($('rt'))$('rt').onclick=function(){startLesson(l);};
 }
 
-if(/[?&]test=1/.test(location.search))window.__G={LESSONS:LESSONS,BYID:BYID,start:startLesson,get L(){return L;},judge:judge,next:next,prep:prep,makeQs:makeQs,norm:norm};
+if(/[?&]test=1/.test(location.search))window.__G={LESSONS:LESSONS,BYID:BYID,start:startLesson,showQ:function(){showQ();},get L(){return L;},judge:judge,next:next,prep:prep,makeQs:makeQs,norm:norm};
 renderHome();
 if(!ld('seenManual',false))manual();
 })();
