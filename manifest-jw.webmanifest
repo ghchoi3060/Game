@@ -1,0 +1,16 @@
+{
+  "id": "./jw.html",
+  "name": "정원/주원 게임",
+  "short_name": "정원/주원 게임",
+  "description": "정원·주원 게임 모음. 한 앱 안에서 모든 게임을 오가요.",
+  "lang": "ko",
+  "start_url": "./jw.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F6EC",
+  "theme_color": "#58B030",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

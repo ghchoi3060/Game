@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "솔솔게임",
+  "short_name": "솔솔게임",
+  "description": "솔솔대국·퍼즐·놀이·학습 게임 모음. 한 앱 안에서 모든 게임을 오가요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F6EC",
+  "theme_color": "#58B030",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

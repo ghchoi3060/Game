@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 홈 화면 앱(2026-12-11): 게임 하나만 앱으로 설치하면 다른 게임으로 갈 때 위에 X 줄이 생기고, X 를 누르면 그 게임으로 되돌아갔다. 게임 모음을 앱으로 설치하면 모든 게임이 한 앱 안이다 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="logo-96.png" type="image/png">
+<meta name="theme-color" content="#58B030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="솔솔게임">
 <title>게임 모음</title>
 <style>
   :root{--bg:#F2F6EC;--ink:#22301F;--muted:#5E6E57;--card:#FFFFFF;--line:#DCE6D2;--shade:rgba(34,48,31,.14)}
@@ -20,12 +28,16 @@
   /* 묶음 제목(솔솔대국 …): games.js 가 그린다 */
   h2{font-size:15px;font-weight:800;color:var(--muted);margin:22px 4px 10px;letter-spacing:.02em}
   h1+h2{margin-top:4px}
+  .tip{margin:22px 4px 0;font-size:13px;color:var(--muted);line-height:1.5}
 </style>
 </head>
 <body data-prefix="솔솔">
 <main>
 <h1>게임 모음</h1>
+<p class="tip" id="appTip" hidden>📲 이 화면을 <b>홈 화면에 추가</b>하면 모든 게임이 한 앱 안에서 열려요. 게임 하나만 앱으로 깔아 두었다면 그 앱은 지우고 이걸 추가해 주세요.</p>
 </main>
 <script src="games.js?v=1"></script>
+<script>if(!(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches))document.getElementById("appTip").hidden=false;
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
 </html>
