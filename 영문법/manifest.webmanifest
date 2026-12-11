@@ -1,0 +1,15 @@
+{
+  "name": "솔솔학습(영문법)",
+  "short_name": "솔솔학습(영문법)",
+  "description": "조동사·형용사·부사를 설명 카드와 예문으로 배우고 문제·퀴즈로 익히는 영문법. 초등 4~5학년부터 중학생까지.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF7EC",
+  "theme_color": "#3FA34D",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

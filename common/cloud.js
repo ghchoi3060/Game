@@ -22,7 +22,8 @@
     coding:{prefix:['coding.']},
     english:{prefix:['eng.']},
     japanese:{prefix:['jpn.']},
-    omok:{prefix:['omok.'],skip:['omok.room']}
+    omok:{prefix:['omok.'],skip:['omok.room']},
+    grammar:{prefix:['gram.']}
   }[GAME]||{prefix:[]};
   function owned(k){
     if(!k)return false;
