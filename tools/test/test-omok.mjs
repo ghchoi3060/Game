@@ -61,6 +61,17 @@ ok(await p.ev(`__O.over&&__O.over.winner===1&&(JSON.parse(localStorage.getItem('
 await p.ev(`document.getElementById('tab-friends').click();1`); await sleep(200);
 await p.shot(join(here, 'omok-friends.png'));
 
+// 배경음악: 첫 터치 때 시작. 화면을 떠나면(pagehide) 소리가 멈추고, 돌아오면(pageshow) 다시
+await p.ev(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));1`);
+const mus = await until(() => p.ev(`(function(){var s=SolsolSound._state();return s.music==='bgm-toon'&&s.ctx==='running'?s.music:0;})()`), 8000, 200);
+ok(mus === 'bgm-toon', '배경음악 bgm-toon 재생');
+await p.ev(`window.dispatchEvent(new Event('pagehide'));1`); await sleep(300);
+ok(await p.ev(`SolsolSound._state().ctx==='suspended'`), '화면을 떠나면 소리 멈춤(다른 게임 뒤에서 안 나옴)');
+await p.ev(`window.dispatchEvent(new Event('pageshow'));1`); await sleep(300);
+ok(await p.ev(`SolsolSound._state().ctx==='running'`), '돌아오면 소리 다시');
+await p.ev(`document.getElementById('musicBtn').click();1`); await sleep(200);
+ok(await p.ev(`localStorage.getItem('omok.music')==='false'&&!SolsolSound._state().music`), '🎵 누르면 배경음악 끔·저장');
+
 const errs = p.logs.filter((l) => /^(EXC|error)/.test(l) && !/supabase|Failed to load resource|net::|realtime|websocket/i.test(l));
 ok(!errs.length, '콘솔 오류 없음' + (errs.length ? ': ' + errs.join(' | ') : ''));
 b.close(); server.close();

@@ -1,6 +1,6 @@
 // 앱 껍데기 캐시: 화면·그림은 네트워크 우선(새 버전·새 그림 바로 반영), 안 되면 캐시로 오프라인 코딩
 // 다른 게임과 같은 주소(origin)라 캐시 저장소를 함께 쓴다. 지울 때는 자기 이름(solsol-coding-)으로 시작하는 것만 지운다
-const CACHE = 'solsol-coding-v1';
+const CACHE = 'solsol-coding-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './logo-96.png', './icon-512.png', './levels.js?v=1', './art/acorn.webp?v=1', './art/bush.webp?v=1', './art/flower.webp?v=1', './art/house.webp?v=1', './art/log.webp?v=1', './art/mushroom.webp?v=1', './art/rock.webp?v=1', './art/sq-dizzy.webp?v=1', './art/sq-down.webp?v=1', './art/sq-happy.webp?v=1', './art/sq-left.webp?v=1', './art/sq-right.webp?v=1', './art/sq-up.webp?v=1', './art/star.webp?v=1'];
 
 self.addEventListener('install', (e) => {

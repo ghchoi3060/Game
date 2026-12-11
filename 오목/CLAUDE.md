@@ -23,6 +23,7 @@
 - 친구 1:1: 장기와 같은 `../common/peer.js`(Supabase Realtime 중계, 서버 저장 없음). 방 id `solsolom-<코드>`. 메시지 `hello` → (방장) `state` → `move`(전체 수 목록) / `end`(기권) / `rematch`(흑백 바꿈). 방: `{id, gid, host, b, w, status(open/play/done/joining), moves, result(b/w/d), reason}`.
   **카카오톡 초대**: "카카오톡으로 초대 보내기" = 폰 공유 창(`navigator.share`)에서 카카오톡을 고른다. 공유 창이 없으면 글 복사. 링크 `…/오목/#join-<코드>` 를 열면 바로 방에 들어간다(이름이 없으면 이름부터).
 - 저장: `omok.*`(`room`, `friends`, `recorded`, `botStats`, `botLog`, `botGame`, `prefs`). 기기 id `solsol.me`·이름 `solsol.name` 은 다른 대국 게임과 함께. 서버: `../common/cloud.js?v=9` `data-game="omok"`(`omok.room` 은 안 올림).
+- 배경음악(2026-12-11 사용자 요청): 재미나이 곡 `bgm-toon`, 기본 켜짐, 첫 터치 때 시작. 이름 옆 🎵 로 끄고 켬(`omok.music`).
 - 소리: 돌 놓기 `tock`, 이기면 `tada`+`crowd`+음성, 지면 `fall`. 미리 보기 돌은 작은 `tock`.
 - 버전 `VERSION`(대국 화면 맨 아래). 파일을 바꾸면 `?v=` 와 `sw.js` 의 SHELL·CACHE 를 올린다.
 

@@ -1,7 +1,7 @@
 # 게임 소리 만들기 (재미나이)
 
 블록·계단·숨은그림·빙고의 배경음악·효과음·감탄 음성은 전부 재미나이(Gemini 앱)로 만든 소리다(2026-12-05).
-게임은 `common/sound.js` 로 `common/sounds/*.aac` 를 튼다. 소리 묶음 안의 자리는 `common/sound-map.js`(자동 생성).
+게임은 `common/sound.js` 로 `common/sounds/*.aac` 를 튼다. **화면을 떠나거나 가려지면(pagehide·visibilitychange) sound.js 가 소리를 모두 멈추고(AudioContext suspend + speechSynthesis 취소) 돌아오면 다시 튼다**(2026-12-11 사용자: 영어 → 체스 → 게임 모음에서 영어 소리가 뒤에서 남). 게임이 일시정지로 멈춰 둔 소리는 `SolsolSound.hold=true` 로 두면 돌아와도 안 튼다(리듬). 소리 묶음 안의 자리는 `common/sound-map.js`(자동 생성).
 
 ## 파일
 

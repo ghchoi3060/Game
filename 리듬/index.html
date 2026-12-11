@@ -242,12 +242,12 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 
 <script src="../common/supabase-config.js?v=1"></script>
 <script src="../common/sound-map.js?v=2"></script>
-<script src="../common/sound.js?v=2"></script>
+<script src="../common/sound.js?v=3"></script>
 <script src="../common/cloud.js?v=6" data-game="rhythm"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.10-1';
+var VERSION='12.11-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -494,7 +494,7 @@ document.addEventListener('keyup',function(e){var l=KEYS[e.key];if(l!=null&&G.on
 
 // ---------- 멈춤 ----------
 function pause(){
-  if(!G.on||G.paused||G.ended)return;G.paused=true;var c=actx();try{c.suspend();}catch(e){}
+  if(!G.on||G.paused||G.ended)return;G.paused=true;SND.hold=true;var c=actx();try{c.suspend();}catch(e){}
   for(var l=0;l<4;l++){G.down[l]=false;}G.ptr={};
   $('pauseBg').hidden=false;
 }
@@ -502,11 +502,11 @@ function resume(){
   if(!G.paused)return;$('pauseBg').hidden=true;G.paused=false;G.clk=null;
   // 누르고 있던 롱노트는 손을 뗐으니 놓친 것으로
   for(var l=0;l<4;l++){var n=G.held[l];if(n){G.held[l]=null;n.st=2;judge(n,'m',0,true);}}
-  var c=actx();try{c.resume();}catch(e){}
+  SND.hold=false;var c=actx();try{c.resume();}catch(e){}
 }
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;
-$('retryBtn').onclick=function(){$('pauseBg').hidden=true;G.paused=false;var c=actx();try{c.resume();}catch(e){}begin();};
-$('quitBtn').onclick=function(){$('pauseBg').hidden=true;G.paused=false;var c=actx();try{c.resume();}catch(e){}quit();};
+$('retryBtn').onclick=function(){$('pauseBg').hidden=true;G.paused=false;SND.hold=false;var c=actx();try{c.resume();}catch(e){}begin();};
+$('quitBtn').onclick=function(){$('pauseBg').hidden=true;G.paused=false;SND.hold=false;var c=actx();try{c.resume();}catch(e){}quit();};
 document.addEventListener('visibilitychange',function(){if(document.hidden){pause();stopPreview();}});
 function quit(){stopSong();G.on=false;$('play').hidden=true;$('select').hidden=false;renderSongs();renderDiffs();}
 

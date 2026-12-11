@@ -1,6 +1,6 @@
 // 앱 껍데기 캐시: 화면·그림은 네트워크 우선(새 버전·새 그림 바로 반영), 안 되면 캐시로 오프라인 색칠
 // 다른 게임과 같은 주소(origin)라 캐시 저장소를 함께 쓴다. 지울 때는 자기 이름(solsol-color-)으로 시작하는 것만 지운다
-const CACHE = 'solsol-color-v5';
+const CACHE = 'solsol-color-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './logo-96.png', './icon-512.png', './pics/index.json'];
 
 self.addEventListener('install', (e) => {

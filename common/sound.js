@@ -22,6 +22,14 @@
   function unlock(){var c=ac();if(c&&c.state==='suspended'){try{c.resume();}catch(e){}}
     if(c&&!unlock.done){unlock.done=true;load('sfx');load('voices');if(SFX2._first!=null)load('sfx2');if(VOICES2._first!=null)load('voices2');}}   // 첫 터치 때 효과음·음성을 미리 받아 둔다
   ['pointerdown','touchstart','touchend','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true,capture:true});});
+  // 화면을 떠나거나(다른 게임·게임 모음으로, 앱 전환) 가려지면 소리를 모두 멈춘다. 브라우저가 떠난 페이지를 잠시 살려 두면(뒤로 가기 캐시)
+  // 그 페이지의 음성·음악이 다른 화면 뒤에서 계속 나왔다(2026-12-11 사용자: 영어 → 체스 → 게임 모음에서 영어 소리가 남).
+  var hiddenStop=false;
+  function hush(){if(ctx&&ctx.state==='running'){try{ctx.suspend();}catch(e){}hiddenStop=true;}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+  function wake(){if(window.SolsolSound&&SolsolSound.hold)return;   // 게임이 일시정지로 멈춰 둔 것(리듬)은 다시 틀지 않는다
+    if(hiddenStop&&ctx&&!document.hidden){hiddenStop=false;try{ctx.resume();}catch(e){}}}
+  document.addEventListener('visibilitychange',function(){if(document.hidden)hush();else wake();});
+  window.addEventListener('pagehide',hush);window.addEventListener('pageshow',wake);
 
   // 파일 받기 + 디코드. 묶음 파일은 디코더가 앞에 넣는 지연(기기마다 다름)을 실제 첫 소리 자리로 재서 맞춘다
   function load(name){

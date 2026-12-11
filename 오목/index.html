@@ -163,6 +163,7 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 .field:focus{outline:3px solid var(--sky);outline-offset:1px}
 #joinCode{text-transform:uppercase;letter-spacing:.2em;font-family:var(--f-display);text-align:center}
 .code{font-family:var(--f-display);font-weight:700;font-size:40px;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent-deep);user-select:all;-webkit-user-select:all}
+.mbtn{border:2px solid var(--line);background:var(--surface);border-radius:12px;width:38px;height:38px;font-size:17px;display:grid;place-items:center;box-shadow:0 3px 0 var(--line);padding:0}.mbtn[aria-pressed="false"]{opacity:.45}
 .ver{text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}}
@@ -172,7 +173,7 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 
 <div id="app">
   <header class="top">
-    <div class="brand"><span class="logo" id="logo"></span>솔솔대국(오목)</div>
+    <div class="brand"><span class="logo" id="logo"></span>솔솔대국(오목)<button type="button" class="mbtn" id="musicBtn" aria-pressed="true" aria-label="배경음악">🎵</button></div>
     <nav class="tabs" role="tablist" aria-label="화면">
       <button role="tab" id="tab-play" data-tab="play" aria-selected="true">대국</button>
       <button role="tab" id="tab-friends" data-tab="friends" aria-selected="false">친구</button>
@@ -233,14 +234,14 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 <script src="../common/supabase-config.js?v=1"></script>
 <script src="../common/cloud.js?v=9" data-game="omok"></script>
 <script src="../common/sound-map.js?v=2"></script>
-<script src="../common/sound.js?v=2"></script>
+<script src="../common/sound.js?v=3"></script>
 <script src="engine.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="../common/peer.js?v=3"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.11-1';
+var VERSION='12.11-2';
 var E=OmokEngine(),N=E.N,NN=E.NN,BLACK=1,WHITE=2;
 var TEST=/[?&]test=1/.test(location.search);
 // 봇 10단계: depth 0 은 점수 상위 후보 중 무작위(noise), miss 는 상대 5목 자리를 못 막을 확률
@@ -759,7 +760,14 @@ window.addEventListener('hashchange',function(){
   if(room&&room.id===code){setTab(room.gid&&room.status!=='joining'?'play':'friends');reconnect();return;}
   openInvite(code);
 });
+// 배경음악(2026-12-11 사용자 요청): 재미나이 곡 bgm-toon, 기본 켜짐, 첫 터치 때 시작. 끄면 omok.music=false
+var musicOn=store('omok.music')!==false;
+function paintMusic(){var b=$('musicBtn');b.setAttribute('aria-pressed',musicOn);b.setAttribute('aria-label',musicOn?'배경음악 끄기':'배경음악 켜기');}
+function startMusic(){var S=window.SolsolSound;if(S&&musicOn){S.unlock();S.music('bgm-toon');}}
+$('musicBtn').onclick=function(e){e.stopPropagation();musicOn=!musicOn;store('omok.music',musicOn);paintMusic();if(musicOn)startMusic();else if(window.SolsolSound)SolsolSound.stopMusic();};
+document.addEventListener('pointerdown',function first(){document.removeEventListener('pointerdown',first,true);startMusic();},true);
 function start(){
+  paintMusic();
   $('logo').innerHTML='<img src="logo-96.png" alt="" width="28" height="28" style="display:block;border-radius:7px">';
   $('ver').textContent='솔솔대국(오목) · 버전 '+VERSION;
   resumeBot();say('hello');
