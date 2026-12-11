@@ -21,3 +21,4 @@ tools/coding/sel/
 
 # 영어·일본어 재미나이 원본 그림(장당 수 MB). 게임은 영어/·일본어/ 의 변환본만 쓴다(tools/lang/art.js)
 tools/lang/src/
+tools/lang/src-hedgehog/

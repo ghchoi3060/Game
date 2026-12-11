@@ -4,7 +4,7 @@
 // 저장(키 앞에 cfg.key + '.'): done(레슨별 완료 횟수), xp(날짜별 XP), romaji, voice, seenManual. 배경 음악은 없음(2026-12-11 사용자 요청), 효과음만.
 (function(){
 'use strict';
-var C=window.LANG_CFG, K=C.key+'.', VERSION='12.11-2', HEARTS=3, GOAL=30;
+var C=window.LANG_CFG, K=C.key+'.', VERSION='12.11-3', HEARTS=3, GOAL=30;
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
 var ld=function(k,d){try{var v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v);}catch(e){return d;}};
@@ -49,7 +49,26 @@ var voice=null;
 function pickVoice(){try{var vs=speechSynthesis.getVoices(),lg=C.tts.toLowerCase(),base=lg.split('-')[0];
   voice=vs.filter(function(v){return v.lang.toLowerCase().replace('_','-')===lg;})[0]||vs.filter(function(v){return v.lang.toLowerCase().indexOf(base)===0;})[0]||null;}catch(e){}}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
-function speak(text,slow){if(!window.speechSynthesis||!ld('voice',true))return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang=C.tts;if(voice)u.voice=voice;u.rate=slow?.55:.9;speechSynthesis.speak(u);}catch(e){}}
+// 읽어 주기: 재미나이로 미리 만든 음성 묶음(<폴더>/voice.aac + voice-map.js)을 먼저 쓰고, 없는 문구만 폰 음성(speechSynthesis)으로.
+// 폰 음성은 기기마다 그 언어 음성이 없거나 막혀 있어 소리가 안 나는 일이 있었다(2026-12-11 사용자: 영어 스피커 무음).
+var VM=window.LANG_VOICE_MAP||null,vbuf=null,vload=null,vsrc=null,vtok=0;
+function vLoad(){if(vbuf)return Promise.resolve(vbuf);if(vload)return vload;var c=SND.ctx;if(!VM||!c)return null;
+  vload=fetch("voice.aac?v="+(VM._v||1)).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+    .then(function(a){return new Promise(function(res,rej){c.decodeAudioData(a,res,rej);});})
+    .then(function(bf){var d=bf.getChannelData(0),th=VM._th||.02,i=0;while(i<d.length&&Math.abs(d[i])<th)i++;bf.shift=VM._first!=null?i/bf.sampleRate-VM._first:0;if(Math.abs(bf.shift)>.25)bf.shift=0;vbuf=bf;return bf;})
+    .catch(function(){vload=null;return null;});
+  return vload;}
+// 첫 터치(소리 잠금 풀림) 때 음성 묶음을 미리 받아 둔다. 레슨 첫 문제에서 기다리지 않게
+document.addEventListener("pointerdown",function pre(){if(SND.ctx){vLoad();document.removeEventListener("pointerdown",pre,true);}},true);
+function tts(text,slow){if(!window.speechSynthesis)return;try{var go=function(){var u=new SpeechSynthesisUtterance(text);u.lang=C.tts;if(voice)u.voice=voice;u.rate=slow?.55:.9;speechSynthesis.speak(u);};
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,80);}else go();}catch(e){}}
+function speak(text,slow){if(!text||!ld("voice",true))return;var t=++vtok,m=VM&&((slow&&VM["~"+text])||VM[text]);
+  if(vsrc){try{vsrc.stop();}catch(e){}vsrc=null;}
+  if(!m||!SND.ctx){tts(text,slow);return;}
+  SND.unlock&&SND.unlock();var p=vLoad();if(!p){tts(text,slow);return;}
+  p.then(function(bf){if(t!==vtok)return;if(!bf){tts(text,slow);return;}var c=SND.ctx;try{if(c.state==="suspended")c.resume();
+    var src=c.createBufferSource();src.buffer=bf;src.playbackRate.value=slow&&!VM["~"+text]?.8:1;src.connect(c.destination);
+    src.start(0,Math.max(0,m[0]+bf.shift-.02),m[1]+.06);vsrc=src;}catch(e){tts(text,slow);}});}
 
 // ---------- 화면 뼈대 ----------
 var css=':root{--bg:'+C.bg+';--surface:#fff;--ink:#22302F;--muted:#6A7775;--line:#D8E2E6;--accent:'+C.accent+';--accent-deep:'+C.accentDeep+';--on-accent:#fff;--ok:#3FAE3A;--ok-bg:#DFF5D9;--bad:#E0533D;--bad-bg:#FDE3DE;--sun:#F6C945;--sky:#2E9BD6;--shade:rgba(30,40,40,.14);--f-display:"Fredoka","Jua","Nunito",ui-rounded,system-ui,sans-serif;--f-body:"Nunito",ui-rounded,system-ui,-apple-system,sans-serif}'+
@@ -100,7 +119,7 @@ document.body.innerHTML='<div id="app"><div class="top"><div class="brand"><img 
   '<button class="ibtn" id="btnSet" aria-label="설정">⚙</button></div><main id="home"></main></div>'+
   '<div id="lesson" hidden></div><div class="modal-bg" id="modal" hidden><div class="modal" id="modalBox"></div></div>';
 
-var ART={happy:'art/happy.webp?v=1',oops:'art/oops.webp?v=1'};
+var ART={happy:'art/happy.webp?v=2',oops:'art/oops.webp?v=2'};
 
 // ---------- 코스 길 ----------
 function renderHome(){
@@ -169,7 +188,7 @@ function makeQs(l){
 var L=null;
 function startLesson(i){
   var l=LESSONS[i];L={l:l,qs:makeQs(l),k:0,hearts:HEARTS,wrong:0,right:0,total:0,t0:Date.now()};L.total=L.qs.length;
-  $('lesson').hidden=false;showQ();
+  $('lesson').hidden=false;vLoad();showQ();
 }
 function quit(){modal('<h2>그만할까요?</h2><p>지금 그만두면 이 레슨의 진행은 사라져요.</p><div class="row2"><button class="cta ghost" id="qY">그만하기</button><button class="cta" data-close>계속하기</button></div>');
   $('qY').onclick=function(){closeModal();endLesson();};}
@@ -280,5 +299,5 @@ function finish(){
 
 renderHome();
 if(!ld('seenManual',false))manual();
-window.__LANG={LESSONS:LESSONS,makeQs:makeQs,start:startLesson,get L(){return L;},judge:judge,next:next,parts:parts,joinT:joinT,norm:norm,cfg:C};
+window.__LANG={LESSONS:LESSONS,makeQs:makeQs,start:startLesson,get L(){return L;},judge:judge,next:next,parts:parts,joinT:joinT,norm:norm,cfg:C,VM:VM,speak:speak,get vbuf(){return vbuf;},get vsrc(){return vsrc;}};
 })();

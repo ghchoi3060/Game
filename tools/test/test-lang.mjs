@@ -8,6 +8,8 @@ const { server, base } = await serve(root);
 const b = await launch(); let fail = 0;
 const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) fail++; };
 
+// 재미나이 TTS 가 끝내 소리를 안 준 문구(폰 음성으로 읽힘). 천천히(~) 음성은 없으면 보통 음성을 느리게 틀어서 검사하지 않는다
+const KNOWN_MISSING = ['to'];
 // 지금 문제를 맞히는(또는 틀리는) 누르기
 const SOLVE = `(async function(right){var A=window.__LANG,L=A.L,q=L.qs[L.k],B=document.getElementById('qBody'),sleep=function(t){return new Promise(function(r){setTimeout(r,t);});};
   var cta=function(){document.getElementById('cta').click();};
@@ -69,6 +71,13 @@ for (const [dir, key, sLesson] of [['영어', 'eng', 2], ['일본어', 'jpn', 6]
   await p.ev(`location.reload();1`); await sleep(1200);
   ok(await p.ev(`document.querySelectorAll('.node.done').length===${sLesson + 1}`), `${dir}: 새로고침 뒤에도 유지`);
   await p.shot(join(here, `lang-${key}-home2.png`));
+  // 읽어 주기 음성 묶음: 모든 낱말·문장·조각(+낱말 천천히)이 있고, 스피커를 누르면 묶음에서 튼다(폰 음성 아님)
+  const miss = await p.ev(`(function(){var A=window.__LANG,C=A.cfg,V=A.VM||{},m=[];C.units.forEach(function(u){u.words.forEach(function(w){if(!V[w[0]])m.push(w[0]);});(u.sents||[]).forEach(function(s){var ps=A.parts(s[0]);if(!V[A.joinT(ps)])m.push(A.joinT(ps));ps.forEach(function(x){if(!V[x]&&m.indexOf(x)<0)m.push(x);});});});return m;})()`).then((m) => m.filter((x) => !KNOWN_MISSING.includes(x)));
+  ok(miss.length === 0, `${dir}: 음성 묶음에 문구 모두 있음` + (miss.length ? ' 빠짐 ' + miss.length + ': ' + miss.slice(0, 8).join(', ') : ''));
+  await p.ev(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));window.__LANG.start(0);1`); await sleep(1500);
+  await p.ev(`(function(){var b=document.getElementById('sp');if(b)b.click();})();1`); await sleep(800);
+  ok(await p.ev(`!!window.__LANG.vbuf && !!window.__LANG.vsrc`), `${dir}: 스피커 → 음성 묶음 재생`);
+  await p.ev(`document.getElementById('lqX').click();document.getElementById('qY').click();1`); await sleep(200);
   const errs = p.logs.filter((l) => /^(EXC|error)/.test(l) && !/supabase|Failed to load resource|net::/i.test(l));
   ok(!errs.length, `${dir}: 콘솔 오류 없음` + (errs.length ? ': ' + errs.join(' | ') : ''));
   await p.close();
