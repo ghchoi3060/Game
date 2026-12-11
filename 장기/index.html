@@ -539,7 +539,7 @@ function renderMoves(){
 
 // ---------- 아바타 ----------
 // 봇 얼굴: 재미나이 스프라이트(art/bot1~10, 새싹 → 왕관)
-function botSvg(level){return '<svg viewBox="0 0 40 40" aria-hidden="true"><image href="art/bot'+Math.max(1,Math.min(10,level))+'.png?v=1" width="40" height="40"/></svg>';}
+function botSvg(level){return '<svg viewBox="0 0 40 40" aria-hidden="true"><image href="art/bot'+Math.max(1,Math.min(10,level))+'.webp?v=2" width="40" height="40"/></svg>';}
 function botSvgOld(level){
   var hue=Math.round(105-(level-1)*26)%360;if(hue<0)hue+=360;
   var col='hsl('+hue+' 62% 48%)',deep='hsl('+hue+' 62% 34%)';

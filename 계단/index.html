@@ -515,7 +515,7 @@ function fs(){ctx.fill();ctx.stroke();}
 // 걸음마다 통통·기울기, 서 있으면 숨쉬기, 넘어지면 회전(바깥에서 rot). 그림을 못 받으면 예전 그리기(drawKidOld)
 var KID_FILE={bunny:'rabbit',cat:'cat',bear:'bear',chick:'chick',puppy:'puppy',panda:'panda'},KID_IMG={},KID_IMG2={};
 function loadImg(src){var im=new Image();im.onerror=function(){im.bad=1;};im.src=src;return im;}   // bad = 못 받음 → 예전 그리기
-CHAR_KEYS.forEach(function(k){KID_IMG[k]=loadImg('art/'+KID_FILE[k]+'.png?v=2');KID_IMG2[k]=loadImg('art/'+KID_FILE[k]+'-2.png?v=2');});
+CHAR_KEYS.forEach(function(k){KID_IMG[k]=loadImg('art/'+KID_FILE[k]+'.webp?v=3');KID_IMG2[k]=loadImg('art/'+KID_FILE[k]+'-2.webp?v=3');});
 function drawKid(x,y,W,rot,o){
   var im=KID_IMG[o.ch],im2=KID_IMG2[o.ch];
   // 받는 중에는 아무것도 안 그린다(예전 그림이 잠깐 보였다가 바뀌어 보이던 것, 2026-12-07). 못 받았을 때만 예전 그리기

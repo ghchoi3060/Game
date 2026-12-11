@@ -338,7 +338,7 @@ var SHAPES=['',
   BASE+'<path class="cr" d="M47 2H53V7H58V13H53V20H47V13H42V7H47Z"/><path class="bd" d="M30 80Q32 62 50 60Q68 62 70 80Z"/><circle class="bd" cx="50" cy="47" r="19"/><path class="cr" d="M34 35V20L42 27L50 19L58 27L66 20V35Z"/>'+face(50,49,.85)
 ];
 // 기물 그림: 재미나이로 그린 스프라이트(pieces/w1~6, b1~6 = 졸·나이트·비숍·룩·퀸·킹). 예전 SVG(SHAPES)는 남겨 둠
-function pieceSvg(t,color,extra){var c=color===W?'w':'b';return '<img class="pc '+c+(extra||'')+'" src="pieces/'+c+t+'.png?v=1" alt="" draggable="false">';}
+function pieceSvg(t,color,extra){var c=color===W?'w':'b';return '<img class="pc '+c+(extra||'')+'" src="pieces/'+c+t+'.webp?v=2" alt="" draggable="false">';}
 var LEVELS=[
   {t:'새싹',d:'규칙을 막 배운 상대. 아무 수나 자주 둡니다',o:{depth:1,q:false,noise:300,rnd:.45}},
   {t:'병아리',d:'잡을 수 있는 건 잡지만 실수가 많아요',o:{depth:1,q:true,noise:200,rnd:.25}},
@@ -415,11 +415,11 @@ function sqToV(sq){var r=sq>>4,c=sq&7;if(cur.human===BL){r=7-r;c=7-c;}return r*8
 var PNAME=['','폰','나이트','비숍','룩','퀸','킹'];
 // 판 그리기: 예전에는 매번 64칸 innerHTML 을 새로 써서 기물 <img> 가 전부 다시 만들어져 누를 때마다 깜빡였다(2026-12-07).
 // 이제 칸마다 기물 그림 하나를 두고 바뀐 것(src·class)만 고친다. 둔 수는 그 기물 <img> 자체를 출발 칸에서 도착 칸으로 옮겨서 미끄러지게 한다.
-var PIECE_PRE=[];['w','b'].forEach(function(c){for(var t=1;t<=6;t++){var im=new Image();im.src='pieces/'+c+t+'.png?v=1';PIECE_PRE.push(im);}});   // 미리 받아 두기(처음 나올 때도 안 깜빡이게)
+var PIECE_PRE=[];['w','b'].forEach(function(c){for(var t=1;t<=6;t++){var im=new Image();im.src='pieces/'+c+t+'.webp?v=2';PIECE_PRE.push(im);}});   // 미리 받아 두기(처음 나올 때도 안 깜빡이게)
 function setPiece(el,p,extra){
   var img=el.querySelector('img.pc:not(.ko)');
   if(!p){if(img)img.remove();return;}
-  var c=(p&W)?'w':'b',src='pieces/'+c+(p&7)+'.png?v=1',cls='pc '+c+extra;
+  var c=(p&W)?'w':'b',src='pieces/'+c+(p&7)+'.webp?v=2',cls='pc '+c+extra;
   if(!img){img=document.createElement('img');img.alt='';img.draggable=false;el.insertBefore(img,el.firstChild);}
   if(img.getAttribute('src')!==src)img.setAttribute('src',src);
   if(img.className!==cls)img.className=cls;
@@ -558,7 +558,7 @@ function renderMoves(){
 
 // ---------- 아바타 ----------
 // 봇 얼굴: 재미나이 스프라이트(art/bot1~10, 새싹 → 왕관)
-function botSvg(level){return '<svg viewBox="0 0 40 40" aria-hidden="true"><image href="art/bot'+Math.max(1,Math.min(10,level))+'.png?v=1" width="40" height="40"/></svg>';}
+function botSvg(level){return '<svg viewBox="0 0 40 40" aria-hidden="true"><image href="art/bot'+Math.max(1,Math.min(10,level))+'.webp?v=2" width="40" height="40"/></svg>';}
 function botSvgOld(level){
   var hue=Math.round(105-(level-1)*26)%360;if(hue<0)hue+=360;
   var col='hsl('+hue+' 62% 48%)',deep='hsl('+hue+' 62% 34%)';
