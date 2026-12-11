@@ -31,6 +31,12 @@ const tap = (expr) => p.ev(`(function(){var P=__C.P,e=${expr};if(!e)return 0;var
 // 틀린 색 칸 누르기 → 안 칠해짐
 const wrongR = await p.ev(`(function(){var P=__C.P,D=P.D;for(var i=0;i<D.paint.length;i++){var r=D.paint[i];if(D.r[r-1][0]!==P.sel)return r;}return 0;})()`);
 if (wrongR) { await tap(`__C.P.D.r[${wrongR - 1}]`); ok(!(await p.ev(`__C.has(${wrongR})`)), '다른 번호 칸은 안 칠해짐'); }
+// 떼기를 못 받은 손가락이 남아도(pointerup 없음) 다음 한 손가락 누르기는 칠해야 한다(2026-12-11 사용자: 확대만 되고 칠이 안 됨)
+{ await p.ev(`(function(){var st=document.getElementById('stage'),r=st.getBoundingClientRect();st.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+20,clientY:r.top+20,pointerId:7,isPrimary:true}));return 1;})()`);
+  const rS = await p.ev(`(function(){var P=__C.P,D=P.D;for(var i=D.paint.length-1;i>=0;i--){var r=D.paint[i];if(D.r[r-1][0]===P.sel)return r;}return 0;})()`);
+  await p.ev(`(function(){var P=__C.P,e=P.D.r[${rS - 1}],st=document.getElementById('stage'),r=st.getBoundingClientRect(),x=r.left+P.tx+e[1]*P.z,y=r.top+P.ty+e[2]*P.z;
+    ['pointerdown','pointerup'].forEach(function(t){st.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:8,isPrimary:true}));});return 1;})()`);
+  ok(await p.ev(`__C.has(${rS})`), '떼기 놓친 손가락이 있어도 한 손가락 누르기로 칠해짐'); }
 // 한 칸 칠하고 3초 → 시간이 쌓이고, 갤러리 '칠하는 중' 액자에 나오고, 누르면 다시 열림
 { const r0 = await p.ev(`(function(){var P=__C.P,D=P.D;for(var i=0;i<D.paint.length;i++){var r=D.paint[i];if(D.r[r-1][0]===P.sel)return r;}return 0;})()`);
   await tap(`__C.P.D.r[${r0 - 1}]`); await sleep(3300);

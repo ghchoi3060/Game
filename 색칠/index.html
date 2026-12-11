@@ -266,7 +266,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.10-3';
+var VERSION='12.11-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -305,7 +305,8 @@ function loadIndex(){
   }).catch(function(){INDEX=INDEX||[];});
 }
 function picsOf(lv,th){var a=INDEX.filter(function(p){return p.lv===lv&&(th==='all'||p.theme===th);});return a.slice(0,MAX_PER_LV);}
-function filledOf(p){var s=prog[p.id];return done[p.id]?p.n:(s?countBits(unb64(s,p.n)):0);}
+// 비트는 칸 번호(고정 칸 포함) 자리라 p.n(칠할 칸 수)보다 길다. 전부 세야 한다(예전엔 p.n 까지만 읽어 번호 큰 칸만 칠한 그림이 0%로 갤러리에서 빠졌다, 2026-12-11)
+function filledOf(p){var s=prog[p.id];if(done[p.id])return p.n;if(!s)return 0;var c=0;try{var t=atob(s);for(var i=0;i<t.length;i++){var v=t.charCodeAt(i);while(v){c+=v&1;v>>=1;}}}catch(e){}return Math.min(c,p.n);}
 function isNew(p){var d=(Date.parse(today())-Date.parse(p.added))/864e5;return d<=2;}
 
 // ---------- 탭 ----------
@@ -621,6 +622,9 @@ function local(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left
 stage.addEventListener('pointerdown',function(e){act();
   if(e.target.closest('.zoomer')||!P.D)return;e.preventDefault();unlockAudio();
   try{stage.setPointerCapture(e.pointerId);}catch(_){}
+  // 떼기(pointerup)를 못 받은 손가락이 ptrs 에 남으면, 다음 한 손가락이 두 손가락(확대)으로 잡혀 칠이 안 됐다(2026-12-11 사용자).
+  // 새 터치의 첫 손가락(isPrimary)이면 남은 것을 비운다
+  if(e.isPrimary||e.pointerType==='mouse'){ptrs={};gest=null;}
   ptrs[e.pointerId]=local(e);anim=null;
   var ids=Object.keys(ptrs);
   if(ids.length===1)gest={mode:'tap',sx:ptrs[ids[0]].x,sy:ptrs[ids[0]].y,lx:ptrs[ids[0]].x,ly:ptrs[ids[0]].y,t:performance.now()};
@@ -642,7 +646,10 @@ function ptrEnd(e){
   if(!left.length)gest=null;
   else if(gest&&gest.mode==='pinch'){var q=ptrs[left[0]];gest={mode:'pan',lx:q.x,ly:q.y,sx:q.x,sy:q.y};}
 }
-stage.addEventListener('pointerup',ptrEnd);stage.addEventListener('pointercancel',ptrEnd);
+stage.addEventListener('pointerup',ptrEnd);stage.addEventListener('pointercancel',ptrEnd);stage.addEventListener('lostpointercapture',ptrEnd);
+// 화면에 손가락이 하나도 없으면 남은 기록을 모두 지운다(떼기를 놓친 경우 대비)
+document.addEventListener('touchend',function(e){if(!e.touches.length){ptrs={};gest=null;}},{passive:true});
+document.addEventListener('touchcancel',function(e){if(!e.touches.length){ptrs={};gest=null;}},{passive:true});
 stage.addEventListener('wheel',function(e){if(!P.D)return;act();e.preventDefault();var p=local(e);zoomAt(Math.exp(-e.deltaY*.0018),p.x,p.y);},{passive:false});
 // 페이지 전체가 확대되지 않게(그림판 밖 두 손가락·버튼 빠른 두 번 누르기). 그림 확대는 그림판 안에서만 한다
 ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});
