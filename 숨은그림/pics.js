@@ -15,7 +15,7 @@ function HiddenPics() {
     var r = rng(seed ^ 0x5bd1e995), n = lv === 'easy' ? 3 : lv === 'hard' ? Math.min(8, pic.c.length) : 6, c = pic.c.map(function (d, i) { return { d: d, i: i, a: d.b[2] * d.b[3], k: r() }; });
     c.sort(function (x, y) { return x.k - y.k; });
     // 초급: 짧은 쪽이 가장 긴(가늘지 않은) 후보 4개 중에서 무작위로, 겹치면 그다음 큰 것 → 큰 곳만 나온다
-    if (lv === 'easy') { var sz = function (x) { return Math.min(x.d.b[2], x.d.b[3]) * 1000 + x.a; }; c.sort(function (x, y) { return sz(y) - sz(x); }); var top = c.slice(0, 4); top.sort(function (x, y) { return x.k - y.k; }); c = top.concat(c.slice(4)); }
+    if (lv === 'easy') { var sz = function (x) { return Math.min(x.d.b[2], x.d.b[3]) * 1000 + x.a; }; c.sort(function (x, y) { return sz(y) - sz(x); }); }   // 초급: 가장 큰 3곳(6~7살도 보이게, 2026-12-11)
     if (lv === 'hard') c.sort(function (x, y) { return x.a - y.a; });   // 작은 것부터(잘 안 보이는 곳)
     var out = [], kinds = {};
     // 같은 종류만 몰리지 않게: 한 종류는 절반까지

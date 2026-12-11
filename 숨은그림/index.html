@@ -243,9 +243,9 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
         <h3>시간·힌트</h3>
         <ul>
           <li>시작하면 시간이 가요. 빨리 찾을수록 좋은 기록이에요.</li>
-          <li>틀린 곳을 누르면 <b>+3초</b>(초급은 +1초).</li>
+          <li>틀린 곳을 누르면 <b>+3초</b>(초급은 벌점 없음).</li>
           <li>🔊 버튼은 칭찬 목소리, 🎵 버튼은 배경음악을 켜고 꺼요. 음악은 게임·만화·영화마다 곡이 달라요.</li>
-          <li>💡 <b>힌트</b>는 한 판에 3번. 남은 곳 근처를 깜빡여 줘요(+10초). 초급은 5번이고, 바로 그 자리를 깜빡여 줘요(+5초).</li>
+          <li>💡 <b>힌트</b>는 한 판에 3번. 남은 곳 근처를 깜빡여 줘요(+10초). 초급은 10번이고 벌점 없이 바로 그 자리를 깜빡여 줘요. 초급은 20초 동안 못 찾으면 저절로 깜빡여 줘요.</li>
         </ul>
       </section>
       <section>
@@ -270,21 +270,22 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script src="../common/sound.js?v=2"></script>
 <script src="../common/cloud.js?v=4" data-game="hidden"></script>
 <script src="engine.js?v=4"></script>
-<script src="pics.js?v=3"></script>
+<script src="pics.js?v=4"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.10-1';var GENREV=1;   // GENREV: 장르 썸네일(genres/) 바꾸면 올린다
+var VERSION='12.11-1';var GENREV=1;   // GENREV: 장르 썸네일(genres/) 바꾸면 올린다
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'틀린 그림 8곳'},crowd:{t:'군중',d:'똑같은 친구 3명'}};   // crowd 는 화면 버튼 없음(LV_KEYS 에 없음)
 var LV_KEYS=['easy','normal','hard'];
 // 틀린 곳 수. 고급은 후보가 6곳 이상인 그림 중 작은 곳 위주 8곳(모자라면 있는 만큼). 군중 속 찾기('crowd')는 화면에서 빼고 코드만 남김(2026-12-07)
 var NEED={easy:3,normal:6,hard:8},MINC={easy:3,normal:6,hard:6};
 var HINTS=3,PEN_WRONG={diff:3,crowd:5},PEN_HINT={diff:10,crowd:15};
-// 초급은 힌트 5번, 힌트·틀림 벌점이 작고, 힌트가 정확한 자리를 가리킨다
-function hintMax(){return G&&G.lv==='easy'?5:HINTS;}
-function penWrong(){return G&&G.lv==='easy'?1:PEN_WRONG[S.mode];}
-function penHint(){return G&&G.lv==='easy'?5:PEN_HINT[S.mode];}
+// 초급은 6~7살 아이도 할 수 있게(2026-12-11 사용자): 힌트 10번·벌점 없음, 힌트는 정확한 자리, 20초 동안 못 찾으면 저절로 깜빡여 준다
+function hintMax(){return G&&G.lv==='easy'?10:HINTS;}
+function penWrong(){return G&&G.lv==='easy'?0:PEN_WRONG[S.mode];}
+function penHint(){return G&&G.lv==='easy'?0:PEN_HINT[S.mode];}
+var AUTO_HINT=20,idleAt=Date.now();
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -324,7 +325,7 @@ function picImg(id){if(!PIMG[id])PIMG[id]=new Promise(function(ok,no){var im=new
 function picFor(theme,seed,lv){
   var n=MINC[lv]||6,l=PIDX.pics.filter(function(p){return p.theme===theme&&p.c.length>=n;});if(!l.length)return null;
   // 초급은 큰 후보(짧은 쪽 24 이상)가 3곳 넘게 있는 그림 먼저(작은 곳뿐인 그림은 빼고)
-  if(lv==='easy'){var big=l.filter(function(p){return p.c.filter(function(d){return Math.min(d.b[2],d.b[3])>=24;}).length>=4;});if(big.length)l=big;}
+  if(lv==='easy'){var bigN=function(m,k){return l.filter(function(p){return p.c.filter(function(d){return Math.min(d.b[2],d.b[3])>=m;}).length>=k;});},big=bigN(32,3);if(!big.length)big=bigN(24,4);if(big.length)l=big;}   // 아주 큰 후보(짧은 쪽 32↑) 3곳 있는 그림 먼저
   if(lv==='hard'){var full=l.filter(function(p){return p.c.length>=NEED.hard;});if(full.length)l=full;}   // 8곳이 다 나오는 그림 먼저
   var last=store('hidden.lastPic'),c=l.filter(function(p){return p.id!==last;});if(!c.length)c=l;
   return c[seed%c.length].id;
@@ -334,6 +335,7 @@ picIndex().catch(function(){});
 // ---------- 그리기 ----------
 var zoom=1.6,crowdW=0;
 function build(){
+  idleAt=Date.now();
   var TI=E.THEMES[G.theme]||E.THEMES.block;
   var seq=++buildSeq,diff=G.lv!=='crowd';
   $('pane0').querySelector('.tag').textContent='위 · '+GENRE_EMOJI[TI.genre]+' '+TI.name;
@@ -462,7 +464,7 @@ function tapDiff(svg,e){
   S.diffs.forEach(function(d,k){
     if(G.found.indexOf(k)>=0)return;
     // 작은 물건도 누르기 쉽게 최소 30 크기로 넓혀서 판정
-    var b=d.box,cx=b[0]+b[2]/2,cy=b[1]+b[3]/2,pad=G.lv==='easy'?10:4,hw=Math.max(b[2]/2,15)+pad,hh=Math.max(b[3]/2,15)+pad;
+    var b=d.box,cx=b[0]+b[2]/2,cy=b[1]+b[3]/2,pad=G.lv==='easy'?18:4,hw=Math.max(b[2]/2,15)+pad,hh=Math.max(b[3]/2,15)+pad;
     if(Math.abs(p[0]-cx)<=hw&&Math.abs(p[1]-cy)<=hh){var dd=Math.hypot(p[0]-cx,p[1]-cy);if(dd<bd){bd=dd;best=k;}}
   });
   if(best>=0)found(best,e);else wrong(svg,p,e);
@@ -482,7 +484,7 @@ $('crowdIn').addEventListener('click',function(e){var svg=this.querySelector('sv
 var YAY=[['Good!','Oh, nice!','Nice!','Cool!'],['Great!','Super!','Very good!','Nice one!'],['Excellent!','Awesome!','Wonderful!'],['Amazing!','Fantastic!','Brilliant!','Wow, wow!']];
 var lastFoundAt=0,lastYay='';
 function found(f,e){
-  G.found.push(f);
+  G.found.push(f);idleAt=Date.now();
   markFound(f,false);
   var now=Date.now(),quick=lastFoundAt&&now-lastFoundAt<4000;lastFoundAt=now;
   dingSound(G.found.length);
@@ -513,13 +515,13 @@ function yay(word,sub,e,tier){
   sayPraise(word,2+tier);
 }
 function wrong(svg,p,e){
-  var pen=penWrong();G.time+=pen;G.wrong++;
+  var pen=penWrong();G.time+=pen;G.wrong++;idleAt=Math.min(idleAt,Date.now()-(AUTO_HINT-6)*1000);   // 초급에서 자꾸 틀리면 자동 힌트가 빨리 나온다
   var g=marksOf(svg),s=S.mode==='diff'?9:7,x=svgEl('path',{d:'M'+(p[0]-s)+' '+(p[1]-s)+'L'+(p[0]+s)+' '+(p[1]+s)+'M'+(p[0]+s)+' '+(p[1]-s)+'L'+(p[0]-s)+' '+(p[1]+s),class:'mk-x'});
   g.appendChild(x);setTimeout(function(){x.remove();},750);
   var host=S.mode==='diff'?svg.parentNode:$('crowd');
   if(!reduced()){host.classList.remove('jolt');void host.offsetWidth;host.classList.add('jolt');}
-  var pp=document.createElement('div');pp.className='pen-pop';pp.textContent='+'+pen+'초';pp.style.left=(e.clientX-18)+'px';pp.style.top=(e.clientY-30)+'px';document.body.appendChild(pp);setTimeout(function(){pp.remove();},950);
-  var t=$('timer');t.classList.remove('pen');void t.offsetWidth;t.classList.add('pen');
+  if(pen>0){var pp=document.createElement('div');pp.className='pen-pop';pp.textContent='+'+pen+'초';pp.style.left=(e.clientX-18)+'px';pp.style.top=(e.clientY-30)+'px';document.body.appendChild(pp);setTimeout(function(){pp.remove();},950);
+  var t=$('timer');t.classList.remove('pen');void t.offsetWidth;t.classList.add('pen');}
   buzzSound();if(navigator.vibrate){try{navigator.vibrate([40,30,40]);}catch(err){}}
   save();renderStatus();
 }
@@ -528,14 +530,17 @@ $('hintBtn').onclick=function(){
   var left=[];if(S.mode==='diff')S.diffs.forEach(function(d,k){if(G.found.indexOf(k)<0)left.push(k);});else S.copies.forEach(function(k){if(G.found.indexOf(k)<0)left.push(k);});
   if(!left.length)return;
   G.hints++;G.time+=penHint();
-  var f=left[Math.floor(Math.random()*left.length)],b=boxOf(f),cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;
+  blinkHint(left[Math.floor(Math.random()*left.length)]);
+  toast((G.lv==='easy'?'힌트: 깜빡이는 곳을 눌러 봐요':'힌트: 깜빡이는 곳 근처를 살펴봐요')+(penHint()?' (+'+penHint()+'초)':''));
+  save();renderStatus();
+};
+function blinkHint(f){
+  idleAt=Date.now();var b=boxOf(f),cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;
   // 정확한 자리 대신 근처를 크게 깜빡인다(고급은 더 넓게)
   var ez=G.lv==='easy',R=S.mode==='diff'?Math.max(b[2],b[3])/2+(ez?8:26):70,ox=ez?0:(Math.random()*2-1)*R*.35,oy=ez?0:(Math.random()*2-1)*R*.35;
   svgs().forEach(function(svg){var c=svgEl('circle',{cx:cx+ox,cy:cy+oy,r:R,class:'mk-hint'});marksOf(svg).appendChild(c);setTimeout(function(){c.remove();},2600);});
   if(S.mode==='crowd'){var box=$('crowd'),sc=crowdW/S.w;box.scrollTo({left:(cx+ox)*sc-box.clientWidth/2,top:(cy+oy)*sc-box.clientHeight/2,behavior:reduced()?'auto':'smooth'});}
-  toast((G.lv==='easy'?'힌트: 깜빡이는 곳을 눌러 봐요':'힌트: 깜빡이는 곳 근처를 살펴봐요')+' (+'+penHint()+'초)');
-  save();renderStatus();
-};
+}
 
 // ---------- 군중 확대: 두 손가락 벌리기, ＋ － 버튼 ----------
 var pinch=null,noTapUntil=0;
@@ -654,6 +659,7 @@ $('lvSeg').addEventListener('click',function(e){var b=e.target.closest('button')
 setInterval(function(){
   if(!G||G.over||(S&&S.loading)||document.hidden||tab!=='play'||!$('manualBg').hidden||!$('pickBg').hidden)return;
   G.time+=1;$('timer').textContent=Math.floor(G.time);
+  if(G.lv==='easy'&&S&&S.mode==='diff'&&Date.now()-idleAt>AUTO_HINT*1000){var lf=[];S.diffs.forEach(function(d,k){if(G.found.indexOf(k)<0)lf.push(k);});if(lf.length)blinkHint(lf[0]);}   // 초급: 20초 못 찾으면 저절로 깜빡임(힌트 수·벌점 없음)
   if(Math.floor(G.time)%5===0)save();
 },1000);
 function save(){if(G)store('hidden.game',G);}

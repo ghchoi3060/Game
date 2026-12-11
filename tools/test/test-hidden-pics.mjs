@@ -22,7 +22,9 @@ for (const lv of ['easy', 'normal', 'hard']) {
   const miss = await p.ev(`(function(){var S=__H.S();for(var y=10;y<260;y+=10)for(var x=10;x<390;x+=10){if(S.diffs.every(function(d){var b=d.box;return Math.abs(x-(b[0]+b[2]/2))>b[2]/2+30&&Math.abs(y-(b[1]+b[3]/2))>b[3]/2+30;}))return [x,y];}return null;})()`);
   if (miss) { await p.ev(`(function(){var s=document.querySelector('#pane0 svg'),r=s.getBoundingClientRect();s.parentNode.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+${miss[0]}/400*r.width,clientY:r.top+${miss[1]}/270*r.height}));})();1`); }
   const t1 = await p.ev(`__H.G().time`);
-  ok(!miss || t1 - t0 >= (lv === 'easy' ? 1 : 3), '틀린 곳 벌점 ' + (t1 - t0) + '초');
+  ok(!miss || (lv === 'easy' ? t1 - t0 <= 1 : t1 - t0 >= 3), '틀린 곳 벌점 ' + (t1 - t0) + '초' + (lv === 'easy' ? '(초급은 0)' : ''));
+  // 초급: 틀리게 누른 뒤 몇 초 안에 저절로 힌트(정확한 자리 깜빡임, 힌트 수 그대로)
+  if (lv === 'easy' && miss) { const h = await until(() => p.ev(`document.querySelectorAll('.mk-hint').length>0&&__H.G().hints===0`), 9000, 300); ok(h, '초급 자동 힌트'); }
   // 차이 전부 누르기(번갈아 위·아래)
   const n = ready ? ready.n : 0;
   for (let k = 0; k < n; k++) {
