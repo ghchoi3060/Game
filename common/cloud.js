@@ -21,7 +21,8 @@
     color:{prefix:['color.']},
     coding:{prefix:['coding.']},
     english:{prefix:['eng.']},
-    japanese:{prefix:['jpn.']}
+    japanese:{prefix:['jpn.']},
+    omok:{prefix:['omok.'],skip:['omok.room']}
   }[GAME]||{prefix:[]};
   function owned(k){
     if(!k)return false;
