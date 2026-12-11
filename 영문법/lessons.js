@@ -1,4 +1,4 @@
-// 솔솔학습(영문법) 코스: to부정사 → 시제 → 형용사·부사·조동사(한 단원, open:1 = 앞 레슨과 상관없이 늘 열림) → 총정리. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
+// 솔솔학습(영문법) 코스: to부정사 → 시제 → 형용사 → 부사 → 조동사(1·2 합침, open:1 = 앞 레슨과 상관없이 늘 열림) → 총정리. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
 // 레슨 = 설명 카드(card: [제목, 설명, 예문(영어|우리말)…]) → 문제(qs). 퀴즈(quiz:true)는 앞 레슨 문제 + 퀴즈 전용 문제(qs)에서 10개.
 // 문제 종류(키로 구별):
 //   c  빈칸 고르기   {c:'She ___ swim.', o:['can','cans','can to'], e:'설명'}            o 의 첫째가 정답(화면에서 섞는다)
@@ -106,7 +106,7 @@ units:[
   {c:'Listen! Someone ___ at the door.',o:['is knocking','knocks','knocked'],e:'Listen!(지금 일어나는 일) → 현재진행'},
   {c:'My father ___ a doctor ten years ago.',o:['was','has been','is'],e:'ten years ago(과거 시점) → was'}]}
 ]},
-{t:'형용사 · 부사 · 조동사',lv:'초4~중3',ic:'🎨',lessons:[
+{t:'형용사',lv:'초5~중2',ic:'🎨',lessons:[
  {id:'a1',t:'형용사 자리',card:[
   ['형용사 = 모양·상태를 꾸미는 말','두 군데에 와요. ① 명사 앞: a big dog ② be동사 뒤: The dog is big.','She has a red bag.|그녀는 빨간 가방이 있어.','The soup is hot.|수프가 뜨거워.'],
   ['감각동사 + 형용사','look·feel·sound·smell·taste 뒤에는 형용사! (부사 ✗)','You look happy.|너 행복해 보여.','This cake tastes sweet.|이 케이크는 달콤한 맛이 나.']],
@@ -153,7 +153,9 @@ units:[
  {id:'aq1',t:'형용사 퀴즈',quiz:true,from:['a1','a2','a3','a4'],qs:[
   {c:'This is ___ movie I have ever seen.',o:['the best','the better','the goodest'],e:'최상급 the best'},
   {c:'He felt ___ after the long trip.',o:['tired','tiring','tiredly'],e:'feel + 형용사, 사람이 느낌 → tired'}]},
- {id:'d1',open:1,t:'부사 만들기 (-ly)',card:[
+]},
+{t:'부사',lv:'초5~중2',ic:'🏃',lessons:[
+ {id:'d1',t:'부사 만들기 (-ly)',card:[
   ['부사 = 동사·형용사·문장을 꾸미는 말','"어떻게?"에 대한 답. 보통 형용사 + ly','slow → slowly, quiet → quietly, happy → happily(y→i), careful → carefully','She speaks slowly.|그녀는 천천히 말해.'],
   ['모양이 같은 말 · 바뀌는 말','fast → fast, hard → hard, early → early, late → late, good → well (goodly ✗)','He runs fast.|그는 빨리 달려.','You did well!|잘했어!']],
  qs:[
@@ -196,7 +198,9 @@ units:[
  {id:'dq1',t:'부사 퀴즈',quiz:true,from:['d1','d2','d3','d4'],qs:[
   {c:'She ___ forgets her homework. She is very careful.',o:['never','always','often'],e:'조심성이 많으니 "절대 잊지 않는다" → never'},
   {c:'The turtle moved ___.',o:['slowly','slow','slowness'],e:'동사 moved 를 꾸밈 → slowly'}]},
- {id:'m1',open:1,t:'can · can\'t',card:[
+]},
+{t:'조동사',lv:'초4~중3',ic:'💪',lessons:[
+ {id:'m1',t:'can · can\'t',card:[
   ['can = ~할 수 있다','동사 앞에 can 을 붙이면 "할 수 있다"(능력)라는 뜻이 돼요. 못 하면 can\'t(cannot).','I can swim.|나는 수영할 수 있어.','She can\'t ride a bike.|그녀는 자전거를 못 타.'],
   ['조동사 규칙 2가지','① can 뒤에는 늘 동사원형(swims ✗ → swim ○) ② 주어가 he·she 여도 cans 가 아니라 can','He can play the guitar.|그는 기타를 칠 수 있어.'],
   ['can 으로 물어보기','Can 을 맨 앞으로! "~할 수 있니?", "~해도 돼?"(허락)도 돼요.','Can you jump high?|너 높이 뛸 수 있어?','Can I go out?|나가도 돼요?']],

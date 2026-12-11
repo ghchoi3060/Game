@@ -3,7 +3,7 @@
 // 저장(gram.*): done(레슨별 끝낸 횟수), best(퀴즈 최고 점수 %), xp(날짜별), seenManual.
 (function(){
 'use strict';
-var G=window.GRAM,K=G.key+'.',VERSION='12.12-3',HEARTS=3,GOAL=30,PASS=.7;
+var G=window.GRAM,K=G.key+'.',VERSION='12.12-4',HEARTS=3,GOAL=30,PASS=.7;
 var C={bg:'#EEF7EC',accent:'#3FA34D',accentDeep:'#2C7A37'};
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -19,7 +19,7 @@ var LESSONS=[],BYID={};
 G.units.forEach(function(u,ui){u.lessons.forEach(function(l,li){l.ui=ui;l.li=li;LESSONS.push(l);BYID[l.id]=l;});});
 var done=ld('done',{}),best=ld('best',{});
 function isDone(l){return (done[l.id]||0)>0;}
-// 단원마다 첫 레슨과 open 표시 레슨(합친 단원의 부사·조동사 1·조동사 2 첫 레슨)은 늘 열림, 그 밖에는 앞 레슨을 끝내야 다음
+// 단원마다 첫 레슨과 open 표시 레슨(조동사 단원의 조동사 2 첫 레슨 n1)은 늘 열림, 그 밖에는 앞 레슨을 끝내야 다음
 function isOpen(l){if(l.li===0||l.open)return true;return isDone(G.units[l.ui].lessons[l.li-1]);}
 
 // ---------- XP·연속 학습일 ----------
@@ -120,7 +120,7 @@ function toast(t){modal('<p style="text-align:center;font-weight:800">'+esc(t)+'
 function modal(html){$('modalBox').innerHTML=html;$('modal').hidden=false;[].forEach.call($('modalBox').querySelectorAll('[data-close]'),function(b){b.onclick=closeModal;});}
 function closeModal(){$('modal').hidden=true;}
 $('modal').onclick=function(e){if(e.target===$('modal'))closeModal();};
-function manual(){modal('<h2>사용 방법</h2><p>📖 레슨은 <b>설명 카드</b>를 먼저 읽고 문제를 풀어요. 하트는 3개, 틀린 문제는 끝에 다시 나와요.</p><p>❓ 단원 끝 <b>퀴즈</b>는 하트 없이 10문제. 70% 넘게 맞히면 통과, 틀린 문제는 설명과 함께 다시 보여 줘요.</p><p>🎓 단원마다 학년이 적혀 있어요. 부사·조동사·조동사 2 첫 레슨은 바로 시작해도 돼요.</p><p>⚡ 끝내면 XP, 날마다 하면 🔥 연속 학습일이 늘어요.</p><button class="cta" data-close>시작하기</button>');sv('seenManual',true);}
+function manual(){modal('<h2>사용 방법</h2><p>📖 레슨은 <b>설명 카드</b>를 먼저 읽고 문제를 풀어요. 하트는 3개, 틀린 문제는 끝에 다시 나와요.</p><p>❓ 단원 끝 <b>퀴즈</b>는 하트 없이 10문제. 70% 넘게 맞히면 통과, 틀린 문제는 설명과 함께 다시 보여 줘요.</p><p>🎓 단원마다 학년이 적혀 있어요. 중학생은 조동사 단원의 "조동사 2" 첫 레슨부터 바로 시작해도 돼요.</p><p>⚡ 끝내면 XP, 날마다 하면 🔥 연속 학습일이 늘어요.</p><button class="cta" data-close>시작하기</button>');sv('seenManual',true);}
 $('btnHelp').onclick=manual;
 
 // ---------- 문제 만들기 ----------
