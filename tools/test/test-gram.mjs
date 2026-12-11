@@ -13,8 +13,8 @@ await p.ev(`localStorage.clear();location.reload();1`); await sleep(1500);
 ok(await p.ev(`!document.getElementById('modal').hidden`), '처음 열면 사용 방법');
 await p.ev(`document.querySelector('#modalBox [data-close]').click();1`);
 const nodes = await p.ev(`[document.querySelectorAll('.node').length,document.querySelectorAll('.node.lock').length,document.querySelectorAll('.unit').length]`);
-ok(nodes[0] === 31 && nodes[2] === 7, '레슨·퀴즈 동그라미 ' + JSON.stringify(nodes));
-ok(await p.ev(`!document.querySelector('.node[data-id="n1"]').classList.contains('lock')&&document.querySelector('.node[data-id="m2"]').classList.contains('lock')`), '단원 첫 레슨은 열림(중학생은 조동사 2부터), 다음 레슨은 잠김');
+ok(nodes[0] === 31 && nodes[2] === 4, '레슨·퀴즈 동그라미 ' + JSON.stringify(nodes));
+ok(await p.ev(`['i1','t1','a1','d1','m1','n1'].every(function(id){return !document.querySelector('.node[data-id="'+id+'"]').classList.contains('lock');})&&['m2','a2','d2'].every(function(id){return document.querySelector('.node[data-id="'+id+'"]').classList.contains('lock');})&&document.querySelector('.unit b').textContent==='to부정사'`), '순서 to부정사·시제·형용사·부사·조동사, 단원·부분 첫 레슨은 열림, 다음 레슨은 잠김');
 await p.shot(join(here, 'gram-home.png'));
 
 // 지금 문제를 맞히거나(right) 틀리는 누르기
