@@ -3,7 +3,7 @@
 // 저장(gram.*): done(레슨별 끝낸 횟수), best(퀴즈 최고 점수 %), xp(날짜별), seenManual.
 (function(){
 'use strict';
-var G=window.GRAM,K=G.key+'.',VERSION='12.12-4',HEARTS=3,GOAL=30,PASS=.7;
+var G=window.GRAM,K=G.key+'.',VERSION='12.12-5',HEARTS=3,GOAL=30,PASS=.7;
 var C={bg:'#EEF7EC',accent:'#3FA34D',accentDeep:'#2C7A37'};
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};

@@ -1,4 +1,4 @@
-// 솔솔학습(영문법) 코스: to부정사 → 시제 → 형용사 → 부사 → 조동사(1·2 합침, open:1 = 앞 레슨과 상관없이 늘 열림) → 총정리. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
+// 솔솔학습(영문법) 코스: 시작 학년 순 — 조동사(1·2 합침, open:1 = 앞 레슨과 상관없이 늘 열림) → 시제 → 형용사 → 부사 → to부정사 → 관계대명사 → 총정리. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
 // 레슨 = 설명 카드(card: [제목, 설명, 예문(영어|우리말)…]) → 문제(qs). 퀴즈(quiz:true)는 앞 레슨 문제 + 퀴즈 전용 문제(qs)에서 10개.
 // 문제 종류(키로 구별):
 //   c  빈칸 고르기   {c:'She ___ swim.', o:['can','cans','can to'], e:'설명'}            o 의 첫째가 정답(화면에서 섞는다)
@@ -8,51 +8,96 @@
 window.GRAM={
 key:'gram',game:'grammar',title:'솔솔학습(영문법)',
 units:[
-{t:'to부정사',lv:'중1~3',ic:'🎯',lessons:[
- {id:'i1',t:'to + 동사원형 (~하는 것)',card:[
-  ['to부정사 = to + 동사원형','"~하는 것"처럼 명사 자리에 와요. 동사 뒤에 자주 나와요: want to, like to, hope to, plan to, decide to, need to','I want to be a vet.|나는 수의사가 되고 싶어.','She decided to join the club.|그녀는 동아리에 들어가기로 했어.'],
-  ['주어 자리는 It ~ to …','To learn English is fun. 보다 It is fun to learn English. 를 더 많이 써요.','It is important to sleep well.|잘 자는 것은 중요해.']],
+{t:'조동사',lv:'초4~중3',ic:'💪',lessons:[
+ {id:'m1',t:'can · can\'t',card:[
+  ['can = ~할 수 있다','동사 앞에 can 을 붙이면 "할 수 있다"(능력)라는 뜻이 돼요. 못 하면 can\'t(cannot).','I can swim.|나는 수영할 수 있어.','She can\'t ride a bike.|그녀는 자전거를 못 타.'],
+  ['조동사 규칙 2가지','① can 뒤에는 늘 동사원형(swims ✗ → swim ○) ② 주어가 he·she 여도 cans 가 아니라 can','He can play the guitar.|그는 기타를 칠 수 있어.'],
+  ['can 으로 물어보기','Can 을 맨 앞으로! "~할 수 있니?", "~해도 돼?"(허락)도 돼요.','Can you jump high?|너 높이 뛸 수 있어?','Can I go out?|나가도 돼요?']],
  qs:[
-  {c:'I want ___ a new bike.',o:['to buy','buy','buying to'],e:'want + to + 동사원형'},
-  {c:'She hopes to ___ a singer.',o:['become','becomes','became'],e:'to 뒤에는 동사원형'},
-  {c:'It is fun ___ with friends.',o:['to play','play','played'],e:'It is ~ to + 동사원형'},
-  {f:'We decided to went home early.',w:3,r:'go',e:'to 뒤 동사원형 go'},
-  {k:'My plan is to travel around the world.',o:['내 계획은 세계 여행을 하는 것이다','나는 세계 여행을 했다','나는 세계 여행을 계획했다'],e:'to travel = 여행하는 것'},
-  {s:'I need to study tonight.',ko:'나는 오늘 밤 공부해야 해.',x:['studies']}]},
- {id:'i2',t:'명사 꾸미기 (~할)',card:[
-  ['명사 + to부정사 = ~할 (명사)','명사 바로 뒤에서 꾸며요.','I have a lot of homework to do.|나는 할 숙제가 많아.','Do you want something to drink?|마실 것 좀 줄까?'],
-  ['-thing + 형용사 + to','something cold to drink (차가운 마실 것)','It\'s time to go to bed.|잘 시간이야.']],
+  {c:'My dog ___ swim.',o:['can','cans','can to'],e:'조동사 can 은 주어가 무엇이든 모양이 그대로예요.'},
+  {c:'She can ___ very fast.',o:['run','runs','running'],e:'can 뒤에는 동사원형이 와요.'},
+  {c:'I ___ ride a bike. I never learned.',o:['can\'t','can','cans'],e:'배운 적이 없으니 "못 탄다" → can\'t'},
+  {f:'He can sings very well.',w:2,r:'sing',e:'can 뒤에는 동사원형 sing.'},
+  {k:'Can I use your pencil?',o:['연필 써도 돼?','연필 쓸 줄 알아?','연필 썼어?'],e:'Can I ~? 는 "~해도 돼?"(허락)예요.'},
+  {s:'Can you play the piano?',ko:'너 피아노 칠 수 있어?',x:['plays'],e:'Can + 주어 + 동사원형 ~?'},
+  {c:'___ you help me, please?',o:['Can','Do can','Cans'],e:'물어볼 때는 Can 을 맨 앞에.'}]},
+ {id:'m2',t:'will · won\'t',card:[
+  ['will = ~할 것이다','앞으로 일어날 일(미래)이나 "~할게"(내 생각)를 말할 때 써요. 부정은 won\'t(will not).','It will rain tomorrow.|내일 비가 올 거야.','I will call you.|내가 전화할게.'],
+  ['will 규칙','will 뒤에도 동사원형! 줄여서 I\'ll, you\'ll, she\'ll …','She will be ten next year.|그녀는 내년에 열 살이 될 거야.','I won\'t be late.|안 늦을게.']],
  qs:[
-  {c:'I have no time ___ TV.',o:['to watch','watch','watches'],e:'time + to watch = 볼 시간'},
-  {c:'Give me something ___.',o:['to eat','eat','eating to'],e:'something + to eat = 먹을 것'},
-  {c:'She needs a friend ___ with.',o:['to talk','talk','talking'],e:'a friend to talk with = 이야기할 친구'},
-  {c:'It is hot. I want something ___.',o:['cold to drink','to drink cold','drink cold'],e:'-thing + 형용사 + to: something cold to drink'},
-  {k:'He has many books to read.',o:['그는 읽을 책이 많다','그는 책을 많이 읽었다','그는 책을 읽기 위해 산다'],e:'books to read = 읽을 책'},
-  {s:'It is time to say goodbye.',ko:'작별 인사를 할 시간이야.',x:['saying']}]},
- {id:'i3',t:'~하기 위해 · ~해서',card:[
-  ['목적: ~하기 위해','문장 뒤에 to + 동사원형','I went to the store to buy milk.|나는 우유를 사러 가게에 갔어.','She studies hard to pass the test.|그녀는 시험에 붙으려고 열심히 공부해.'],
-  ['감정의 이유: ~해서','glad / happy / sad / sorry / surprised + to','I\'m glad to see you.|만나서 반가워.','She was sad to hear the news.|그녀는 그 소식을 듣고 슬펐어.']],
+  {c:'I ___ visit my grandma next Sunday.',o:['will','am','was'],e:'next Sunday(미래) → will'},
+  {c:'It will ___ cold tomorrow.',o:['be','is','being'],e:'will 뒤에는 동사원형 be.'},
+  {f:'She will goes to the park.',w:2,r:'go',e:'will 뒤 동사원형 go.'},
+  {c:'Don\'t worry. I ___ forget.',o:['won\'t','will','don\'t will'],e:'"잊지 않을게" → won\'t(will not).'},
+  {k:'We will have a test tomorrow.',o:['내일 시험을 볼 거야','어제 시험을 봤어','지금 시험을 보고 있어'],e:'will = 앞으로 할 일'},
+  {s:'I will help you.',ko:'내가 도와줄게.',x:['helps'],e:'I + will + 동사원형'}]},
+ {id:'m3',t:'must · have to',card:[
+  ['must = ~해야 한다','꼭 해야 하는 일(의무)을 말해요. have to 도 거의 같은 뜻.','You must wear a seat belt.|안전벨트를 꼭 매야 해.','I have to clean my room.|나는 방을 치워야 해.'],
+  ['have to 는 주어에 맞춰요','he·she·it 이면 has to. must 는 늘 must.','She has to get up early.|그녀는 일찍 일어나야 해.']],
  qs:[
-  {c:'He got up early ___ the first bus.',o:['to catch','catch','catches'],e:'목적(~하기 위해) → to catch'},
-  {c:'I\'m happy ___ you again.',o:['to meet','meet','met'],e:'감정 + to = ~해서'},
-  {k:'She saved money to buy a laptop.',o:['노트북을 사려고 돈을 모았다','노트북을 사서 돈을 모았다','노트북을 산 돈을 모았다'],e:'to buy = 사기 위해(목적)'},
-  {k:'We were surprised to see him there.',o:['거기서 그를 보고 놀랐다','그를 보려고 놀랐다','그를 볼 것에 놀랄 것이다'],e:'surprised to see = 보고 놀랐다(감정의 이유)'},
-  {f:'I came here for meet you.',w:3,r:'to',e:'목적은 to + 동사원형: to meet you'},
-  {s:'We went to the library to borrow books.',ko:'우리는 책을 빌리러 도서관에 갔어.',x:['for']}]},
- {id:'i4',t:'too~to · enough to · how to',card:[
-  ['too + 형용사 + to = 너무 ~해서 …할 수 없다','The box is too heavy to lift.|상자가 너무 무거워서 들 수 없어.'],
-  ['형용사 + enough + to = …할 만큼 충분히 ~하다','He is tall enough to touch the ceiling.|그는 천장에 닿을 만큼 키가 커.'],
-  ['의문사 + to','how to (~하는 방법), what to (무엇을 ~할지), where to (어디로 ~할지)','I don\'t know how to swim.|나는 수영하는 법을 몰라.','Tell me what to do.|뭘 해야 할지 말해 줘.']],
+  {c:'You ___ stop at a red light.',o:['must','can','will'],e:'빨간불에는 "멈춰야 한다"(의무) → must'},
+  {c:'He ___ to feed his cat every day.',o:['has','have','must'],e:'He 다음에는 has to.'},
+  {c:'I have to ___ my homework now.',o:['finish','finishes','finished'],e:'have to 뒤에는 동사원형.'},
+  {f:'She must studies for the test.',w:2,r:'study',e:'must 뒤 동사원형 study.'},
+  {k:'Students must be quiet in the library.',o:['도서관에서 조용히 해야 한다','도서관에서 조용히 할 수 있다','도서관에서 조용했다'],e:'must = ~해야 한다'},
+  {s:'We have to wait here.',ko:'우리는 여기서 기다려야 해.',x:['has'],e:'We + have to + 동사원형'}]},
+ {id:'m4',t:'should',card:[
+  ['should = ~하는 게 좋겠다','충고하거나 권할 때 써요. must 보다 부드러워요. 부정은 shouldn\'t.','You should drink more water.|물을 더 마시는 게 좋겠어.','You shouldn\'t eat too much candy.|사탕을 너무 많이 먹지 않는 게 좋아.'],
+  ['should 로 물어보기','"~할까?"','What should I do?|나 뭐 해야 할까?']],
  qs:[
-  {c:'The tea is ___ hot to drink.',o:['too','enough','very'],e:'너무 뜨거워서 못 마심 → too ~ to'},
-  {c:'She is old ___ to go to school.',o:['enough','too','so'],e:'형용사 + enough + to'},
-  {c:'Can you teach me ___ to use this app?',o:['how','what','who'],e:'how to = ~하는 방법'},
-  {k:'I was too tired to walk.',o:['너무 피곤해서 걸을 수 없었다','걸을 만큼 피곤했다','걸어서 피곤했다'],e:'too ~ to = 너무 ~해서 …할 수 없다'},
-  {f:'He is enough strong to carry it.',w:2,r:'strong enough',e:'enough 는 형용사 뒤: strong enough'},
-  {s:'I don\'t know what to say.',ko:'무슨 말을 해야 할지 모르겠어.',x:['how']}]},
- {id:'iq1',t:'to부정사 퀴즈',quiz:true,from:['i1','i2','i3','i4'],qs:[
-  {c:'She went to the bakery ___ some bread.',o:['to buy','buying','bought'],e:'목적(~하러) → to buy'},
-  {c:'Do you know where ___ the tickets?',o:['to get','get','getting'],e:'where to + 동사원형 = 어디서 ~할지'}]}
+  {c:'You look tired. You ___ go to bed early.',o:['should','can\'t','won\'t'],e:'피곤해 보이는 친구에게 충고 → should'},
+  {c:'You ___ play with fire. It\'s dangerous.',o:['shouldn\'t','should','can'],e:'위험하니까 "하지 않는 게 좋다" → shouldn\'t'},
+  {f:'He should to see a doctor.',w:2,r:'see (to 빼기)',e:'should 뒤에는 바로 동사원형. should to ✗'},
+  {k:'What should I wear?',o:['뭘 입는 게 좋을까?','뭘 입었어?','뭘 입을 수 있어?'],e:'should I ~? = ~하는 게 좋을까?'},
+  {s:'You should say sorry.',ko:'너는 미안하다고 말하는 게 좋겠어.',x:['says'],e:'You + should + 동사원형'},
+  {c:'It\'s cold outside. You should ___ a jacket.',o:['wear','wears','wearing'],e:'should 뒤 동사원형'}]},
+ {id:'mq1',t:'조동사 퀴즈',quiz:true,from:['m1','m2','m3','m4'],qs:[
+  {c:'Look at the clouds. It ___ rain soon.',o:['will','must to','cans'],e:'구름을 보고 앞으로 일어날 일 → will'},
+  {c:'___ I open the window?',o:['Can','Do','Am'],e:'허락을 구할 때 Can I ~?'},
+  {f:'They must wears uniforms.',w:2,r:'wear',e:'must 뒤 동사원형'}]},
+ {id:'n1',open:1,t:'부탁 · 허락 (공손하게)',card:[
+  ['더 공손한 부탁: Could / Would you ~?','Can you ~? 보다 Could you ~? / Would you ~? 가 더 공손해요.','Could you open the door?|문 좀 열어 주시겠어요?','Would you like some tea?|차 좀 드릴까요? (권유)'],
+  ['허락: May I ~?','Can I ~? 보다 정중한 말. 대답은 Yes, you may. / Sure.','May I come in?|들어가도 될까요?']],
+ qs:[
+  {c:'___ you pass me the salt, please?',o:['Could','Must','Should'],e:'공손한 부탁 → Could you ~?'},
+  {c:'___ I borrow your book?',o:['May','Must','Will'],e:'허락을 정중하게 구할 때 → May I ~?'},
+  {k:'Would you like some cake?',o:['케이크 좀 드실래요?','케이크를 좋아했나요?','케이크를 먹어야 해요'],e:'Would you like ~? = ~하시겠어요?(권유)'},
+  {f:'Could you helping me?',w:2,r:'help',e:'Could 뒤 동사원형'},
+  {c:'"May I sit here?" — "Yes, you ___."',o:['may','do','are'],e:'May I ~? → Yes, you may.'},
+  {s:'Would you close the window?',ko:'창문 좀 닫아 주시겠어요?',x:['closes'],e:'Would you + 동사원형 ~?'}]},
+ {id:'n2',t:'추측: may · might · must · can\'t',card:[
+  ['확실한 정도로 고르기','must be: 틀림없이 ~일 거야(아주 확실) → may/might: ~일지도 몰라(반반) → can\'t be: ~일 리가 없어','He must be hungry. He skipped lunch.|점심을 걸렀으니 분명 배고플 거야.','She may be at home.|그녀는 집에 있을지도 몰라.','That can\'t be true!|그게 사실일 리 없어!'],
+  ['might 는 may 보다 조금 더 약한 추측','It might snow tonight.|오늘 밤 눈이 올지도 몰라.']],
+ qs:[
+  {c:'She has been running for an hour. She ___ be tired.',o:['must','can\'t','may not'],e:'한 시간이나 뛰었으니 "분명 피곤할 것" → must'},
+  {c:'He just ate a big pizza. He ___ be hungry now.',o:['can\'t','must','should'],e:'방금 피자를 먹었으니 "배고플 리 없다" → can\'t'},
+  {c:'Take an umbrella. It ___ rain later.',o:['might','must not','can\'t'],e:'확실하지 않은 추측 → might'},
+  {k:'The answer may be wrong.',o:['답이 틀렸을지도 모른다','답은 틀려야 한다','답이 틀릴 수 없다'],e:'may = ~일지도 모른다'},
+  {k:'That can\'t be Tom. He is in Busan now.',o:['저 사람이 톰일 리 없다','저 사람은 톰이어야 한다','저 사람은 톰일 수 있다'],e:'can\'t be = ~일 리가 없다'},
+  {f:'She must is at school now.',w:2,r:'be',e:'must 뒤 동사원형 be'}]},
+ {id:'n3',t:'must not · don\'t have to · had better',card:[
+  ['뜻이 완전히 달라요!','must not: ~하면 안 된다(금지) / don\'t have to: ~할 필요 없다','You must not touch it.|그거 만지면 안 돼.','You don\'t have to hurry.|서두를 필요 없어.'],
+  ['had better = ~하는 게 낫다(안 하면 곤란)','should 보다 강한 충고. had better 뒤 동사원형, 부정은 had better not.','You had better leave now.|지금 출발하는 게 좋겠어.','You\'d better not be late.|늦지 않는 게 좋을 거야.']],
+ qs:[
+  {c:'Tomorrow is Saturday. You ___ go to school.',o:['don\'t have to','must not','have to'],e:'토요일이라 "갈 필요가 없다" → don\'t have to'},
+  {c:'You ___ run by the pool. It\'s dangerous.',o:['must not','don\'t have to','had better'],e:'위험하니까 금지 → must not'},
+  {c:'It\'s late. You had better ___ home.',o:['go','to go','going'],e:'had better 뒤 동사원형'},
+  {k:'You don\'t have to bring lunch.',o:['점심을 가져올 필요 없다','점심을 가져오면 안 된다','점심을 꼭 가져와야 한다'],e:'don\'t have to = ~할 필요 없다'},
+  {f:'She doesn\'t has to wait.',w:2,r:'have',e:'doesn\'t 다음에는 have: She doesn\'t have to wait.'},
+  {s:'You had better not eat that.',ko:'너 그거 안 먹는 게 좋을 거야.',x:['don\'t'],e:'had better not + 동사원형'}]},
+ {id:'n4',t:'과거: could · had to · used to',card:[
+  ['과거 모양','can → could(~할 수 있었다) / must·have to → had to(~해야 했다)','I could read when I was five.|나는 다섯 살 때 읽을 수 있었어.','We had to wait for an hour.|우리는 한 시간을 기다려야 했어.'],
+  ['used to = (예전에) ~하곤 했다, ~이었다','지금은 아닌 과거의 습관·상태.','I used to live in Daegu.|나는 예전에 대구에 살았어(지금은 아님).']],
+ qs:[
+  {c:'Yesterday I ___ finish my report before 6.',o:['had to','must','have to'],e:'yesterday(과거) + 의무 → had to'},
+  {c:'When she was young, she ___ swim very well.',o:['could','can','cans'],e:'과거의 능력 → could'},
+  {c:'He ___ play soccer, but now he plays tennis.',o:['used to','uses to','is used'],e:'예전 습관(지금은 아님) → used to'},
+  {f:'I used to living in Seoul.',w:3,r:'live',e:'used to 뒤 동사원형 live'},
+  {k:'There used to be a big tree here.',o:['예전에 여기 큰 나무가 있었다','여기 큰 나무를 쓰곤 했다','여기 큰 나무가 있을 것이다'],e:'used to be = 예전에 ~이 있었다'},
+  {s:'We had to walk home.',ko:'우리는 집까지 걸어가야 했어.',x:['must'],e:'had to + 동사원형'}]},
+ {id:'nq1',t:'조동사 퀴즈 2',quiz:true,from:['n1','n2','n3','n4','m3','m4'],qs:[
+  {c:'You ___ tell anyone. It\'s a secret.',o:['must not','don\'t have to','used to'],e:'비밀이니까 "말하면 안 된다" → must not'},
+  {c:'The lights are off. They ___ be out.',o:['must','can\'t','had to'],e:'불이 꺼져 있으니 분명 나갔을 것 → must'}]}
 ]},
 {t:'시제',lv:'초5~중2',ic:'⏰',lessons:[
  {id:'t1',t:'현재 · 현재진행',card:[
@@ -199,99 +244,99 @@ units:[
   {c:'She ___ forgets her homework. She is very careful.',o:['never','always','often'],e:'조심성이 많으니 "절대 잊지 않는다" → never'},
   {c:'The turtle moved ___.',o:['slowly','slow','slowness'],e:'동사 moved 를 꾸밈 → slowly'}]},
 ]},
-{t:'조동사',lv:'초4~중3',ic:'💪',lessons:[
- {id:'m1',t:'can · can\'t',card:[
-  ['can = ~할 수 있다','동사 앞에 can 을 붙이면 "할 수 있다"(능력)라는 뜻이 돼요. 못 하면 can\'t(cannot).','I can swim.|나는 수영할 수 있어.','She can\'t ride a bike.|그녀는 자전거를 못 타.'],
-  ['조동사 규칙 2가지','① can 뒤에는 늘 동사원형(swims ✗ → swim ○) ② 주어가 he·she 여도 cans 가 아니라 can','He can play the guitar.|그는 기타를 칠 수 있어.'],
-  ['can 으로 물어보기','Can 을 맨 앞으로! "~할 수 있니?", "~해도 돼?"(허락)도 돼요.','Can you jump high?|너 높이 뛸 수 있어?','Can I go out?|나가도 돼요?']],
+{t:'to부정사',lv:'중1~3',ic:'🎯',lessons:[
+ {id:'i1',t:'to + 동사원형 (~하는 것)',card:[
+  ['to부정사 = to + 동사원형','"~하는 것"처럼 명사 자리에 와요. 동사 뒤에 자주 나와요: want to, like to, hope to, plan to, decide to, need to','I want to be a vet.|나는 수의사가 되고 싶어.','She decided to join the club.|그녀는 동아리에 들어가기로 했어.'],
+  ['주어 자리는 It ~ to …','To learn English is fun. 보다 It is fun to learn English. 를 더 많이 써요.','It is important to sleep well.|잘 자는 것은 중요해.']],
  qs:[
-  {c:'My dog ___ swim.',o:['can','cans','can to'],e:'조동사 can 은 주어가 무엇이든 모양이 그대로예요.'},
-  {c:'She can ___ very fast.',o:['run','runs','running'],e:'can 뒤에는 동사원형이 와요.'},
-  {c:'I ___ ride a bike. I never learned.',o:['can\'t','can','cans'],e:'배운 적이 없으니 "못 탄다" → can\'t'},
-  {f:'He can sings very well.',w:2,r:'sing',e:'can 뒤에는 동사원형 sing.'},
-  {k:'Can I use your pencil?',o:['연필 써도 돼?','연필 쓸 줄 알아?','연필 썼어?'],e:'Can I ~? 는 "~해도 돼?"(허락)예요.'},
-  {s:'Can you play the piano?',ko:'너 피아노 칠 수 있어?',x:['plays'],e:'Can + 주어 + 동사원형 ~?'},
-  {c:'___ you help me, please?',o:['Can','Do can','Cans'],e:'물어볼 때는 Can 을 맨 앞에.'}]},
- {id:'m2',t:'will · won\'t',card:[
-  ['will = ~할 것이다','앞으로 일어날 일(미래)이나 "~할게"(내 생각)를 말할 때 써요. 부정은 won\'t(will not).','It will rain tomorrow.|내일 비가 올 거야.','I will call you.|내가 전화할게.'],
-  ['will 규칙','will 뒤에도 동사원형! 줄여서 I\'ll, you\'ll, she\'ll …','She will be ten next year.|그녀는 내년에 열 살이 될 거야.','I won\'t be late.|안 늦을게.']],
+  {c:'I want ___ a new bike.',o:['to buy','buy','buying to'],e:'want + to + 동사원형'},
+  {c:'She hopes to ___ a singer.',o:['become','becomes','became'],e:'to 뒤에는 동사원형'},
+  {c:'It is fun ___ with friends.',o:['to play','play','played'],e:'It is ~ to + 동사원형'},
+  {f:'We decided to went home early.',w:3,r:'go',e:'to 뒤 동사원형 go'},
+  {k:'My plan is to travel around the world.',o:['내 계획은 세계 여행을 하는 것이다','나는 세계 여행을 했다','나는 세계 여행을 계획했다'],e:'to travel = 여행하는 것'},
+  {s:'I need to study tonight.',ko:'나는 오늘 밤 공부해야 해.',x:['studies']}]},
+ {id:'i2',t:'명사 꾸미기 (~할)',card:[
+  ['명사 + to부정사 = ~할 (명사)','명사 바로 뒤에서 꾸며요.','I have a lot of homework to do.|나는 할 숙제가 많아.','Do you want something to drink?|마실 것 좀 줄까?'],
+  ['-thing + 형용사 + to','something cold to drink (차가운 마실 것)','It\'s time to go to bed.|잘 시간이야.']],
  qs:[
-  {c:'I ___ visit my grandma next Sunday.',o:['will','am','was'],e:'next Sunday(미래) → will'},
-  {c:'It will ___ cold tomorrow.',o:['be','is','being'],e:'will 뒤에는 동사원형 be.'},
-  {f:'She will goes to the park.',w:2,r:'go',e:'will 뒤 동사원형 go.'},
-  {c:'Don\'t worry. I ___ forget.',o:['won\'t','will','don\'t will'],e:'"잊지 않을게" → won\'t(will not).'},
-  {k:'We will have a test tomorrow.',o:['내일 시험을 볼 거야','어제 시험을 봤어','지금 시험을 보고 있어'],e:'will = 앞으로 할 일'},
-  {s:'I will help you.',ko:'내가 도와줄게.',x:['helps'],e:'I + will + 동사원형'}]},
- {id:'m3',t:'must · have to',card:[
-  ['must = ~해야 한다','꼭 해야 하는 일(의무)을 말해요. have to 도 거의 같은 뜻.','You must wear a seat belt.|안전벨트를 꼭 매야 해.','I have to clean my room.|나는 방을 치워야 해.'],
-  ['have to 는 주어에 맞춰요','he·she·it 이면 has to. must 는 늘 must.','She has to get up early.|그녀는 일찍 일어나야 해.']],
+  {c:'I have no time ___ TV.',o:['to watch','watch','watches'],e:'time + to watch = 볼 시간'},
+  {c:'Give me something ___.',o:['to eat','eat','eating to'],e:'something + to eat = 먹을 것'},
+  {c:'She needs a friend ___ with.',o:['to talk','talk','talking'],e:'a friend to talk with = 이야기할 친구'},
+  {c:'It is hot. I want something ___.',o:['cold to drink','to drink cold','drink cold'],e:'-thing + 형용사 + to: something cold to drink'},
+  {k:'He has many books to read.',o:['그는 읽을 책이 많다','그는 책을 많이 읽었다','그는 책을 읽기 위해 산다'],e:'books to read = 읽을 책'},
+  {s:'It is time to say goodbye.',ko:'작별 인사를 할 시간이야.',x:['saying']}]},
+ {id:'i3',t:'~하기 위해 · ~해서',card:[
+  ['목적: ~하기 위해','문장 뒤에 to + 동사원형','I went to the store to buy milk.|나는 우유를 사러 가게에 갔어.','She studies hard to pass the test.|그녀는 시험에 붙으려고 열심히 공부해.'],
+  ['감정의 이유: ~해서','glad / happy / sad / sorry / surprised + to','I\'m glad to see you.|만나서 반가워.','She was sad to hear the news.|그녀는 그 소식을 듣고 슬펐어.']],
  qs:[
-  {c:'You ___ stop at a red light.',o:['must','can','will'],e:'빨간불에는 "멈춰야 한다"(의무) → must'},
-  {c:'He ___ to feed his cat every day.',o:['has','have','must'],e:'He 다음에는 has to.'},
-  {c:'I have to ___ my homework now.',o:['finish','finishes','finished'],e:'have to 뒤에는 동사원형.'},
-  {f:'She must studies for the test.',w:2,r:'study',e:'must 뒤 동사원형 study.'},
-  {k:'Students must be quiet in the library.',o:['도서관에서 조용히 해야 한다','도서관에서 조용히 할 수 있다','도서관에서 조용했다'],e:'must = ~해야 한다'},
-  {s:'We have to wait here.',ko:'우리는 여기서 기다려야 해.',x:['has'],e:'We + have to + 동사원형'}]},
- {id:'m4',t:'should',card:[
-  ['should = ~하는 게 좋겠다','충고하거나 권할 때 써요. must 보다 부드러워요. 부정은 shouldn\'t.','You should drink more water.|물을 더 마시는 게 좋겠어.','You shouldn\'t eat too much candy.|사탕을 너무 많이 먹지 않는 게 좋아.'],
-  ['should 로 물어보기','"~할까?"','What should I do?|나 뭐 해야 할까?']],
+  {c:'He got up early ___ the first bus.',o:['to catch','catch','catches'],e:'목적(~하기 위해) → to catch'},
+  {c:'I\'m happy ___ you again.',o:['to meet','meet','met'],e:'감정 + to = ~해서'},
+  {k:'She saved money to buy a laptop.',o:['노트북을 사려고 돈을 모았다','노트북을 사서 돈을 모았다','노트북을 산 돈을 모았다'],e:'to buy = 사기 위해(목적)'},
+  {k:'We were surprised to see him there.',o:['거기서 그를 보고 놀랐다','그를 보려고 놀랐다','그를 볼 것에 놀랄 것이다'],e:'surprised to see = 보고 놀랐다(감정의 이유)'},
+  {f:'I came here for meet you.',w:3,r:'to',e:'목적은 to + 동사원형: to meet you'},
+  {s:'We went to the library to borrow books.',ko:'우리는 책을 빌리러 도서관에 갔어.',x:['for']}]},
+ {id:'i4',t:'too~to · enough to · how to',card:[
+  ['too + 형용사 + to = 너무 ~해서 …할 수 없다','The box is too heavy to lift.|상자가 너무 무거워서 들 수 없어.'],
+  ['형용사 + enough + to = …할 만큼 충분히 ~하다','He is tall enough to touch the ceiling.|그는 천장에 닿을 만큼 키가 커.'],
+  ['의문사 + to','how to (~하는 방법), what to (무엇을 ~할지), where to (어디로 ~할지)','I don\'t know how to swim.|나는 수영하는 법을 몰라.','Tell me what to do.|뭘 해야 할지 말해 줘.']],
  qs:[
-  {c:'You look tired. You ___ go to bed early.',o:['should','can\'t','won\'t'],e:'피곤해 보이는 친구에게 충고 → should'},
-  {c:'You ___ play with fire. It\'s dangerous.',o:['shouldn\'t','should','can'],e:'위험하니까 "하지 않는 게 좋다" → shouldn\'t'},
-  {f:'He should to see a doctor.',w:2,r:'see (to 빼기)',e:'should 뒤에는 바로 동사원형. should to ✗'},
-  {k:'What should I wear?',o:['뭘 입는 게 좋을까?','뭘 입었어?','뭘 입을 수 있어?'],e:'should I ~? = ~하는 게 좋을까?'},
-  {s:'You should say sorry.',ko:'너는 미안하다고 말하는 게 좋겠어.',x:['says'],e:'You + should + 동사원형'},
-  {c:'It\'s cold outside. You should ___ a jacket.',o:['wear','wears','wearing'],e:'should 뒤 동사원형'}]},
- {id:'mq1',t:'조동사 퀴즈',quiz:true,from:['m1','m2','m3','m4'],qs:[
-  {c:'Look at the clouds. It ___ rain soon.',o:['will','must to','cans'],e:'구름을 보고 앞으로 일어날 일 → will'},
-  {c:'___ I open the window?',o:['Can','Do','Am'],e:'허락을 구할 때 Can I ~?'},
-  {f:'They must wears uniforms.',w:2,r:'wear',e:'must 뒤 동사원형'}]},
- {id:'n1',open:1,t:'부탁 · 허락 (공손하게)',card:[
-  ['더 공손한 부탁: Could / Would you ~?','Can you ~? 보다 Could you ~? / Would you ~? 가 더 공손해요.','Could you open the door?|문 좀 열어 주시겠어요?','Would you like some tea?|차 좀 드릴까요? (권유)'],
-  ['허락: May I ~?','Can I ~? 보다 정중한 말. 대답은 Yes, you may. / Sure.','May I come in?|들어가도 될까요?']],
+  {c:'The tea is ___ hot to drink.',o:['too','enough','very'],e:'너무 뜨거워서 못 마심 → too ~ to'},
+  {c:'She is old ___ to go to school.',o:['enough','too','so'],e:'형용사 + enough + to'},
+  {c:'Can you teach me ___ to use this app?',o:['how','what','who'],e:'how to = ~하는 방법'},
+  {k:'I was too tired to walk.',o:['너무 피곤해서 걸을 수 없었다','걸을 만큼 피곤했다','걸어서 피곤했다'],e:'too ~ to = 너무 ~해서 …할 수 없다'},
+  {f:'He is enough strong to carry it.',w:2,r:'strong enough',e:'enough 는 형용사 뒤: strong enough'},
+  {s:'I don\'t know what to say.',ko:'무슨 말을 해야 할지 모르겠어.',x:['how']}]},
+ {id:'iq1',t:'to부정사 퀴즈',quiz:true,from:['i1','i2','i3','i4'],qs:[
+  {c:'She went to the bakery ___ some bread.',o:['to buy','buying','bought'],e:'목적(~하러) → to buy'},
+  {c:'Do you know where ___ the tickets?',o:['to get','get','getting'],e:'where to + 동사원형 = 어디서 ~할지'}]}
+]},
+{t:'관계대명사',lv:'중2~3',ic:'🔗',lessons:[
+ {id:'r1',t:'who · which (주격)',card:[
+  ['관계대명사 = 두 문장을 잇는 말','앞의 명사를 뒤에서 꾸며 줘요. 사람이면 who, 사물·동물이면 which, 둘 다 that 도 돼요.','I have a friend who lives in Busan.|나는 부산에 사는 친구가 있어.','This is the bus which goes to the zoo.|이건 동물원에 가는 버스야.'],
+  ['두 문장 합치기','I have a friend. + He lives in Busan. → He 대신 who 를 넣어 이어요. who 뒤 동사는 앞 명사에 맞춰요.','The boy who plays soccer is Jun.|축구하는 남자아이는 준이야.']],
  qs:[
-  {c:'___ you pass me the salt, please?',o:['Could','Must','Should'],e:'공손한 부탁 → Could you ~?'},
-  {c:'___ I borrow your book?',o:['May','Must','Will'],e:'허락을 정중하게 구할 때 → May I ~?'},
-  {k:'Would you like some cake?',o:['케이크 좀 드실래요?','케이크를 좋아했나요?','케이크를 먹어야 해요'],e:'Would you like ~? = ~하시겠어요?(권유)'},
-  {f:'Could you helping me?',w:2,r:'help',e:'Could 뒤 동사원형'},
-  {c:'"May I sit here?" — "Yes, you ___."',o:['may','do','are'],e:'May I ~? → Yes, you may.'},
-  {s:'Would you close the window?',ko:'창문 좀 닫아 주시겠어요?',x:['closes'],e:'Would you + 동사원형 ~?'}]},
- {id:'n2',t:'추측: may · might · must · can\'t',card:[
-  ['확실한 정도로 고르기','must be: 틀림없이 ~일 거야(아주 확실) → may/might: ~일지도 몰라(반반) → can\'t be: ~일 리가 없어','He must be hungry. He skipped lunch.|점심을 걸렀으니 분명 배고플 거야.','She may be at home.|그녀는 집에 있을지도 몰라.','That can\'t be true!|그게 사실일 리 없어!'],
-  ['might 는 may 보다 조금 더 약한 추측','It might snow tonight.|오늘 밤 눈이 올지도 몰라.']],
+  {c:'I have a friend ___ lives in Busan.',o:['who','which','what'],e:'앞 말이 사람(a friend) → who'},
+  {c:'This is the bus ___ goes to the zoo.',o:['which','who','whose'],e:'앞 말이 사물(the bus) → which'},
+  {c:'The girl who ___ next to me is Mina.',o:['sits','sit','sitting'],e:'who 가 가리키는 the girl 이 한 명 → sits'},
+  {f:'I know a man which can speak five languages.',w:4,r:'who',e:'사람(a man) → who'},
+  {k:'The cat that is sleeping on the sofa is mine.',o:['소파에서 자고 있는 고양이는 내 고양이다','고양이가 소파에서 자는 것은 내 것이다','내 고양이는 소파에서 잘 것이다'],e:'that is sleeping on the sofa 가 the cat 을 꾸며요.'},
+  {s:'She is the teacher who helped me.',ko:'그녀는 나를 도와준 선생님이야.',x:['which'],e:'사람(the teacher) → who'}]},
+ {id:'r2',t:'목적격 · 빼도 되는 관계대명사',card:[
+  ['목적격 관계대명사','관계대명사 뒤에 "주어 + 동사"가 오면 목적격이에요. 사람 who(m), 사물 which, 둘 다 that.','This is the cake which my mom made.|이건 엄마가 만든 케이크야.','He is the boy who(m) I met yesterday.|그는 내가 어제 만난 남자아이야.'],
+  ['목적격은 빼도 돼요','The movie (that) I saw was great. 처럼 빼도 뜻이 같아요. 주격(who lives …)은 빼면 안 돼요.','The song I like is on the radio.|내가 좋아하는 노래가 라디오에 나와.']],
  qs:[
-  {c:'She has been running for an hour. She ___ be tired.',o:['must','can\'t','may not'],e:'한 시간이나 뛰었으니 "분명 피곤할 것" → must'},
-  {c:'He just ate a big pizza. He ___ be hungry now.',o:['can\'t','must','should'],e:'방금 피자를 먹었으니 "배고플 리 없다" → can\'t'},
-  {c:'Take an umbrella. It ___ rain later.',o:['might','must not','can\'t'],e:'확실하지 않은 추측 → might'},
-  {k:'The answer may be wrong.',o:['답이 틀렸을지도 모른다','답은 틀려야 한다','답이 틀릴 수 없다'],e:'may = ~일지도 모른다'},
-  {k:'That can\'t be Tom. He is in Busan now.',o:['저 사람이 톰일 리 없다','저 사람은 톰이어야 한다','저 사람은 톰일 수 있다'],e:'can\'t be = ~일 리가 없다'},
-  {f:'She must is at school now.',w:2,r:'be',e:'must 뒤 동사원형 be'}]},
- {id:'n3',t:'must not · don\'t have to · had better',card:[
-  ['뜻이 완전히 달라요!','must not: ~하면 안 된다(금지) / don\'t have to: ~할 필요 없다','You must not touch it.|그거 만지면 안 돼.','You don\'t have to hurry.|서두를 필요 없어.'],
-  ['had better = ~하는 게 낫다(안 하면 곤란)','should 보다 강한 충고. had better 뒤 동사원형, 부정은 had better not.','You had better leave now.|지금 출발하는 게 좋겠어.','You\'d better not be late.|늦지 않는 게 좋을 거야.']],
+  {c:'This is the bag ___ I bought yesterday.',o:['which','who','whose'],e:'사물(the bag) + I bought → 목적격 which'},
+  {c:'The man ___ we met at the park was kind.',o:['whom','which','what'],e:'사람(the man) + we met → 목적격 whom(who 도 돼요)'},
+  {c:'Is this the key ___ you lost?',o:['that','who','what'],e:'사물(the key) + you lost → that(which)'},
+  {f:'The doll which she made are cute.',w:5,r:'is',e:'꾸미는 말을 빼면 The doll is cute. 인형이 하나 → is'},
+  {k:'The pizza we ordered was cold.',o:['우리가 주문한 피자는 식어 있었다','우리는 차가운 피자를 주문했다','피자를 주문해서 추웠다'],e:'we ordered 앞에 that 이 빠졌어요: 우리가 주문한 피자'},
+  {s:'This is the dog I found.',ko:'이게 내가 찾은 개야.',x:['who'],e:'목적격 that 이 빠진 문장'}]},
+ {id:'r3',t:'whose · that 을 쓰는 경우',card:[
+  ['whose = 그 사람(것)의','소유를 이어요. whose 뒤에는 바로 명사가 와요.','I have a friend whose dad is a pilot.|나는 아빠가 조종사인 친구가 있어.','This is the house whose roof is red.|이건 지붕이 빨간 집이야.'],
+  ['that 을 주로 쓰는 경우','앞에 the only · the first · 최상급 · all · -thing 이 있으면 that 을 주로 써요.','He is the only boy that can solve it.|그는 그걸 풀 수 있는 유일한 남자아이야.','Tell me everything that you know.|네가 아는 걸 전부 말해 줘.']],
  qs:[
-  {c:'Tomorrow is Saturday. You ___ go to school.',o:['don\'t have to','must not','have to'],e:'토요일이라 "갈 필요가 없다" → don\'t have to'},
-  {c:'You ___ run by the pool. It\'s dangerous.',o:['must not','don\'t have to','had better'],e:'위험하니까 금지 → must not'},
-  {c:'It\'s late. You had better ___ home.',o:['go','to go','going'],e:'had better 뒤 동사원형'},
-  {k:'You don\'t have to bring lunch.',o:['점심을 가져올 필요 없다','점심을 가져오면 안 된다','점심을 꼭 가져와야 한다'],e:'don\'t have to = ~할 필요 없다'},
-  {f:'She doesn\'t has to wait.',w:2,r:'have',e:'doesn\'t 다음에는 have: She doesn\'t have to wait.'},
-  {s:'You had better not eat that.',ko:'너 그거 안 먹는 게 좋을 거야.',x:['don\'t'],e:'had better not + 동사원형'}]},
- {id:'n4',t:'과거: could · had to · used to',card:[
-  ['과거 모양','can → could(~할 수 있었다) / must·have to → had to(~해야 했다)','I could read when I was five.|나는 다섯 살 때 읽을 수 있었어.','We had to wait for an hour.|우리는 한 시간을 기다려야 했어.'],
-  ['used to = (예전에) ~하곤 했다, ~이었다','지금은 아닌 과거의 습관·상태.','I used to live in Daegu.|나는 예전에 대구에 살았어(지금은 아님).']],
+  {c:'I met a girl ___ sister is a singer.',o:['whose','who','which'],e:'그녀의 언니 → whose + 명사'},
+  {c:'He has a dog ___ name is Max.',o:['whose','which','who'],e:'개의 이름 → whose name'},
+  {c:'She is the first student ___ came to school.',o:['that','which','whose'],e:'the first 가 있으면 that'},
+  {f:'I know a boy who father is a cook.',w:4,r:'whose',e:'그의 아버지 → whose father'},
+  {k:'This is the best movie that I have ever seen.',o:['이건 내가 본 영화 중 가장 좋은 영화다','이건 내가 본 가장 좋은 영화가 아니다','나는 이 영화를 가장 먼저 봤다'],e:'최상급 the best + that'},
+  {s:'I have a friend whose mom is a teacher.',ko:'나는 엄마가 선생님인 친구가 있어.',x:['who'],e:'친구의 엄마 → whose mom'}]},
+ {id:'r4',t:'what (~하는 것)',card:[
+  ['what = ~하는 것','what 은 앞에 꾸밀 명사가 없어요. the thing which 와 뜻이 같아요.','What I want is a new phone.|내가 원하는 것은 새 폰이야.','I can\'t believe what he said.|나는 그가 한 말을 믿을 수 없어.'],
+  ['that 이냐 what 이냐','앞에 명사가 있으면 that(which), 없으면 what.','This is the bag that I wanted.|이게 내가 갖고 싶던 가방이야.','This is what I wanted.|이게 내가 갖고 싶던 거야.']],
  qs:[
-  {c:'Yesterday I ___ finish my report before 6.',o:['had to','must','have to'],e:'yesterday(과거) + 의무 → had to'},
-  {c:'When she was young, she ___ swim very well.',o:['could','can','cans'],e:'과거의 능력 → could'},
-  {c:'He ___ play soccer, but now he plays tennis.',o:['used to','uses to','is used'],e:'예전 습관(지금은 아님) → used to'},
-  {f:'I used to living in Seoul.',w:3,r:'live',e:'used to 뒤 동사원형 live'},
-  {k:'There used to be a big tree here.',o:['예전에 여기 큰 나무가 있었다','여기 큰 나무를 쓰곤 했다','여기 큰 나무가 있을 것이다'],e:'used to be = 예전에 ~이 있었다'},
-  {s:'We had to walk home.',ko:'우리는 집까지 걸어가야 했어.',x:['must'],e:'had to + 동사원형'}]},
- {id:'nq1',t:'조동사 퀴즈 2',quiz:true,from:['n1','n2','n3','n4','m3','m4'],qs:[
-  {c:'You ___ tell anyone. It\'s a secret.',o:['must not','don\'t have to','used to'],e:'비밀이니까 "말하면 안 된다" → must not'},
-  {c:'The lights are off. They ___ be out.',o:['must','can\'t','had to'],e:'불이 꺼져 있으니 분명 나갔을 것 → must'}]}
+  {c:'___ I need is some rest.',o:['What','That','Which'],e:'앞 명사 없이 "내가 필요한 것" → What'},
+  {c:'Show me ___ you bought.',o:['what','that','who'],e:'앞 명사 없음 → what(네가 산 것)'},
+  {c:'This is the cap ___ I lost.',o:['that','what','who'],e:'앞에 명사(the cap)가 있으니 that'},
+  {f:'I like the song what you sang.',w:4,r:'that',e:'앞에 명사(the song)가 있으면 that(which)'},
+  {k:'What she said made me happy.',o:['그녀가 한 말이 나를 기쁘게 했다','그녀는 무엇이 나를 기쁘게 하는지 말했다','그녀는 기쁘다고 말했다'],e:'What she said = 그녀가 한 말'},
+  {s:'That is what I mean.',ko:'그게 내가 하려는 말이야.',x:['which'],e:'what I mean = 내가 뜻하는 것'}]},
+ {id:'rq1',t:'관계대명사 퀴즈',quiz:true,from:['r1','r2','r3','r4'],qs:[
+  {c:'The students ___ won the contest were happy.',o:['who','which','whose'],e:'사람 + 동사(won) → 주격 who'},
+  {c:'Look at the tree ___ leaves are yellow.',o:['whose','which','what'],e:'나무의 잎 → whose leaves'}]}
 ]},
 {t:'총정리',lv:'중1~3',ic:'🏆',lessons:[
- {id:'z1',t:'총정리 퀴즈',quiz:true,from:['m1','m2','m3','m4','n1','n2','n3','n4','a1','a2','a3','a4','d1','d2','d3','d4','t1','t2','t3','t4','i1','i2','i3','i4'],n:20,qs:[
+ {id:'z1',t:'총정리 퀴즈',quiz:true,from:['m1','m2','m3','m4','n1','n2','n3','n4','a1','a2','a3','a4','d1','d2','d3','d4','t1','t2','t3','t4','i1','i2','i3','i4','r1','r2','r3','r4'],n:20,qs:[
   {c:'You ___ be hungry. You just had dinner!',o:['can\'t','must','should'],e:'방금 저녁을 먹었으니 "배고플 리 없다"'},
   {c:'She speaks English ___ than her brother.',o:['better','gooder','more well'],e:'well 의 비교급 better'},
   {f:'He was very exciting about the trip.',w:3,r:'excited',e:'사람이 신남을 느낌 → excited'}]}
