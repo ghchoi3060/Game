@@ -266,7 +266,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
-<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound-map.js?v=3"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/cloud.js?v=4" data-game="hidden"></script>
 <script src="engine.js?v=4"></script>
@@ -274,7 +274,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.11-1';var GENREV=1;   // GENREV: 장르 썸네일(genres/) 바꾸면 올린다
+var VERSION='12.13-1';var GENREV=1;   // GENREV: 장르 썸네일(genres/) 바꾸면 올린다
 var E=HiddenEngine();
 var LV={easy:{t:'초급',d:'틀린 그림 3곳'},normal:{t:'중급',d:'틀린 그림 6곳'},hard:{t:'고급',d:'틀린 그림 8곳'},crowd:{t:'군중',d:'똑같은 친구 3명'}};   // crowd 는 화면 버튼 없음(LV_KEYS 에 없음)
 var LV_KEYS=['easy','normal','hard'];
@@ -339,7 +339,7 @@ function build(){
   var TI=E.THEMES[G.theme]||E.THEMES.block;
   var seq=++buildSeq,diff=G.lv!=='crowd';
   $('pane0').querySelector('.tag').textContent='위 · '+GENRE_EMOJI[TI.genre]+' '+TI.name;
-  bgmGenre(TI.genre);
+  nextTrack();
   $('pair').hidden=!diff;$('crowdBox').hidden=diff;
   if(diff){
     S={mode:'diff',w:400,h:270,diffs:[],loading:true};
@@ -623,13 +623,15 @@ function paintVoice(){var b=$('voiceBtn');b.setAttribute('aria-pressed',VOICE.on
 $('voiceBtn').onclick=function(){VOICE.on=!VOICE.on;store('hidden.voice',VOICE.on);paintVoice();if(VOICE.on)sayPraise("Let's go!",3);else SND.stopVoice();};
 paintVoice();
 
-// ---------- 배경음악: 재미나이로 만든 곡(반복 구간을 이음새 없이 잘라 둠). 장르 묶음마다 곡이 달라요 ----------
-// 게임 = 장난감 마을 일렉트로 팝, 만화 = 귀여운 휘파람 곡, 영화 = 보물 찾기 모험
-var TUNES={'게임':'bgm-game','만화':'bgm-toon','영화':'bgm-movie'};
-var BGM={on:false,want:'게임',resume:false};
-function bgmStart(){BGM.on=true;SND.music(TUNES[BGM.want]);}
+// ---------- 배경음악: 재미나이로 만든 곡(반복 구간을 이음새 없이 잘라 둠). 6곡을 번갈아(2026-12-13) ----------
+// hide1 돋보기 탐정 재즈 팝, hide2 소풍 보물찾기 스카, hide3 마법 숲 켈틱 + 예전 곡 game 장난감 마을 일렉트로 팝, toon 휘파람, movie 보물 찾기 모험
+// 새 판(build)마다 다음 곡, 한 판을 오래 하면 3분마다 다음 곡. 지금 곡 번호는 hidden.track
+var TRACKS=['bgm-hide1','bgm-hide2','bgm-hide3','bgm-game','bgm-toon','bgm-movie'];
+var BGM={on:false,resume:false},trackI=typeof store('hidden.track')==='number'?store('hidden.track')%TRACKS.length:-1,trackAt=Date.now();
+function bgmStart(){BGM.on=true;trackAt=Date.now();SND.music(TRACKS[Math.max(trackI,0)]);}
 function bgmStop(){BGM.on=false;SND.stopMusic();}
-function bgmGenre(gn){if(TUNES[gn]){BGM.want=gn;if(BGM.on)SND.music(TUNES[gn]);}}
+function nextTrack(){trackI=(trackI+1)%TRACKS.length;store('hidden.track',trackI);trackAt=Date.now();if(BGM.on)SND.music(TRACKS[trackI]);}
+setInterval(function(){if(BGM.on&&!document.hidden&&Date.now()-trackAt>=180000)nextTrack();},5000);
 function paintMusic(){var b=$('musicBtn');b.setAttribute('aria-pressed',BGM.on);b.setAttribute('aria-label',BGM.on?'배경음악 끄기':'배경음악 켜기');}
 $('musicBtn').onclick=function(){
   if(BGM.on){bgmStop();store('hidden.music',false);}else{bgmStart();store('hidden.music',true);}
@@ -719,7 +721,7 @@ $('manualBtn').onclick=openManual;$('manualClose').onclick=closeManual;$('manual
 $('manualBg').addEventListener('click',function(e){if(e.target.id==='manualBg')closeManual();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('manualBg').hidden)closeManual();});
 // 시험용: 주소에 ?test=1 이면 상태를 밖에서 볼 수 있게
-if(/[?&]test=1/.test(location.search))window.__H={G:function(){return G;},S:function(){return S;},newGame:function(lv,th){newGame(lv,th);}};
+if(/[?&]test=1/.test(location.search))window.__H={G:function(){return G;},S:function(){return S;},newGame:function(lv,th){newGame(lv,th);},bgm:function(){return {i:trackI,at:trackAt,T:TRACKS};},ageTrack:function(ms){trackAt-=ms;}};
 var toastTimer=0;
 function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},2400);}
 

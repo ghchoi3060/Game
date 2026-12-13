@@ -63,7 +63,7 @@ GitHub 저장소 `ghchoi3060/Game` 을 Pages 로 공개한다. 주소는 `https:
 
 ## 이펙트·소리 (11.16-1)
 - 찾을 때: 누른 자리에서 `yay()`가 별 모양 폭발 + 글자별 색 튀어나오기 + 이모지가 날아가요. 칭찬 단계 `YAY[0..3]`(Good → Great → Excellent → Amazing)는 찾은 비율로 오르고, 4초 안에 연달아 찾으면 한 단계 더 올라가요. 다 찾으면 기존 `praise()`(가운데 큰 글씨)가 나와요.
-- 배경음악: `TUNES`는 장르 묶음마다 재미나이 곡(게임 `bgm-game` 장난감 마을 일렉트로 팝 / 만화 `bgm-toon` 휘파람 곡 / 영화 `bgm-movie` 보물 찾기 모험). 기본은 켜짐이고 첫 터치 때 시작해요. 🎵 버튼으로 끄면 `hidden.music=false`로 저장돼요. 찾기 "띵동"은 종소리(`bell`)를 찾을수록 올리고, 틀리면 `buzz`, 다 찾으면 팡파르+환호. 소리는 전부 재미나이로 만든 파일(`../common/sounds`, 재생은 `../common/sound.js`, 만드는 법은 `../tools/audio/README.md`). Web Audio 합성음·speechSynthesis 는 2026-12-05 에 걷어냈다.
+- 배경음악(2026-12-13 사용자: 여러 곡 번갈아): `TRACKS` 6곡을 차례로 — 새 곡 `bgm-hide1` 돋보기 탐정 재즈 팝 / `bgm-hide2` 소풍 보물찾기 스카 / `bgm-hide3` 마법 숲 켈틱 + 예전 곡 `bgm-game` 장난감 마을 일렉트로 팝 / `bgm-toon` 휘파람 / `bgm-movie` 보물 찾기 모험. 새 판(build)마다 다음 곡, 한 판이 3분 넘으면 다음 곡. 지금 곡 번호는 `hidden.track`. 확인: `node tools/test/test-hidden-sound.mjs`. 기본은 켜짐이고 첫 터치 때 시작해요. 🎵 버튼으로 끄면 `hidden.music=false`로 저장돼요. 찾기 "띵동"은 종소리(`bell`)를 찾을수록 올리고, 틀리면 `buzz`, 다 찾으면 팡파르+환호. 소리는 전부 재미나이로 만든 파일(`../common/sounds`, 재생은 `../common/sound.js`, 만드는 법은 `../tools/audio/README.md`). Web Audio 합성음·speechSynthesis 는 2026-12-05 에 걷어냈다.
 - 창(설명서·장르·결과)이 떠 있으면 뒤 화면이 스크롤되지 않아요. CSS(`:has`, overscroll-behavior)와 touchmove 차단을 함께 써요.
 
 ## 재미나이 그림 (12.06-1)

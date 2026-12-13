@@ -11,6 +11,7 @@
 | `bgm-bunny/cat/bear/chick/puppy/panda.aac` | 계단 캐릭터별 곡 | 음악 만들기 (곡마다 프롬프트 아래) |
 | `bgm-game/toon/movie.aac` | 숨은그림 장르별 곡 | 음악 만들기 |
 | `bgm-color1~4.aac` | 색칠 배경음악(번갈아, 2026-12-13) | 음악 만들기, 원본 `tools/coloring/music-src/m-color*.mp3`(git 제외). `sound-map.js` 의 MUSIC_MAP 에는 손으로 더했다 — `mkmap.js` 를 다시 돌리면 결과 폴더의 music-map.json 에 color 곡도 있어야 한다 |
+| `bgm-hide1~3.aac` | 숨은그림 배경음악(번갈아, 2026-12-13) | 음악 만들기, 원본 `tools/audio/music-src/m-hide*.mp3`(git 제외). MUSIC_MAP 에 손으로 더했다(color 와 같음) |
 | `sfx.aac` | 효과음 10개 묶음: xylo bell sparkle fanfare cheer whoosh boom fall buzz coin | 동영상 만들기(Veo) 2편의 소리 |
 | `voices.aac` | 감탄 음성 54개 묶음(Great!·Amazing!·Oh yeah! …) | Canvas 앱 + Gemini TTS(목소리 Puck) |
 
@@ -25,6 +26,7 @@
   - 블록: upbeat joyful casual puzzle, 140 BPM C major, marimba·synth·claps
   - 계단: bunny bubblegum pop 136 / cat funk 122 Am / bear polka 140 F / chick 8-bit chiptune 150 G / puppy pop punk 144 G / panda disco 126 Am
   - 숨은그림: toy block town electro pop 138 F / cartoon school whistling 120 C / treasure adventure movie 126 Am→C
+  - 숨은그림 2차(2026-12-13): magnifying glass detective sneaky jazz pop 112 F / sunny picnic treasure hunt bouncy ska pop 132 G / magical forest search whimsical celtic folk 124 D — 셋 다 한 번에 됨
   - 한 번에 효과음 여러 개를 요청하면 "limit for this turn" 으로 거절되거나 박자 있는 곡으로 엮여 나와서 효과음엔 못 썼다. 음성(노래 가사)도 노래처럼 이어져서 못 썼다.
 - **효과음**: 도구 → 동영상 만들기. 소리가 같이 나오는 10초 영상에 "Second 0-2: … WHOOSH. Second 2.5-4: … BOOM …" 처럼 초마다 소리 하나씩, `Audio: no music, no voices, only clean loud isolated sound effects, each followed by silence` 를 적으면 요청한 시간대에 따로따로 깨끗하게 나왔다.
   1편: 슝·쿵·미끄럼 피리(떨어짐)·땡(틀림)·동전. 2편: 실로폰 한 음·종 딩·마법 반짝·트럼펫 팡파르·환호.

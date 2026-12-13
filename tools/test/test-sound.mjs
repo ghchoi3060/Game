@@ -21,7 +21,7 @@ for (const m of hd.match(/var YAY=\[[^;]*;/)[0].matchAll(/'([^']+)'/g)) want.add
 const miss = [...want].filter((p) => !low.has(p.toLowerCase()));
 ok(!miss.length, `감탄 문구 ${want.size}개 모두 음성 있음` + (miss.length ? ' — 없음: ' + miss.join(', ') : ''));
 // 2) 게임마다 열어서 터치 → 효과음·음성 받기, 음악 버튼
-const games = [['블록', 'bgm-block', true], ['계단', 'bgm-bunny', false], ['숨은그림', 'bgm-game', false], ['빙고', null, false]];
+const games = [['블록', 'bgm-block', true], ['계단', 'bgm-bunny', false], ['숨은그림', 'bgm-hide1', false], ['빙고', null, false]];
 for (const [g, track, musicOff] of games) {
   const p = await b.page(base + '/' + encodeURIComponent(g) + '/');
   await sleep(500);
@@ -44,7 +44,7 @@ for (const [g, track, musicOff] of games) {
 {
   const p = await b.page(base + '/블록/');
   const r = await p.ev(`(async()=>{const c=new AudioContext(),out=[];for(const [k,L] of Object.entries(SOLSOL_MUSIC_MAP)){const a=await (await fetch('../common/sounds/'+k+'.aac')).arrayBuffer();const d=await c.decodeAudioData(a);out.push([k,+(d.duration-L).toFixed(3)]);}return out})()`);
-  ok(r.every((x) => x[1] > 0.99 && x[1] < 1.05), '배경음악 10곡 디코드·길이(반복 + 앞뒤 1초): ' + r.map((x) => x[0].slice(4) + ' ' + x[1]).join(', '));
+  ok(r.every((x) => x[1] > 0.99 && x[1] < 1.05), '배경음악 디코드·길이(반복 + 앞뒤 1초): ' + r.map((x) => x[0].slice(4) + ' ' + x[1]).join(', '));
   await p.close();
 }
 b.close(); server.close();
