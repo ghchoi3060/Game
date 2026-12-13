@@ -146,11 +146,11 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .card{background:var(--surface);border-radius:20px;padding:18px;box-shadow:0 6px 0 var(--shade);text-align:center;width:min(100%,320px);display:flex;flex-direction:column;gap:10px}
 .card h2{margin:0;font-family:var(--f-display);font-size:28px;font-weight:700;text-wrap:balance}
 .card p{margin:0;color:var(--muted);font-weight:700}
-.forms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.forms button{border:2px solid var(--line);background:var(--wood);border-radius:14px;box-shadow:0 4px 0 var(--board-edge);padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#3B2A14}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.forms button{min-width:0;border:2px solid var(--line);background:var(--wood);border-radius:14px;box-shadow:0 4px 0 var(--board-edge);padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#3B2A14}
 .forms button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 4px 0 var(--accent-deep)}
-.forms .row{display:flex;gap:2px}
-.forms .row .pc{width:28px;height:28px;filter:none}
+.forms .row{display:flex;gap:2px;max-width:100%}
+.forms .row .pc{flex:0 1 28px;min-width:0;width:28px;height:auto;aspect-ratio:1;filter:none}   /* 화면이 낮으면(판이 좁아짐) 말이 줄어 상차림 창이 판 밖으로 안 나가게 */
 .forms .nm{font-weight:800;font-size:14px}
 
 /* 기보 */

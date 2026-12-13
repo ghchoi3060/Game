@@ -16,6 +16,7 @@ window.SOLSOL_GAMES=[
     h+='<h2>'+esc(pre+g.group)+'</h2><nav>'+g.games.map(function(x){
       return '<a href="'+encodeURI(x[0])+'/"><img src="'+encodeURI(x[0])+'/thumb.webp?v=1" alt="" width="72" height="72" decoding="async"><b>'+esc(x[1])+'</b></a>';}).join('')+'</nav>';
   });
-  m.insertAdjacentHTML('beforeend',h);
+  // 홈 화면 앱 안내(#appTip)는 목록 아래에 오게 그 앞에 넣는다(예전에는 안내 글이 목록 위에 나왔다)
+  var tip=document.getElementById('appTip');if(tip&&tip.parentNode===m)tip.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('beforeend',h);
   try{if(home)localStorage.setItem('solsol.home',home);else localStorage.removeItem('solsol.home');}catch(e){}
 })();

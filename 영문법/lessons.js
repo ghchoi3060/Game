@@ -133,7 +133,7 @@ units:[
   {c:'"The phone is ringing." — "OK, I ___ get it."',o:['will','am going','was'],e:'그 자리에서 정한 일 → will'},
   {f:'He is going to visits his uncle.',w:4,r:'visit',e:'going to 뒤 동사원형 visit'},
   {k:'It is going to snow tonight.',o:['오늘 밤 눈이 올 것 같다','오늘 밤 눈이 왔다','오늘 밤 눈 속으로 간다'],e:'be going to = ~할 것이다(곧 일어날 일)'},
-  {s:'I am going to learn Chinese.',ko:'나는 중국어를 배울 거야.',x:['will']}]},
+  {s:'I am going to learn Chinese.',ko:'나는 중국어를 배울 거야.',x:['will'],e:'I + am going to + 동사원형(learn)'}]},
  {id:'t4',t:'현재완료 (중학)',card:[
   ['have/has + 과거분사(p.p.)','과거에 일어난 일이 지금까지 이어지거나 지금과 관련 있을 때. he·she 는 has.','I have lived here for five years.|나는 여기서 5년째 살고 있어(계속).','She has lost her key.|그녀는 열쇠를 잃어버렸어(그래서 지금 없음).'],
   ['경험: ever · never','Have you ever ~? = ~해 본 적 있니?','Have you ever been to Japan?|일본에 가 본 적 있어?','I have never seen snow.|나는 눈을 본 적이 없어.'],
@@ -146,7 +146,7 @@ units:[
   {c:'I ___ him two days ago.',o:['met','have met','meet'],e:'ago(과거 시점)와는 과거형 met'},
   {f:'He have already finished his lunch.',w:1,r:'has',e:'He → has + p.p.'},
   {k:'I have never ridden a horse.',o:['말을 타 본 적이 없다','말을 탈 수 없다','말을 타지 않을 것이다'],e:'have never + p.p. = ~해 본 적이 없다'},
-  {s:'Have you finished your homework yet?',ko:'너 숙제 벌써 다 했어?',x:['Did']}]},
+  {s:'Have you finished your homework yet?',ko:'너 숙제 벌써 다 했어?',x:['Did'],e:'현재완료 질문: Have + 주어 + 과거분사(finished) ~ yet?'}]},
  {id:'tq1',t:'시제 퀴즈',quiz:true,from:['t1','t2','t3','t4'],qs:[
   {c:'Listen! Someone ___ at the door.',o:['is knocking','knocks','knocked'],e:'Listen!(지금 일어나는 일) → 현재진행'},
   {c:'My father ___ a doctor ten years ago.',o:['was','has been','is'],e:'ten years ago(과거 시점) → was'}]}
@@ -254,7 +254,7 @@ units:[
   {c:'It is fun ___ with friends.',o:['to play','play','played'],e:'It is ~ to + 동사원형'},
   {f:'We decided to went home early.',w:3,r:'go',e:'to 뒤 동사원형 go'},
   {k:'My plan is to travel around the world.',o:['내 계획은 세계 여행을 하는 것이다','나는 세계 여행을 했다','나는 세계 여행을 계획했다'],e:'to travel = 여행하는 것'},
-  {s:'I need to study tonight.',ko:'나는 오늘 밤 공부해야 해.',x:['studies']}]},
+  {s:'I need to study tonight.',ko:'나는 오늘 밤 공부해야 해.',x:['studies'],e:'need + to + 동사원형(study)'}]},
  {id:'i2',t:'명사 꾸미기 (~할)',card:[
   ['명사 + to부정사 = ~할 (명사)','명사 바로 뒤에서 꾸며요.','I have a lot of homework to do.|나는 할 숙제가 많아.','Do you want something to drink?|마실 것 좀 줄까?'],
   ['-thing + 형용사 + to','something cold to drink (차가운 마실 것)','It\'s time to go to bed.|잘 시간이야.']],
@@ -264,7 +264,7 @@ units:[
   {c:'She needs a friend ___ with.',o:['to talk','talk','talking'],e:'a friend to talk with = 이야기할 친구'},
   {c:'It is hot. I want something ___.',o:['cold to drink','to drink cold','drink cold'],e:'-thing + 형용사 + to: something cold to drink'},
   {k:'He has many books to read.',o:['그는 읽을 책이 많다','그는 책을 많이 읽었다','그는 책을 읽기 위해 산다'],e:'books to read = 읽을 책'},
-  {s:'It is time to say goodbye.',ko:'작별 인사를 할 시간이야.',x:['saying']}]},
+  {s:'It is time to say goodbye.',ko:'작별 인사를 할 시간이야.',x:['saying'],e:'time + to say = 말할 시간(명사 꾸미기)'}]},
  {id:'i3',t:'~하기 위해 · ~해서',card:[
   ['목적: ~하기 위해','문장 뒤에 to + 동사원형','I went to the store to buy milk.|나는 우유를 사러 가게에 갔어.','She studies hard to pass the test.|그녀는 시험에 붙으려고 열심히 공부해.'],
   ['감정의 이유: ~해서','glad / happy / sad / sorry / surprised + to','I\'m glad to see you.|만나서 반가워.','She was sad to hear the news.|그녀는 그 소식을 듣고 슬펐어.']],
@@ -274,7 +274,7 @@ units:[
   {k:'She saved money to buy a laptop.',o:['노트북을 사려고 돈을 모았다','노트북을 사서 돈을 모았다','노트북을 산 돈을 모았다'],e:'to buy = 사기 위해(목적)'},
   {k:'We were surprised to see him there.',o:['거기서 그를 보고 놀랐다','그를 보려고 놀랐다','그를 볼 것에 놀랄 것이다'],e:'surprised to see = 보고 놀랐다(감정의 이유)'},
   {f:'I came here for meet you.',w:3,r:'to',e:'목적은 to + 동사원형: to meet you'},
-  {s:'We went to the library to borrow books.',ko:'우리는 책을 빌리러 도서관에 갔어.',x:['for']}]},
+  {s:'We went to the library to borrow books.',ko:'우리는 책을 빌리러 도서관에 갔어.',x:['for'],e:'목적(~하러)은 to + 동사원형: to borrow'}]},
  {id:'i4',t:'too~to · enough to · how to',card:[
   ['too + 형용사 + to = 너무 ~해서 …할 수 없다','The box is too heavy to lift.|상자가 너무 무거워서 들 수 없어.'],
   ['형용사 + enough + to = …할 만큼 충분히 ~하다','He is tall enough to touch the ceiling.|그는 천장에 닿을 만큼 키가 커.'],
@@ -285,7 +285,7 @@ units:[
   {c:'Can you teach me ___ to use this app?',o:['how','what','who'],e:'how to = ~하는 방법'},
   {k:'I was too tired to walk.',o:['너무 피곤해서 걸을 수 없었다','걸을 만큼 피곤했다','걸어서 피곤했다'],e:'too ~ to = 너무 ~해서 …할 수 없다'},
   {f:'He is enough strong to carry it.',w:2,r:'strong enough',e:'enough 는 형용사 뒤: strong enough'},
-  {s:'I don\'t know what to say.',ko:'무슨 말을 해야 할지 모르겠어.',x:['how']}]},
+  {s:'I don\'t know what to say.',ko:'무슨 말을 해야 할지 모르겠어.',x:['how'],e:'what to say = 무슨 말을 할지(의문사 + to)'}]},
  {id:'iq1',t:'to부정사 퀴즈',quiz:true,from:['i1','i2','i3','i4'],qs:[
   {c:'She went to the bakery ___ some bread.',o:['to buy','buying','bought'],e:'목적(~하러) → to buy'},
   {c:'Do you know where ___ the tickets?',o:['to get','get','getting'],e:'where to + 동사원형 = 어디서 ~할지'}]}

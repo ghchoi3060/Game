@@ -166,7 +166,7 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 .mbtn{border:2px solid var(--line);background:var(--surface);border-radius:12px;width:38px;height:38px;font-size:17px;display:grid;place-items:center;box-shadow:0 3px 0 var(--line);padding:0}.mbtn[aria-pressed="false"]{opacity:.45}
 .ver{text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}}
+@media (max-width:400px){.tabs button{padding:6px 9px}.brand{font-size:17px}}   /* 🎵 버튼 때문에 390px(아이폰)에서 탭이 둘째 줄로 내려가던 것: 다른 대국 게임보다 넓은 폭부터 줄인다 */
 </style>
 </head>
 <body>
@@ -241,7 +241,7 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 <script>
 (function(){
 'use strict';
-var VERSION='12.11-2';
+var VERSION='12.14-1';
 var E=OmokEngine(),N=E.N,NN=E.NN,BLACK=1,WHITE=2;
 var TEST=/[?&]test=1/.test(location.search);
 // 봇 10단계: depth 0 은 점수 상위 후보 중 무작위(noise), miss 는 상대 5목 자리를 못 막을 확률

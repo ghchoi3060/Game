@@ -237,7 +237,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.10-2';
+var VERSION='12.14-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -309,7 +309,7 @@ function solution(l){if(!sol[l.id])sol[l.id]=K.solve(l);return sol[l.id];}
 function openLevel(l){
   stopRun(true);cur=l;
   $('view-pick').hidden=true;$('view-play').hidden=false;
-  $('pTitle').innerHTML=l.ch.emoji+' '+l.ch.id+'-'+l.no+' '+l.ch.name+'<small>도토리를 모두 줍고 집으로!</small>';
+  $('pTitle').innerHTML=l.ch.emoji+' '+l.ch.id+'-'+l.no+' '+l.ch.name+'<small>'+(K.acorns(l).length?'도토리를 모두 줍고 집으로!':'집까지 가요!')+'</small>';
   $('tipTxt').textContent=l.tip;
   prog=fromSaved(codes[l.id]);cursor={path:[],idx:prog.length};
   resetWorld();renderPal();renderCode();layout();

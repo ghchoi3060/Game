@@ -422,8 +422,9 @@ function lose(order){
   rest.sort(function(a,b){return dist(a)-dist(b);});
   function dist(p){var r=(p/G.w)|0,c=p%G.w;return Math.abs(r-br)+Math.abs(c-bc);}
   var step=Math.max(18,Math.min(70,900/Math.max(1,rest.length)));
-  rest.forEach(function(p,k){setTimeout(function(){if(G.over!=='lose')return;G.open[p]=true;render();if(k%4===0)explode(p,false);},250+k*step);});
-  setTimeout(function(){if(G.over==='lose'){save();showResult(false);}},450+rest.length*step+500);
+  var g=G;   // 드러내는 도중 새 판을 시작하면 남은 타이머가 새 판을 건드리지 않게
+  rest.forEach(function(p,k){setTimeout(function(){if(G!==g||G.over!=='lose')return;G.open[p]=true;render();if(k%4===0)explode(p,false);},250+k*step);});
+  setTimeout(function(){if(G===g&&G.over==='lose'){save();showResult(false);}},450+rest.length*step+500);
 }
 function win(order){
   G.over='win';
@@ -570,7 +571,9 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 var saved=store('mine.game');
 if(saved&&saved.open&&!saved.over&&M.LEVELS[saved.lv]){G=saved;nb=M.neighbors(G.w,G.h);build();render();}
 else newGame(store('mine.lastLv')||'easy');
-window.addEventListener('resize',function(){build();render();});
+// 폭이 바뀔 때만 다시 만든다. 아이폰은 스크롤로 주소창이 접힐 때도 resize 가 와서, 누르는 도중 칸이 새로 만들어지면 탭·길게 누르기가 사라졌다
+var lastW=document.querySelector('main').clientWidth;
+window.addEventListener('resize',function(){var w=document.querySelector('main').clientWidth;if(w===lastW)return;lastW=w;build();render();});
 })();
 </script>
 <script src="../common/home.js?v=3"></script>

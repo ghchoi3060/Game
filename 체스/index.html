@@ -762,7 +762,7 @@ function renderResult(){
   var fg=friendGame();
   var res=over.winner===0?'d':(over.winner===cur.human?'w':'l');
   if(overKey()!==shownOver){
-    markSeen();
+    markSeen();box.hidden=false;   // 장기·오목처럼 끝난 판의 결과 카드를 띄운다(예전엔 안 떠서 '대국 종료'만 보였다)
     if(res==='w')setTimeout(confetti,250);
   }
   $('resTitle').textContent=res==='w'?'승리!':res==='l'?'패배':'무승부';
