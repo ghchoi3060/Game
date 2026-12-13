@@ -1,4 +1,4 @@
-// 솔솔학습(영문법) 코스: 시작 학년 순 — 조동사(1·2 합침, open:1 = 앞 레슨과 상관없이 늘 열림) → 시제 → 형용사 → 부사 → to부정사 → 관계대명사 → 총정리. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
+// 솔솔학습(영문법) 코스: 시작 학년 순 — 조동사(1·2 합침, open:1 = 앞 레슨과 상관없이 늘 열림) → 시제 → 형용사 → 부사 → to부정사 → 수동태 → 관계대명사 → 총정리. 초등 4~5학년부터 중학생까지(단원마다 학년 표시).
 // 레슨 = 설명 카드(card: [제목, 설명, 예문(영어|우리말)…]) → 문제(qs). 퀴즈(quiz:true)는 앞 레슨 문제 + 퀴즈 전용 문제(qs)에서 10개.
 // 문제 종류(키로 구별):
 //   c  빈칸 고르기   {c:'She ___ swim.', o:['can','cans','can to'], e:'설명'}            o 의 첫째가 정답(화면에서 섞는다)
@@ -290,6 +290,51 @@ units:[
   {c:'She went to the bakery ___ some bread.',o:['to buy','buying','bought'],e:'목적(~하러) → to buy'},
   {c:'Do you know where ___ the tickets?',o:['to get','get','getting'],e:'where to + 동사원형 = 어디서 ~할지'}]}
 ]},
+{t:'수동태',lv:'중2~3',ic:'🔄',lessons:[
+ {id:'p1',t:'be + 과거분사 (~되다 · ~받다)',card:[
+  ['수동태 = be동사 + 과거분사','주어가 직접 하지 않고 "당하는" 쪽일 때 써요. ~되다, ~받다, ~당하다.','English is spoken in many countries.|영어는 많은 나라에서 쓰여.','The window was broken.|창문이 깨졌어.'],
+  ['be동사는 주어와 때에 맞춰요','현재 am·is·are, 과거 was·were. 과거분사는 그대로: make → made, write → written, clean → cleaned','These cookies are made by my dad.|이 쿠키들은 아빠가 만든 거야.','The letters were written in 1950.|그 편지들은 1950년에 쓰였어.']],
+ qs:[
+  {c:'This room ___ every day.',o:['is cleaned','cleans','is cleaning'],e:'방은 청소"되는" 쪽 → is cleaned'},
+  {c:'The cake was ___ by my sister.',o:['made','make','making'],e:'was + 과거분사 made'},
+  {c:'These pictures ___ taken last year.',o:['were','was','are'],e:'주어가 여럿 + last year(과거) → were'},
+  {f:'The song is love by many people.',w:3,r:'loved',e:'be + 과거분사: is loved'},
+  {k:'The bridge was built in 2010.',o:['그 다리는 2010년에 지어졌다','그 다리는 2010년에 지었다','그 다리를 2010년에 지을 것이다'],e:'was built = 지어졌다'},
+  {s:'The door was opened.',ko:'문이 열렸어.',x:['opens'],e:'was + 과거분사'}]},
+ {id:'p2',t:'by + 하는 사람 · 바꿔 쓰기',card:[
+  ['누가 했는지는 by ~','by 뒤에는 목적격(me·him·her·us·them)이 와요. 누가 했는지 몰라도 되면 빼요.','The picture was painted by him.|그 그림은 그가 그렸어.','My bike was stolen.|내 자전거를 도둑맞았어.'],
+  ['능동 → 수동 바꾸기','① 목적어를 주어로 ② 동사를 be + 과거분사로 ③ 원래 주어는 by + 목적격','Tom broke the vase. → The vase was broken by Tom.|톰이 꽃병을 깼다 → 꽃병이 톰에 의해 깨졌다']],
+ qs:[
+  {c:'This book was written ___ a famous writer.',o:['by','of','to'],e:'하는 사람은 by ~'},
+  {c:'The dog was found by ___.',o:['them','they','their'],e:'by 뒤에는 목적격 them'},
+  {c:'Mina cleaned the room. → The room ___ by Mina.',o:['was cleaned','cleaned','is cleaning'],e:'과거(cleaned) → was cleaned'},
+  {f:'The cake was eaten by he last night.',w:5,r:'him',e:'by 뒤에는 목적격 him'},
+  {k:'The tree was planted by my grandpa.',o:['그 나무는 할아버지가 심으셨다','할아버지가 나무에 심어지셨다','할아버지는 나무를 심으실 것이다'],e:'수동태를 우리말로는 "누가 ~했다"로 옮겨도 돼요.'},
+  {s:'The window was broken by Jun.',ko:'창문은 준이 깼어.',x:['broke'],e:'was broken by + 하는 사람'}]},
+ {id:'p3',t:'부정문 · 의문문 · 조동사 수동태',card:[
+  ['부정문·의문문','부정은 be동사 뒤에 not, 물어볼 때는 be동사를 맨 앞으로.','The room was not cleaned.|방이 청소되지 않았어.','Was this photo taken in Jeju?|이 사진은 제주에서 찍혔어?'],
+  ['조동사 + be + 과거분사','will·can·must·should 뒤에는 be 를 그대로 써요.','The party will be held tomorrow.|파티는 내일 열릴 거야.','Stars can be seen at night.|별은 밤에 볼 수 있어.']],
+ qs:[
+  {c:'The homework ___ finished yet.',o:['is not','does not','not is'],e:'수동태 부정: be동사 + not'},
+  {c:'___ this cake made by your mom?',o:['Was','Did','Does'],e:'수동태 의문문은 be동사를 맨 앞에'},
+  {c:'The new library will ___ next year.',o:['be built','built','is built'],e:'will 뒤 be + 과거분사'},
+  {f:'This rule must is kept.',w:3,r:'be',e:'조동사 뒤에는 be 그대로: must be kept'},
+  {k:'The game can be played by two people.',o:['그 게임은 두 사람이 할 수 있다','두 사람이 그 게임을 했다','그 게임은 두 사람이 해야 한다'],e:'can be played = 할 수 있다(놀이가 될 수 있다)'},
+  {s:'Was the letter sent yesterday?',ko:'그 편지는 어제 보내졌어?',x:['Did'],e:'Was + 주어 + 과거분사 ~?'}]},
+ {id:'p4',t:'by 말고 다른 전치사 (중3)',card:[
+  ['자주 나오는 짝','be interested in (~에 관심이 있다), be filled with (~로 가득 차다), be covered with (~로 덮여 있다), be known to (~에게 알려져 있다)','I am interested in music.|나는 음악에 관심이 있어.','The mountain is covered with snow.|산이 눈으로 덮여 있어.'],
+  ['be made of / from','모양을 보면 재료가 보이면 of, 재료가 바뀌어 안 보이면 from','This table is made of wood.|이 탁자는 나무로 만들어졌어.','Cheese is made from milk.|치즈는 우유로 만들어.']],
+ qs:[
+  {c:'She is interested ___ science.',o:['in','by','with'],e:'be interested in'},
+  {c:'The box was filled ___ toys.',o:['with','of','to'],e:'be filled with'},
+  {c:'Butter is made ___ milk.',o:['from','of','by'],e:'우유가 버터로 바뀌어 안 보임 → from'},
+  {f:'The singer is known by everyone.',w:4,r:'to',e:'be known to = ~에게 알려져 있다'},
+  {k:'The ground was covered with leaves.',o:['땅이 나뭇잎으로 덮여 있었다','땅이 나뭇잎을 덮었다','나뭇잎이 땅에 의해 덮였다'],e:'be covered with = ~로 덮여 있다'},
+  {s:'This chair is made of wood.',ko:'이 의자는 나무로 만들어졌어.',x:['from'],e:'나무가 그대로 보임 → of'}]},
+ {id:'pq1',t:'수동태 퀴즈',quiz:true,from:['p1','p2','p3','p4'],qs:[
+  {c:'Many trees ___ by the strong wind yesterday.',o:['were cut down','cut down','are cutting down'],e:'나무가 "베어진" 쪽 + yesterday → were cut down'},
+  {c:'The concert will ___ on Friday.',o:['be held','held','be holding'],e:'will be + 과거분사'}]}
+]},
 {t:'관계대명사',lv:'중2~3',ic:'🔗',lessons:[
  {id:'r1',t:'who · which (주격)',card:[
   ['관계대명사 = 두 문장을 잇는 말','앞의 명사를 뒤에서 꾸며 줘요. 사람이면 who, 사물·동물이면 which, 둘 다 that 도 돼요.','I have a friend who lives in Busan.|나는 부산에 사는 친구가 있어.','This is the bus which goes to the zoo.|이건 동물원에 가는 버스야.'],
@@ -336,7 +381,7 @@ units:[
   {c:'Look at the tree ___ leaves are yellow.',o:['whose','which','what'],e:'나무의 잎 → whose leaves'}]}
 ]},
 {t:'총정리',lv:'중1~3',ic:'🏆',lessons:[
- {id:'z1',t:'총정리 퀴즈',quiz:true,from:['m1','m2','m3','m4','n1','n2','n3','n4','a1','a2','a3','a4','d1','d2','d3','d4','t1','t2','t3','t4','i1','i2','i3','i4','r1','r2','r3','r4'],n:20,qs:[
+ {id:'z1',t:'총정리 퀴즈',quiz:true,from:['m1','m2','m3','m4','n1','n2','n3','n4','a1','a2','a3','a4','d1','d2','d3','d4','t1','t2','t3','t4','i1','i2','i3','i4','r1','r2','r3','r4','p1','p2','p3','p4'],n:20,qs:[
   {c:'You ___ be hungry. You just had dinner!',o:['can\'t','must','should'],e:'방금 저녁을 먹었으니 "배고플 리 없다"'},
   {c:'She speaks English ___ than her brother.',o:['better','gooder','more well'],e:'well 의 비교급 better'},
   {f:'He was very exciting about the trip.',w:3,r:'excited',e:'사람이 신남을 느낌 → excited'}]}
