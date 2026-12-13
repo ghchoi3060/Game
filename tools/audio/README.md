@@ -10,6 +10,7 @@
 | `bgm-block.aac` | 블록 배경음악 | 음악 만들기 "One Last Move" |
 | `bgm-bunny/cat/bear/chick/puppy/panda.aac` | 계단 캐릭터별 곡 | 음악 만들기 (곡마다 프롬프트 아래) |
 | `bgm-game/toon/movie.aac` | 숨은그림 장르별 곡 | 음악 만들기 |
+| `bgm-color1~4.aac` | 색칠 배경음악(번갈아, 2026-12-13) | 음악 만들기, 원본 `tools/coloring/music-src/m-color*.mp3`(git 제외). `sound-map.js` 의 MUSIC_MAP 에는 손으로 더했다 — `mkmap.js` 를 다시 돌리면 결과 폴더의 music-map.json 에 color 곡도 있어야 한다 |
 | `sfx.aac` | 효과음 10개 묶음: xylo bell sparkle fanfare cheer whoosh boom fall buzz coin | 동영상 만들기(Veo) 2편의 소리 |
 | `voices.aac` | 감탄 음성 54개 묶음(Great!·Amazing!·Oh yeah! …) | Canvas 앱 + Gemini TTS(목소리 Puck) |
 
@@ -19,7 +20,7 @@
 
 ## 재미나이에서 만드는 법
 
-- **음악**: 도구 → 음악 만들기, 길이 "짧게"(약 60~70초 곡이 나온다). 트랙 다운로드 → "오디오만 MP3".
+- **음악**: 도구 → 음악 만들기, 길이 "짧게"(약 60~70초 곡이 나온다. 2026-12-13 은 기본 길이로 약 3분 곡). 프롬프트가 길면("kids", "no vocals" 등을 더 넣으면) "Music generation could not complete" 가 자주 났다 — 아래 틀처럼 짧게. 보낼 땐 Enter 가 안 먹을 때가 있어 보내기 버튼을 누른다. 트랙 다운로드 → "오디오만 MP3".
   프롬프트 틀: `Create an instrumental track: <주제>, <장르> for a kids … game, <BPM> BPM, <조>. <악기들>. High energy from the first beat to the last, steady tempo, no fade out.`
   - 블록: upbeat joyful casual puzzle, 140 BPM C major, marimba·synth·claps
   - 계단: bunny bubblegum pop 136 / cat funk 122 Am / bear polka 140 F / chick 8-bit chiptune 150 G / puppy pop punk 144 G / panda disco 126 Am

@@ -260,13 +260,14 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
-<script src="../common/sound-map.js?v=2"></script>
+<script src="../common/sound-map.js?v=3"></script>
+<script src="voice-map.js?v=1"></script>
 <script src="../common/sound.js?v=3"></script>
 <script src="../common/cloud.js?v=6" data-game="color"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.13-1';
+var VERSION='12.13-2';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -382,6 +383,7 @@ function fullArt(D,size){   // 다 칠한 그림(갤러리·결과)
 var P={open:false,D:null,bits:null,sel:0,z:1,tx:0,ty:0,fit:1,art:null,artG:null,img:null,left:null,fx:[],dirty:true,saveT:0};
 var cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
 function openPaint(p){
+  nextTrack();
   showTab('paint');P.open=true;P.meta=p;P.D=null;$('loading').hidden=false;$('loading').textContent='그림을 펼치는 중…';$('palette').innerHTML='';
   setProgress(0,p.n);
   loadPic(p.id).then(function(D){
@@ -725,15 +727,37 @@ var VOICE={on:store('color.voice')!==false};
 function sayPraise(text,power){
   if(window.SolsolSound){if(power>=5){SND.sfx('levelup',{vol:.5});}else if(power>=3)SND.sfx('arp',{vol:.45});else SND.sfx('rise',{vol:.4});}
   if(!VOICE.on)return;
-  var list=[];if(power>=5)list.push('Wow!');list.push(text);SND.say(list,{rate:1});
+  var list=[];if(power>=5)list.push('Wow!');list.push(text);if(!cvSay(list))SND.say(list,{rate:1});
 }
+// 감탄 음성: 색칠 전용 신나는 여자 목소리 묶음(voice.aac + voice-map.js, 재미나이 TTS 목소리 Zephyr, 2026-12-13 사용자 요청).
+// 아직 못 받았거나 묶음에 없는 문구는 공통 음성(SND.say). 첫 터치 때 미리 받아 둔다
+var CV=window.COLOR_VOICE_MAP||null,cvBuf=null,cvLoad=null,cvSrc=[];
+function cvGet(){if(cvBuf)return Promise.resolve(cvBuf);if(cvLoad)return cvLoad;var c=SND.ctx;if(!CV||!c)return null;
+  cvLoad=fetch('voice.aac?v='+(CV._v||1)).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+    .then(function(a){return new Promise(function(res,rej){c.decodeAudioData(a,res,rej);});})
+    .then(function(b){var d=b.getChannelData(0),th=CV._th||.02,i=0;while(i<d.length&&Math.abs(d[i])<th)i++;b.shift=CV._first!=null?i/b.sampleRate-CV._first:0;if(Math.abs(b.shift)>.25)b.shift=0;cvBuf=b;return b;})
+    .catch(function(){cvLoad=null;return null;});
+  return cvLoad;}
+function cvStop(){cvSrc.forEach(function(s){try{s.stop();}catch(e){}});cvSrc=[];}
+function cvSay(list){var c=SND.ctx;if(!c||!CV)return false;if(!cvBuf){cvGet();return false;}
+  if(!list.every(function(p){return CV[p];}))return false;
+  cvStop();var t=c.currentTime+.02;
+  list.forEach(function(p,k){var s=CV[p];try{var src=c.createBufferSource(),g=c.createGain();g.gain.value=1;src.buffer=cvBuf;src.connect(g);g.connect(c.destination);
+    src.start(t,Math.max(0,s[0]+cvBuf.shift),s[1]);cvSrc.push(src);t+=s[1]-(k===0&&list.length>1?.12:0);}catch(e){}});
+  return true;}
+document.addEventListener('pointerdown',function pre(){setTimeout(function(){if(SND.ctx){cvGet();document.removeEventListener('pointerdown',pre,true);}},0);},true);
 function paintVoice(){var b=$('voiceBtn');b.setAttribute('aria-pressed',VOICE.on);b.setAttribute('aria-label',VOICE.on?'음성 끄기':'음성 켜기');}
-$('voiceBtn').addEventListener('click',function(){VOICE.on=!VOICE.on;store('color.voice',VOICE.on);paintVoice();if(!VOICE.on)SND.stopVoice();});
+$('voiceBtn').addEventListener('click',function(){VOICE.on=!VOICE.on;store('color.voice',VOICE.on);paintVoice();if(!VOICE.on){SND.stopVoice();cvStop();}});
 paintVoice();
-// 배경음악: 만화 휘파람 곡(bgm-toon). 기본 켜짐, 첫 터치 때 시작
+// 배경음악: 색칠 곡 4개(bgm-color1~4, 2026-12-13 재미나이) + 만화 휘파람 곡(bgm-toon)을 번갈아. 기본 켜짐, 첫 터치 때 시작.
+// 그림을 열 때마다 다음 곡, 칠하는 동안 3분마다 다음 곡(0.6초 겹쳐 바뀜). 몇 번째 곡인지는 그 기기에만(colormusic)
+var TRACKS=['bgm-color1','bgm-color2','bgm-color3','bgm-color4','bgm-toon'],trackI=-1,trackSec=0;
+try{trackI=(+localStorage.getItem('colormusic')||0)%TRACKS.length;}catch(e){trackI=0;}
+function nextTrack(){trackI=(trackI+1)%TRACKS.length;trackSec=0;try{localStorage.setItem('colormusic',trackI);}catch(e){}}
+setInterval(function(){if(MUSIC.on&&P.open&&!document.hidden&&SND.playing&&SND.playing()&&++trackSec>=180){nextTrack();startMusicIfWanted();}},1000);
 var MUSIC={on:store('color.music')!==false};
 function paintMusic(){var b=$('musicBtn');b.setAttribute('aria-pressed',MUSIC.on);b.setAttribute('aria-label',MUSIC.on?'배경음악 끄기':'배경음악 켜기');}
-function startMusicIfWanted(){if(MUSIC.on&&P.open)SND.music('bgm-toon');}
+function startMusicIfWanted(){if(MUSIC.on&&P.open)SND.music(TRACKS[trackI]);}
 $('musicBtn').addEventListener('click',function(){unlockAudio();MUSIC.on=!MUSIC.on;store('color.music',MUSIC.on);paintMusic();if(MUSIC.on)startMusicIfWanted();else SND.stopMusic();});
 paintMusic();
 document.addEventListener('visibilitychange',function(){if(document.hidden)SND.stopMusic();else startMusicIfWanted();});
@@ -760,7 +784,7 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 loadIndex().then(function(){renderPick();});
 renderPick();
 if(!store('color.seenManual')){store('color.seenManual',true);openManual();}
-if(TEST)window.__C={time:function(){return ptime;},P:P,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;}};
+if(TEST)window.__C={time:function(){return ptime;},P:P,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;},cv:function(){return {buf:cvBuf,src:cvSrc};},cvSay:cvSay,PRAISE:PRAISE};
 })();
 </script>
 <script src="../common/home.js?v=3"></script>

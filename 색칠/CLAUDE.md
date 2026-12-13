@@ -34,7 +34,10 @@
 - **완성**: `color.done[id] = 날짜`, 팡파르·색종이·"Perfect!", 결과 창(다음 그림 — 같은 테마 먼저 / 갤러리 / 사진으로 저장). 사진 저장은 공유 시트(파일 공유가 되면) 아니면 PNG 다운로드.
 - **갤러리** 탭: 액자처럼 보인다(나무 테·흰 매트·금색 이름표). 위에 **칠하는 중**(한 칸이라도 칠한 미완성, 은색 테, 칠한 비율·시간, 누르면 이어 칠하기), 아래에 **완성한 그림**(최근 순, 이름표에 완성 날짜·칠한 시간, 누르면 크게 보기·사진 저장·처음부터 다시). 맨 위 난이도별 수·칠한 칸·모두 걸린 시간. 아래에 기기 옮기기(`SolsolCloud.mount`, 순위표 없음).
 - **칠한 시간** `color.time[그림]`(초): 1초마다, 색칠판이 열려 있고 화면이 보이고 다른 창(설명서·결과)이 없고 마지막 손대기(누르기·휠·팔레트)에서 60초 안일 때만 센다. 완성 창·액자에 보여 준다. 처음부터 다시 칠하면 0.
-- **소리**: 칠할 때 실로폰 5음계, 틀리면 buzz, 배경음악 `bgm-toon`(기본 켜짐), 감탄 음성(`color.voice`).
+- **소리**: 칠할 때 실로폰 5음계, 틀리면 buzz, 감탄 음성(`color.voice`), 배경음악(기본 켜짐).
+  - **감탄 음성**(2026-12-13 사용자: 신나는 여자 목소리로): 색칠 전용 묶음 `voice.aac` + `voice-map.js`(`window.COLOR_VOICE_MAP`, 문구 11개: Good·Nice·Great·Super·Cool·Awesome·Wonderful·Excellent·Wow·Perfect·Fantastic). 재미나이 Canvas TTS 앱(gemini-2.5-flash-preview-tts, 목소리 **Zephyr**, 지시문 `Say it in a super excited, cheerful, bright young woman's voice, like cheering for a little kid who just did great: <문구>`) → `tools/coloring/voice-src/color-voice.json`(git 제외) → `node tools/audio/run.mjs tools/audio/jobs/lang-voice.js tools/coloring/voice-src <결과>` → `color-voice.aac`·`color-voice-map.json` 을 `voice.aac`·`voice-map.js` 로(`_v` 올리고 index.html 의 `voice-map.js?v=` 도). 묶음을 아직 못 받았거나 없는 문구는 공통 음성(SND.say). 칭찬 문구(PRAISE)를 더하면 음성도 만든다.
+  - **배경음악**(2026-12-13 사용자: 여러 곡을 번갈아): `bgm-color1~4`(재미나이 음악 만들기: 우쿨렐레 팝 100 · 기타 포크 92 · 피치카토 오케스트라 110 · 마림바 토이피아노 104 BPM) + `bgm-toon`. 그림을 열 때마다 다음 곡, 칠하는 동안 3분마다 다음 곡. 몇 번째 곡인지는 그 기기에만(`colormusic`).
+  - 시험: `node tools/test/test-color-sound.mjs`.
 - **버전 표시**: `VERSION` 을 고르기 아래·갤러리 아래에. 고칠 때마다 올린다.
 
 ## 저장
