@@ -101,6 +101,14 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .zoomer button{width:36px;height:36px;border-radius:11px;border:2px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);font-weight:800;font-size:18px;display:grid;place-items:center;padding:0;color:var(--muted)}
 .palette{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:none;touch-action:pan-x;scroll-snap-type:x proximity}
 .palette::-webkit-scrollbar{display:none}
+/* 옆에 색이 더 있으면 그쪽 끝에 흐린 띠와 화살표(좁은 폰에서 7·8번 색이 가려져 안 보였다, 2026-12-14). 화살표를 누르면 옆으로 넘어간다 */
+.palwrap{position:relative}
+.palmore{position:absolute;top:0;bottom:2px;width:40px;border:0;padding:0;display:flex;align-items:center;font-size:34px;font-weight:800;line-height:1;color:var(--accent);opacity:0;pointer-events:none;transition:opacity .2s;z-index:2}
+.palmore.r{right:0;justify-content:flex-end;padding-right:2px;background:linear-gradient(to right,transparent,var(--bg) 62%)}
+.palmore.l{left:0;justify-content:flex-start;padding-left:2px;background:linear-gradient(to left,transparent,var(--bg) 62%)}
+.palwrap.more-r .palmore.r,.palwrap.more-l .palmore.l{opacity:1;pointer-events:auto}
+.palwrap.more-r .palmore.r{animation:nudge 1.2s ease-in-out 3}
+@keyframes nudge{50%{transform:translateX(4px)}}
 .sw{flex:none;position:relative;width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;scroll-snap-align:center;transition:transform .12s}
 .sw svg{position:absolute;inset:-4px;width:62px;height:62px;transform:rotate(-90deg)}
 .sw .dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:18px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 0 0 2px rgba(0,0,0,.06)}
@@ -207,7 +215,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
         <div class="loading" id="loading">그림을 펼치는 중…</div>
         <div class="zoomer"><button type="button" id="zIn" aria-label="크게">＋</button><button type="button" id="zOut" aria-label="작게">－</button><button type="button" id="zFit" aria-label="전체 보기">⤢</button></div>
       </div>
-      <div class="palette" id="palette" role="toolbar" aria-label="색 고르기"></div>
+      <div class="palwrap" id="palwrap"><div class="palette" id="palette" role="toolbar" aria-label="색 고르기"></div><button type="button" class="palmore l" id="palL" aria-label="앞의 색 보기" tabindex="-1">‹</button><button type="button" class="palmore r" id="palR" aria-label="옆의 색 더 보기" tabindex="-1">›</button></div>
     </section>
 
     <section class="view" id="view-gallery" hidden></section>
@@ -267,7 +275,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.13-2';
+var VERSION='12.14-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -441,7 +449,12 @@ function buildPalette(){
     var dark=lum(D.rgb[k])<140;
     return '<button type="button" class="sw" data-c="'+k+'" aria-label="'+(k+1)+'번 색"><svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="28" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="31" cy="31" r="28" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="176"/></svg><span class="dot" style="background:'+hx+';color:'+(dark?'#fff':'#2B2730')+'"><span>'+(k+1)+'</span></span></button>';}).join('');
   paintPalette();
+  $('palette').scrollLeft=0;palHint();
 }
+function palHint(){var p=$('palette'),w=$('palwrap');w.classList.toggle('more-l',p.scrollLeft>4);w.classList.toggle('more-r',p.scrollLeft+p.clientWidth<p.scrollWidth-4);}
+$('palette').addEventListener('scroll',palHint,{passive:true});
+$('palL').onclick=function(){var p=$('palette');p.scrollBy({left:-p.clientWidth*.7,behavior:reduced()?'auto':'smooth'});};
+$('palR').onclick=function(){var p=$('palette');p.scrollBy({left:p.clientWidth*.7,behavior:reduced()?'auto':'smooth'});};
 function lum(c){return .3*c[0]+.59*c[1]+.11*c[2];}
 function paintPalette(){
   $('palette').querySelectorAll('.sw').forEach(function(b){var k=+b.dataset.c,t=P.tot[k],l=P.left[k];
@@ -569,7 +582,7 @@ function resize(refit){
   if(P.D){P.fit=Math.min(r.width/P.D.w,r.height/P.D.h)*.96;if(refit||P.z<P.fit)fitView();clampView();}
   P.dirty=true;
 }
-window.addEventListener('resize',function(){if(P.open)resize(false);});
+window.addEventListener('resize',function(){if(P.open){resize(false);palHint();}});
 function fitView(){var D=P.D;P.z=P.fit;P.tx=(P.sw-D.w*P.z)/2;P.ty=(P.sh-D.h*P.z)/2;P.dirty=true;}
 function maxZoom(){return Math.max(P.fit*3,P.fit*(P.D&&P.D.w>1200?14:8));}
 function clampView(){

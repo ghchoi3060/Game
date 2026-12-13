@@ -314,9 +314,17 @@ var boardEl=$('board');
 function build(){
   boardEl.innerHTML='';cells=[];
   boardEl.style.gridTemplateColumns='repeat('+G.w+',1fr)';
-  // 칸 크기: 폭에 맞추되 너무 커지지 않게
-  var avail=Math.min(document.querySelector('main').clientWidth||360,568);
+  // 칸 크기: 폭과 높이 둘 다에 맞추되 너무 커지지 않게. 높이는 판 위(난이도·상태 줄)와 판 아래 버튼 줄을 뺀 만큼(2026-12-14, 고급 판이 폰 화면보다 길어 스크롤해야 했다).
+  // 너무 작으면 누르기 어려워 24px 아래로는 줄이지 않는다(아주 낮은 화면은 조금 스크롤)
+  var mainEl=document.querySelector('main');
+  var avail=Math.min(mainEl.clientWidth||360,568);
   var size=Math.min(44,Math.floor((avail-8-(G.w-1)*2)/G.w));
+  var wrap=$('wrap'),act=document.querySelector('#view-play .actions');
+  if(wrap.offsetParent&&mainEl.clientHeight){
+    var top=wrap.getBoundingClientRect().top-mainEl.getBoundingClientRect().top+mainEl.scrollTop;
+    var availH=mainEl.clientHeight-top-(act?act.offsetHeight+10:0)-8;
+    size=Math.min(size,Math.max(24,Math.floor((availH-8-(G.h-1)*2)/G.h)));
+  }
   $('wrap').style.width=(size*G.w+(G.w-1)*2+8)+'px';
   boardEl.style.fontSize=Math.round(size*.6)+'px';
   for(var i=0;i<G.w*G.h;i++){

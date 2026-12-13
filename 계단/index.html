@@ -139,6 +139,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .modal footer{padding:10px 18px 14px;border-top:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
 body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{overflow:hidden}
 /* 캐릭터 고르기 */
+.ctip{margin:0;padding:2px 16px 0;font-size:13px;font-weight:700;color:var(--muted);text-align:center}
 .chars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px 6px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 .ccard{border:2.5px solid var(--line);background:var(--surface);border-radius:16px;padding:4px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--line);font-weight:800;font-size:14px;min-width:0}
 .ccard canvas{width:100%;height:104px;display:block;border-radius:12px;background:linear-gradient(#D8F1FF,#F3FBFF)}
@@ -235,6 +236,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="charTitle">
     <header><h2 id="charTitle">누구랑 오를까요?</h2><button class="x" id="charClose" type="button" aria-label="닫기">✕</button></header>
     <div class="chars" id="chars"></div>
+    <p class="ctip">하는 법은 위의 <b>?</b> 버튼을 누르면 볼 수 있어요</p>
     <footer><button class="btn primary" id="charOk" type="button">이 친구로 할래요</button></footer>
   </div>
 </div>
@@ -247,7 +249,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.07-6';
+var VERSION='12.14-1';
 var $=function(id){return document.getElementById(id);};
 var charBg=$('charBg');
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
@@ -748,7 +750,8 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 
 // ---------- 시작 ----------
 reset();
-if(!store('stairs.seenManual')){store('stairs.seenManual',true);openManual();}
+// 처음 들어오면 창 하나만: 캐릭터 고르기(하는 법은 판 위 안내 글과 ? 버튼). 예전엔 설명서 → 고르기 두 번 닫아야 시작했다(2026-12-14)
+if(!store('stairs.seenManual')){store('stairs.seenManual',true);if(store('stairs.char'))openManual();else openChars();}
 window.__stairs={R:R,act:act,BGM:BGM,TUNES:TUNES};   // 테스트용
 })();
 </script>

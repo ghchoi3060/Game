@@ -3,7 +3,7 @@
 // 저장(gram.*): done(레슨별 끝낸 횟수), best(퀴즈 최고 점수 %), xp(날짜별), seenManual.
 (function(){
 'use strict';
-var G=window.GRAM,K=G.key+'.',VERSION='12.14-1',HEARTS=3,GOAL=30,PASS=.7;
+var G=window.GRAM,K=G.key+'.',VERSION='12.14-2',HEARTS=3,GOAL=30,PASS=.7;
 var C={bg:'#EEF7EC',accent:'#3FA34D',accentDeep:'#2C7A37'};
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -46,11 +46,11 @@ var css=':root{--bg:'+C.bg+';--surface:#fff;--ink:#22302F;--muted:#6A7775;--line
 '.goal{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px}.goal img{width:58px;height:58px;object-fit:contain}.goal b{font-family:var(--f-display);font-size:17px}.bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--sun);border-radius:8px;transition:width .4s}'+
 '.unit{margin:6px 0 18px}.uhead{background:var(--accent);color:var(--on-accent);border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 var(--accent-deep);display:flex;align-items:center;gap:10px}.uhead .n{font-size:13px;font-weight:800;opacity:.85}.uhead b{font-family:var(--f-display);font-size:20px;display:block}.uhead .ic{font-size:30px;margin-left:auto}'+
 '.uhead.lock{background:var(--line);color:var(--muted);box-shadow:0 4px 0 #c5d0d4}'+
-'.path{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0 4px}'+
+'.path{display:flex;flex-direction:column;align-items:center;gap:50px;padding:18px 0 34px}'+
 '.node{width:74px;height:70px;border-radius:50%;border:none;background:var(--accent);box-shadow:0 7px 0 var(--accent-deep);color:#fff;font-size:28px;display:grid;place-items:center;position:relative}.node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--accent-deep)}'+
 '.node.lock{background:#DDE4E7;box-shadow:0 7px 0 #BCC7CB;color:#9AA8AD}.node.done{background:var(--sun);box-shadow:0 7px 0 #CFA21E}'+
 '.node.cur::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--accent);opacity:.45;animation:ring 1.4s ease-out infinite}@keyframes ring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.15);opacity:0}}'+
-'.node .lb{position:absolute;top:100%;margin-top:10px;font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}.node.cur .go{position:absolute;bottom:100%;margin-bottom:8px;background:var(--surface);color:var(--accent);border:2px solid var(--line);border-radius:10px;padding:2px 8px;font-size:13px;font-weight:800;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}'+
+'.node .lb{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:10px;font-size:12px;line-height:1.3;font-weight:800;color:var(--muted);width:max-content;max-width:min(200px,62vw);text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.node.cur .go{position:absolute;bottom:100%;margin-bottom:8px;background:var(--surface);color:var(--accent);border:2px solid var(--line);border-radius:10px;padding:2px 8px;font-size:13px;font-weight:800;white-space:nowrap;animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}'+
 '.verline{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0}'+
 // 레슨
 '#lesson{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top,0px)) 14px 0}'+

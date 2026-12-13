@@ -7,7 +7,7 @@ window.LANG_CFG={
       words:[['hello','안녕하세요','👋'],['hi','안녕','🙋'],['goodbye','잘 가요','👋'],['thank you','고마워요','🙏'],['sorry','미안해요','😢'],['yes','네','⭕'],['no','아니요','❌'],['please','부탁해요','🤲']],
       sents:[['Good morning','좋은 아침이에요'],['Nice to meet you','만나서 반가워요'],['How are you','어떻게 지내요'],['I am fine','저는 잘 지내요'],['See you tomorrow','내일 봐요']]},
     {t:'가족', ic:'👨‍👩‍👧',
-      words:[['mom','엄마','👩'],['dad','아빠','👨'],['grandma','할머니','👵'],['grandpa','할아버지','👴'],['baby','아기','👶'],['family','가족','👨‍👩‍👧'],['brother','형제','👦'],['sister','자매','👧']],
+      words:[['mom','엄마','👩'],['dad','아빠','👨'],['grandma','할머니','👵'],['grandpa','할아버지','👴'],['baby','아기','👶'],['family','가족','👨‍👩‍👧'],['brother','남자 형제(오빠·형·남동생)','👦'],['sister','여자 형제(언니·누나·여동생)','👧']],
       sents:[['This is my mom','이분은 우리 엄마예요'],['I love my family','나는 우리 가족을 사랑해요'],['My dad is tall','우리 아빠는 키가 커요'],['The baby is sleeping','아기가 자고 있어요']]},
     {t:'음식', ic:'🍎',
       words:[['apple','사과','🍎'],['bread','빵','🍞'],['milk','우유','🥛'],['water','물','💧'],['rice','밥','🍚'],['egg','달걀','🥚'],['juice','주스','🧃'],['cake','케이크','🍰']],

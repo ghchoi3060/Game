@@ -368,7 +368,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 'use strict';
 
 var E=BlockEngine(),N=E.N;
-var VERSION='12.07-4';
+var VERSION='12.14-1';
 var RESCUE_MAX=3;   // 초급 혼자 하기 구조 블록 횟수
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
@@ -635,10 +635,12 @@ function showResult(){
   if(!G||!G.over)return;
   var b=$('resBtns');b.innerHTML='';
   function add(label,cls,fn){var x=document.createElement('button');x.type='button';x.className='btn '+cls;x.textContent=label;x.onclick=fn;b.appendChild(x);}
+  // 최고 기록 축하는 기록을 세운 그때 한 번만(다시 열었을 때 지난 판 축하가 또 뜨지 않게, 2026-12-14)
+  var cel=G.mode==='solo'&&G.isBest&&!G.bestShown;
   if(G.mode==='solo'){
-    $('resTitle').textContent=G.isBest?'최고 기록!':'게임 끝';
+    $('resTitle').textContent=cel?'최고 기록!':'게임 끝';
     $('resScore').textContent=G.score+'점';
-    $('resInfo').innerHTML=G.lines+'줄 지움'+(G.isBest?'<br><span class="new">새 최고 기록이에요!</span>':' · 최고 '+best()+'점');
+    $('resInfo').innerHTML=G.lines+'줄 지움'+(cel?'<br><span class="new">새 최고 기록이에요!</span>':' · 최고 '+best()+'점');
     add('한 판 더','primary',function(){newGame('solo',newSeed(),0,G.level);});
   }else{
     var res=G.res;
@@ -650,7 +652,8 @@ function showResult(){
   }
   add('판 보기','',function(){$('result').hidden=true;});
   $('result').hidden=false;
-  if((G.mode==='solo'&&G.isBest)||G.res==='w')fireworks();
+  if(cel||G.res==='w')fireworks();
+  if(cel){G.bestShown=true;save();}
 }
 
 // ---------- 시간 제한(친구 대전) ----------
@@ -1163,7 +1166,7 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 // ---------- 시작 ----------
 function resumeSolo(){
   var s=store('block.game');
-  if(s&&s.board&&s.board.length===64&&s.mode==='solo'){G=s;if(!LEVELS[G.level])G.level='normal';picked=-1;$('result').hidden=true;$('board').classList.toggle('over',!!G.over);render();if(G.over)showResult();}
+  if(s&&s.board&&s.board.length===64&&s.mode==='solo'){G=s;if(!LEVELS[G.level])G.level='normal';picked=-1;$('result').hidden=true;$('board').classList.toggle('over',!!G.over);render();if(G.over){G.bestShown=true;showResult();}}   // 다시 열 때는 지난 판 결과만(최고 기록 축하는 다시 안 함)
   else newGame('solo',newSeed(),0,prefLevel());
 }
 $('verLine').textContent='솔솔퍼즐(블록) · 버전 '+VERSION;

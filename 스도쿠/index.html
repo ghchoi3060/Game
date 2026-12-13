@@ -109,10 +109,10 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .tool[aria-pressed="true"]{border-color:var(--sky);background:var(--sky);color:#fff;box-shadow:0 3px 0 var(--sky-deep)}
 .tool:disabled{opacity:.45}
 .tool .cnt{font-size:10px}
-.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
-.num{border:0;background:var(--surface);border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 0 var(--line);padding:6px 0 3px;display:flex;flex-direction:column;align-items:center;min-width:0;transition:transform .06s,box-shadow .06s}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.num{border:0;background:var(--surface);border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 0 var(--line);padding:6px 0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:clamp(52px,8dvh,72px);transition:transform .06s,box-shadow .06s}
 .num:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
-.num b{font-family:var(--f-num);font-size:24px;font-weight:600;line-height:1.1;color:var(--cell-user)}
+.num b{font-family:var(--f-num);font-size:clamp(24px,3.4dvh,30px);font-weight:600;line-height:1.1;color:var(--cell-user)}
 .num small{font-size:10px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
 .num:disabled{opacity:.3}
 .notesOn .num b{color:var(--muted)}
@@ -430,7 +430,7 @@ document.addEventListener('keydown',function(e){
 
 // ---------- 시간 ----------
 setInterval(function(){
-  if(!G||G.done||document.hidden||tab!=='play'||!$('result').hidden||!$('making').hidden||!$('manualBg').hidden)return;
+  if(!G||G.done||document.hidden||tab!=='play'||!$('result').hidden||!$('making').hidden||!$('manualBg').hidden||!$('sheet').hidden)return;   // 새 게임 창이 열려 있는 동안도 멈춤
   G.time++;$('timer').textContent=fmt(G.time);
   if(G.time%5===0)save();
 },1000);

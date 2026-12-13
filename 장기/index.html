@@ -70,8 +70,8 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .player{display:flex;align-items:center;gap:10px;min-height:52px}
 .avatar{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--surface);box-shadow:0 3px 0 var(--shade);overflow:hidden}
 .avatar svg,.avatar .pc.k{width:38px;height:38px}
-.who{min-width:0;flex:none}
-.who .name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.who{min-width:0;flex:0 1 auto}
+.who .name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 .who .sub{font-size:12px;color:var(--muted);font-weight:700}
 .caps{min-height:18px;display:flex;align-items:center;gap:6px}
 .caps .pcs{display:flex;padding-right:5px}
@@ -218,6 +218,8 @@ table.bot td:first-child,table.bot th:first-child{text-align:left}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;font-size:14px;z-index:40;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}}
+/* 낮은 화면(카카오톡 안 브라우저 375×548 등): 위아래 여백·말 줄·버튼을 줄여 판과 버튼이 한 화면에 들어오게 */
+@media (max-height:620px){#app{gap:6px;padding-block:6px 8px}.view{gap:5px}.player{min-height:40px;gap:8px}.avatar{width:36px;height:36px;border-radius:11px}.avatar svg,.avatar img,.avatar .pc.k{width:30px;height:30px}.bubble{padding:4px 9px;font-size:12px}.moves{min-height:20px;font-size:12px}.btn{min-height:40px;padding:8px 8px}.actions{gap:8px}}
 .field{width:100%;min-width:0;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:11px 12px;font:inherit;font-weight:800;font-size:16px}
 .field:focus{outline:3px solid var(--sky);outline-offset:1px}
 #joinCode{text-transform:uppercase;letter-spacing:.2em;font-family:var(--f-display);text-align:center}
@@ -454,6 +456,7 @@ function render(anim){
 // 장군(외통)이 된 수 직후, 말이 내려앉는 때에 맞춰 터뜨린다
 function checkFx(kingSq){
   var mate=!!(over&&over.reason==='mate'),wrap=boardEl.parentNode,fx=$('fx');
+  if(mate)mateHold=Date.now()+1550;   // 큰 글자가 사라진 뒤에 결과 카드를 띄운다(겹치지 않게)
   if(g.turn===cur.human&&navigator.vibrate){try{navigator.vibrate(mate?[80,50,80,50,160]:[60,40,60]);}catch(e){}}
   setTimeout(function(){
     var t=document.createElement('div');t.className='callout'+(mate?' mate':'');t.setAttribute('aria-hidden','true');
@@ -517,7 +520,7 @@ function confetti(){
   }
   setTimeout(function(){fx.querySelectorAll('.conf').forEach(function(n){n.remove();});},3200);
 }
-var shownOver='';
+var shownOver='',mateHold=0;
 function overKey(){return over?(cur.gameId||'bot')+':'+notes.length+':'+over.reason:'';}
 function markSeen(){shownOver=overKey();}
 
@@ -617,7 +620,7 @@ function renderSides(){
     $('bubble').hidden=true;
   }
   $('meAvatar').innerHTML=pieceAvatar(cur.human);
-  $('meName').textContent='나 · '+side(cur.human)+' · '+formOf(cur.human);
+  $('meName').textContent='나 · '+side(cur.human)+(cur.setup[sideKey(cur.human)]?' · '+formOf(cur.human):'');   // 아직 안 골랐으면 옆 상태 칸이 '상차림 고르기'라 이름에서는 뺀다(좁은 폰에서 잘림)
   $('oppCaps').innerHTML=capsHtml(oppColor());
   $('meCaps').innerHTML=capsHtml(cur.human);
   var st=$('status'),txt,go=false;
@@ -699,8 +702,11 @@ function botMove(){
 }
 function finishBot(){
   var res=over.winner===0?'d':(over.winner===cur.human?'w':'l');
+  // 한 판은 한 번만 센다(끝난 뒤 무르기 하고 다시 끝내도 두 번 기록하지 않는다)
+  if(!cur.recorded){
   var stats=store('janggi.botStats')||{};var k='L'+cur.level;stats[k]=stats[k]||{w:0,l:0,d:0};stats[k][res]++;store('janggi.botStats',stats);
   var log=store('janggi.botLog')||[];log.unshift({lv:cur.level,r:res,c:cur.human===CHO?'c':'h',n:notes.length,ts:Date.now(),why:over.reason});store('janggi.botLog',log.slice(0,50));
+  }
   say(res==='w'?'lose':res==='l'?'win':'draw');
   cur.recorded=true;saveLocal();
   render();renderHistory();
@@ -722,7 +728,7 @@ function undo(){
   var list=cur.moves.slice();list.pop();
   var turnAt=function(n){return n%2?HAN:CHO;};
   while(list.length&&turnAt(list.length)!==cur.human)list.pop();
-  cur.recorded=false;
+  shownOver='';   // 무른 뒤 같은 수로 다시 끝나도 결과 카드가 다시 뜨게(기록은 cur.recorded 로 한 번만)
   replay(list);selected=-1;targets=[];hint=null;saveLocal();render();
   if(!over&&setupReady()&&g.turn!==cur.human)botMove();
 }
@@ -766,8 +772,10 @@ function renderResult(){
   var fg=friendGame();
   var res=over.winner===0?'d':(over.winner===cur.human?'w':'l');
   if(overKey()!==shownOver){
-    markSeen();box.hidden=false;
-    if(res==='w')setTimeout(confetti,250);
+    markSeen();
+    var key=shownOver,wait=Math.max(0,mateHold-Date.now());
+    var show=function(){if(!over||overKey()!==key)return;box.hidden=false;if(res==='w')setTimeout(confetti,250);};
+    if(wait)setTimeout(show,wait);else show();
   }
   $('resTitle').textContent=res==='w'?'승리!':res==='l'?'패배':'무승부';
   var why=REASON[over.reason]||'';
