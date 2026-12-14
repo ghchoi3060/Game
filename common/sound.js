@@ -16,10 +16,14 @@
     if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
       try{ctx=new AC();}catch(e){return null;}
       ['music','sfx','voice'].forEach(function(k){bus[k]=ctx.createGain();bus[k].connect(ctx.destination);});
-      bus.music.gain.value=.55;bus.sfx.gain.value=.9;bus.voice.gain.value=1;}
+      bus.music.gain.value=.55;bus.sfx.gain.value=.9;bus.voice.gain.value=1;
+      // 폰에서 다른 소리(알림·전화·다른 앱)가 끼어들면 iOS 는 상태를 interrupted 로, 안드로이드는 suspended 로 바꾸고 돌려놓지 않는다.
+      // 화면이 보이는 동안이면 곧바로 다시 켜 본다(막히면 다음 터치 때 unlock 이 켠다). 2026-12-14 사용자: 색칠 음악이 나오다가 끊김
+      ctx.onstatechange=function(){if(ctx.state!=='running'&&ctx.state!=='closed'&&!document.hidden&&!hiddenStop&&!(window.SolsolSound&&SolsolSound.hold))setTimeout(revive,300);};}
     return ctx;
   }
-  function unlock(){var c=ac();if(c&&c.state==='suspended'){try{c.resume();}catch(e){}}
+  function revive(){var c=ctx;if(c&&c.state!=='running'&&c.state!=='closed'&&!(window.SolsolSound&&SolsolSound.hold)){try{var r=c.resume();if(r&&r.catch)r.catch(function(){});}catch(e){}}}
+  function unlock(){var c=ac();if(c&&c.state!=='running'&&c.state!=='closed'&&!(window.SolsolSound&&SolsolSound.hold)){try{c.resume();}catch(e){}}   // suspended 뿐 아니라 iOS 의 interrupted 도
     if(c&&!unlock.done){unlock.done=true;load('sfx');load('voices');if(SFX2._first!=null)load('sfx2');if(VOICES2._first!=null)load('voices2');}}   // 첫 터치 때 효과음·음성을 미리 받아 둔다
   ['pointerdown','touchstart','touchend','keydown'].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true,capture:true});});
   // 화면을 떠나거나(다른 게임·게임 모음으로, 앱 전환) 가려지면 소리를 모두 멈춘다. 브라우저가 떠난 페이지를 잠시 살려 두면(뒤로 가기 캐시)
@@ -97,7 +101,10 @@
       g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(1,t+(old?.6:.05));
       src.start(t,P+b.shift);
       if(old){og.gain.setValueAtTime(og.gain.value,t);og.gain.linearRampToValueAtTime(0,t+.6);try{old.stop(t+.65);}catch(e){}}
-      music.src=src;music.gain=g;music.name=name;
+      var oldName=music.name;music.src=src;music.gain=g;music.name=name;
+      src.onended=function(){if(music.src===src){music.src=null;music.name=null;if(music.want)setTimeout(function(){if(music.want&&!music.src)playMusic(music.want);},200);}};   // 멈추라고 한 적 없는데 끝나면 다시 튼다
+      // 곡을 바꿀 때 지난 곡 버퍼를 놓는다(곡 하나가 풀면 10MB 넘음. 폰에서 곡이 쌓이면 메모리가 모자라 소리가 끊길 수 있다)
+      if(oldName&&oldName!==name&&/^bgm-/.test(oldName)){setTimeout(function(){if(music.name!==oldName&&music.want!==oldName){delete buf[oldName];delete loading[oldName];}},1000);}
     }).catch(function(){});
   }
   function stopMusic(){music.want=null;if(music.src&&ctx){var t=ctx.currentTime,g=music.gain,s=music.src;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25);try{s.stop(t+.3);}catch(e){}}music.src=null;music.name=null;}
