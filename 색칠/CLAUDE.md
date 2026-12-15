@@ -71,7 +71,7 @@
 - 번호는 그 테마·난이도의 다음 번호(예: animal-normal-2).
 - 받는 법: 그리기(새 채팅 → 프롬프트 → 20초 대기)와 저장(그림 기다리기 → 버튼 만들기 → 버튼 누르기 → 6초 뒤 SAVED 확인)을 **따로 보낸다**. 한 번에 여러 장을 묶으면 도구 시간 초과가 난다. 재미나이가 오류·글로 답하면 새 채팅에서 문장을 줄여 다시.
 
-2026-12-14 현재(133장): 초급 37 · 중급 33 · 고급 33 · 어른 30. 최대 초급·중급·고급 40 · 어른 30(초급 3 · 중급 7 · 고급 7장 남음).
+2026-12-15 현재(142장): 초급 37 · 중급 35 · 고급 40 · 어른 30. 최대 초급·중급·고급 40 · 어른 30(초급 3 · 중급 5장 남음 — 고급·어른은 다 찼다).
 - **마법학교 그림**(2026-12-14 사용자: 해리포터 포스터 대신 판타지 테마로 마법학교 몇 장): 초급 꼬마 마법사 fairy-easy-5 · 마법학교 성 fairy-easy-6 · 물약 솥과 개구리 fairy-easy-7, 어른 마법학교 교실 fairy-hard-4. 다른 회사 작품의 이름·인물·학교·상징(부엉이 편지·이마 흉터·기숙사 문장 등)은 프롬프트에 넣지 않는다. 같은 날 중급·고급을 40장으로 풀고 3장씩 더(사용자 "3장씩 넣어줘"): 중 빗자루 비행 수업 fairy-normal-4(249칸) · 마법 동물 돌보기(아기 유니콘·날개 사자) fairy-normal-5(355칸) · 마법학교 도서관 fairy-normal-6(처음 609칸 → `Medium detail: about 150 areas … large simple shapes, plain walls and floor (no bricks, no tiles), books drawn as big simple blocks`·선 4px 로 다시 220칸, 조금 적음), 고 마법 약초 정원 수업 fairy-adv-6(693칸) · 탑 속 기숙사 방(사람 없이) fairy-adv-7(747칸) · 학교 안뜰 등불 축제 fairy-adv-8(669칸).
 - **고급·어른끼리 같은 주제를 겹치지 않는다**(2026-12-14 사용자: "고급이랑 어른이랑 중복되는게 있는거같은데 다른 새그림으로"). 겹치던 4쌍에서 나중에 넣은 쪽을 새 그림으로 바꿨다(옛 id 는 지우고 새 번호로 — 옛 그림의 칠한 기록·완성 기록은 목록에서 빠진다): 열기구 car-hard-2 → 옛 거리와 트램 car-hard-4 · 온실 flower-hard-3 → 벚꽃 강가 flower-hard-5 · 버섯 마을 fairy-adv-4 → 하늘을 나는 배 fairy-adv-5 · 우주 원형 문양 space-hard-2 → 수정 외계 행성 space-hard-4. 새 그림을 그리기 전에 같은 테마의 다른 난이도(특히 고급↔어른) 썸네일을 보고 주제가 겹치지 않게 고른다. **같은 난이도 안에서도 겹치지 않게 한다**(2026-12-14 사용자 "같은 난이도안에 겹치는것도 수정해줘"): 초급 고래 sea-easy-5 → 게 sea-easy-6 · 초급 문어 sea-easy-3 → 해마 sea-easy-7(분홍 문어 sea-easy-2 는 둠) · 초급 해바라기 flower-easy-4 → 데이지 위 꿀벌 flower-easy-5 · 초급 컵케이크 sweet-easy-4 → 팬케이크 sweet-easy-5 · 중급 소방차·경찰차 거리 car-normal-4 → 공항 car-normal-5 · 고급 해파리 sea-adv-2 → 노을 돌고래 sea-adv-4 · 어른 바다거북 sea-hard-2 → 다시마 숲과 해달 sea-hard-4 · 어른 우주인 space-hard-3 → 천문대 space-hard-5. 칸이 모자라면(천문대 970칸, 공항 185칸) 프롬프트에 `Extremely dense: 1500 or more small separate areas, the sky and hills broken into many small stained-glass pieces` / `about 250 separate areas … the ground and sky also split into several areas` 를 넣어 다시 그렸다.
 - **받는 법(2026-12-11)**: 이미지 복사가 클립보드에 안 들어오는 때가 있어(Chrome 창이 앞에 없을 때) ⋯ → **다운로드**로 받았다. JS 로 그림의 `옵션 더보기` 버튼 → 메뉴 "다운로드" 를 누르면 `Downloads/Gemini_Generated_Image_*.png(.crdownload)` 가 생기고, 크기가 멈추면 `tools/coloring/src/<id>.png` 로 옮긴다. 프롬프트는 클립보드(Set-Clipboard)로 붙여 넣었다(재미나이 페이지는 127.0.0.1 fetch 가 막힘).
@@ -86,7 +86,7 @@
 | animal | (비었음) |
 | sea | (비었음) |
 | dino | (비었음) |
-| space | 고: 우주 정거장 안 아이들 |
+| space | (비었음) |
 | car | (비었음) |
 | sweet | (비었음) |
 | flower | (비었음) |
@@ -94,6 +94,8 @@
 | mandala | (비었음) |
 
 초급·중급은 30장으로 늘면서 새 주제가 필요하다(아직 정하지 않음 — 초급은 큰 동물·탈것 하나, 중급은 배경 있는 장면으로 고른다).
+
+2026-12-15 에 쓴 주제(새로 고름): 고 사바나 물웅덩이 노을(580칸), 공사장 크레인·굴착기(605칸), 바닷가 절벽 위 익룡(688칸), 파도·조개·물고기 만다라(573칸), 가라앉은 해적선 보물(549칸, 조금 적음), 우주 정거장 안 아이들(569칸), 초콜릿 공장(838칸) · 중 꽃 위 요정 티파티(349칸), 봄 정원 튤립 심기와 허수아비(287칸). 중급은 `about 250 separate areas ... the ground and sky also split into several areas`·선 3px 로 그리니 처음부터 범위에 들어왔다.
 
 2026-12-14 에 쓴 주제(새로 고름): 중 동물원 기린·코끼리와 아이들(305칸), 해변 모래성 쌓기(처음 161칸 → `More detail: about 250 separate areas ... patterned beach towel, many shells and pebbles`·선 3px 로 다시 250칸), 엄마 공룡과 알에서 나오는 아기들(276칸), 외계인 꼬마 행성 놀이터(222칸, 조금 적음), 소방차·경찰차·택배차 마을 거리(314칸), 과자 집과 막대사탕 나무 정원(311칸) · 고 버섯 속 요정 마을(803칸), 나뭇잎과 작은 새 만다라(`Medium-large shapes: about 300 areas`·선 4px 로 그려 781칸 — 만다라 고급은 이렇게) · 어른 연꽃 연못 잉어와 나무다리(1807칸).
 
