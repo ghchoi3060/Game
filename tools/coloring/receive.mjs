@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const out = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), 'src'));
 mkdirSync(out, { recursive: true });
 const PAGE = `<!doctype html><meta charset=utf-8><title>받는 창</title><body style="font:16px sans-serif;padding:20px">그림 받는 창 — 열어 두세요<div id=l></div><script>
-addEventListener('message',async(e)=>{if(!/^https:\\/\\/gemini\\.google\\.com$/.test(e.origin))return;const {name,buf}=e.data||{};if(!name||!buf)return;
+addEventListener('message',async(e)=>{if(!/^https:\\/\\/(gemini\\.google\\.com|chatgpt\\.com)$/.test(e.origin))return;const {name,buf}=e.data||{};if(!name||!buf)return;
 const r=await fetch('/save/'+encodeURIComponent(name),{method:'POST',body:buf});const t=await r.text();document.getElementById('l').insertAdjacentHTML('afterbegin','<div>'+name+' '+t+'</div>');e.source.postMessage({saved:name,ok:r.ok,t},e.origin);});
 </script>`;
 http.createServer((q, r) => {

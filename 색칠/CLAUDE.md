@@ -117,6 +117,26 @@
 
 2026-12-09 에 쓴 주제: 초 알에서 나온 아기 공룡 · 중 빵집 진열장 · 고 여우와 가을 숲, 해파리와 산호, 행성 만다라, 꽃잎 원형 만다라(988칸), 해바라기 밭 · 어른 열기구 축제, 용과 성.
 
+## 그림 전부 새로 그리기 (2026-12-17 시작, 진행 중)
+
+사용자: "전반적인 그림 퀄리티를 올려줘" → 150장 모두 **입체 조각(faceted 3D shading)** 방식으로 다시 그린다. 난이도마다 **샘플 1장 → 사용자 통과 → 나머지**.
+- 도구: 어른·아이들 모두 **재미나이**(사용자 결정 2026-12-17: 챗GPT 무료는 하루 4장쯤이라 아이들 것도 재미나이로). 브라우저는 **엣지**(크롬 아님).
+- 받기: 엣지 다운로드는 막혀서 `node tools/coloring/receive.mjs`(받는 창 127.0.0.1:8765, 재미나이·chatgpt.com 허용) + 탭의 노란 SAVE 버튼(실제 클릭). 재미나이 탭 localStorage 에 `__gen3`(프롬프트+전송+그림 기다리기+버튼)·`__fin`(버튼만) 을 넣어 `await (0,eval)(localStorage.__gen3)(주제, '<id>.png')` 로 쓴다. 클릭 후 4초 기다린 뒤 다음 그림(바로 넘기면 저장이 끊긴다). JS 는 45초 넘으면 시간 초과라 `__gen3`(40초) 뒤 `__fin` 을 한 번 더.
+- 처리: `bash tools/coloring/build.sh <id…>` (칸 나누기 → 어른 150색 → 선 겹 → pics). 색 수 regions.js: 초급 12 · 중급 32 · 고급 48 · 어른 150(입체 명암 조각이 한 색으로 합쳐지지 않게).
+- 바꿀 때: 새 번호로 넣고 옛 그림(그 난이도의 예전 id 전부)은 지운다 → `node tools/coloring/index.mjs`. 칠하던 기록은 사라진다.
+- **예전 그림 삭제 안내 창**(`renewBg`, `color.seenRenew`): index.html 에 만들어 두었지만 **아직 커밋하지 않음** — 새 그림을 올릴 때 같이 커밋한다(먼저 올리면 지우기 전에 안내가 뜬다). 예전에 칠한 사람에게만, 처음 한 번.
+- 마법학교 그림: 사용자 "해리포터 느낌" → 고딕 성·떠 있는 촛불·망토·빗자루·물약 교실 같은 **장르 분위기만**. 이름·인물·문장·흉터 등 고유 요소는 넣지 않는다(공개 저장소).
+
+어른(hard) 프롬프트(샘플 통과 2026-12-17, 부엉이 1802칸): `Generate an image: square 1:1 premium adult color-by-number artwork, beautiful and charming, like the cover of a best-selling coloring book. Subject: <주제>. Composition: one clear, lovely main subject, large and well-defined, with an elegant balanced background. Style: stained-glass illustration with FACETED 3D SHADING: every object is divided into separate facets for highlight, midtone and shadow (2 to 4 tones of the same hue), so the picture looks three-dimensional and lifelike. EVERY facet, even the smallest shading facet, is a closed shape fully enclosed by a crisp clean uniform pure black outline (about 2px). Each facet is ONE solid flat color. NO gradients, NO soft blending, NO texture, NO stippling, NO speckles, NO grain. Use only light and medium tones for every facet: no black or near-black fills, no very dark navy; shadows are medium tones. Large plain areas such as the moon, sky, water and ground are split into a few big clean outlined facets, with NO small spots, NO crater or cloud textures, and no dark corners. Rich harmonious palette with about 60 distinct shades. Dense but tidy: about 2000 separate areas, all shapes clean and readable. No text, no numbers, no letters.`
+- 실패한 길: 평면 스테인드글라스(깔끔하지만 납작, 30장 그렸다가 버림) · 명화풍 posterized(명암 조각에 선이 없어 빈 그림이 지저분) · 진한 남색 밤하늘(잡티가 검은 얼룩으로).
+
+어른 30장 새 id·주제(받은 것 ✅, src 에 있음 / 처리·커밋 전):
+✅ animal-hard-4 흰 부엉이·벚꽃·보름달 · ✅ animal-hard-5 열대 꽃 속 호랑이 · ✅ animal-hard-6 궁전 정원 공작 · ✅ car-hard-5 언덕길 빨간 트램 · ✅ car-hard-6 산골 돌다리 증기기관차 · ✅ car-hard-7 바닷가 카페 클래식 오픈카 · ✅ dino-hard-4 폭포 옆 브라키오사우루스 · ✅ dino-hard-5 꽃밭 트리케라톱스 가족 · ✅ dino-hard-6 해 뜨는 호수 파라사우롤로푸스 · ✅ fairy-hard-5 성탑을 감은 용 · ✅ fairy-hard-6 나비 날개 요정 여왕 · ✅ fairy-hard-7 마법학교 교실(→ 해리포터 분위기로 다시) · ✅ flower-hard-6 장미 아치 정원 문 · ✅ flower-hard-7 연꽃 연못 잉어·빨간 다리
+남은 것: fairy-hard-8 마법 숲 유니콘(그림 못 받음) · flower-hard-8 벚꽃 강가 돌다리 · flower-hard-9 들꽃 초원 초가집 · mandala-hard-5 연꽃 · 6 나비·꽃 · 7 공작 깃털 · 8 벌새·히비스커스(Subject 에 `a perfectly symmetrical circular … mandala filling the square`) · sea-hard-5 산호초 물고기·거북 · 6 다시마 숲 해달 · 7 해마·불가사리 석호 · space-hard-6 행성 천구 시계 · 7 수정 외계 행성 · 8 별자리 하늘 천문대 · sweet-hard-4 파티세리 진열창 · 5 정원 티파티 · 6 눈 속 진저브레드 마을.
+(pics 에 같은 id 의 평면판 파일이 커밋 안 된 채 남아 있다 — build.sh 가 덮어쓴다.)
+
+아이들 샘플: 초급 **통과**(챗GPT 아기 코끼리 animal-easy-90, 42칸 — 재미나이로 다시 맞춘다) · 중급 곰 가족 소풍(animal-normal-90): 32색으로 입체감은 살았으나 609칸·머리카락 잡티 → `(2 tones, shading facets are fairly large and simple) … about 180 separate areas. Hair is drawn as a few large outlined chunks. Background trees, bushes and flowers are simple big shapes … About 24 distinct colors` 로 다시 샘플(미완) · 고급 샘플 아직. 샘플 id 는 *-90/91(목록에 안 넣는다, pics 에서 지운다).
+
 ## 광고
 
 넣지 않는다(2026-12-08 사용자 결정: 지인들만 쓰는 게임이라 광고 없이). 보상형·배너·전면 광고 모두 제안하지 않는다.
