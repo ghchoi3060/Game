@@ -135,7 +135,7 @@
 남은 15장(src 에 있는 같은 id 는 버린 평면판 — 새로 받아 덮어쓴다): flower-hard-8 벚꽃 강가 돌다리 · flower-hard-9 들꽃 초원 초가집 · mandala-hard-5 연꽃 · 6 나비·꽃 · 7 공작 깃털 · 8 벌새·히비스커스(Subject 에 `a perfectly symmetrical circular … mandala filling the square`) · sea-hard-5 산호초 물고기·거북 · 6 다시마 숲 해달 · 7 해마·불가사리 석호 · space-hard-6 행성 천구 시계 · 7 수정 외계 행성 · 8 별자리 하늘 천문대 · sweet-hard-4 파티세리 진열창 · 5 정원 티파티 · 6 눈 속 진저브레드 마을.
 (pics 에 같은 id 의 평면판 파일이 커밋 안 된 채 남아 있다 — build.sh 가 덮어쓴다.)
 
-아이들 샘플: 초급 **통과**(챗GPT 아기 코끼리 animal-easy-90, 42칸 — 재미나이로 다시 맞춘다) · 중급 곰 가족 소풍(animal-normal-90): 32색으로 입체감은 살았으나 609칸·머리카락 잡티 → `(2 tones, shading facets are fairly large and simple) … about 180 separate areas. Hair is drawn as a few large outlined chunks. Background trees, bushes and flowers are simple big shapes … About 24 distinct colors` 로 다시 샘플(미완) · 고급 샘플 아직. 샘플 id 는 *-90/91(목록에 안 넣는다, pics 에서 지운다).
+아이들 샘플: 초급 **통과**(챗GPT 아기 코끼리 animal-easy-90 — 사용자 "칠할 곳 늘려줘"로 초급 작은 칸 기준 minA 1400→600·minR 11→7, 42→65칸(미리 칠한 조각 31→13). 새 초급은 약 50~80칸) · 중급 곰 가족 소풍(animal-normal-90): 32색으로 입체감은 살았으나 609칸·머리카락 잡티 → `(2 tones, shading facets are fairly large and simple) … about 180 separate areas. Hair is drawn as a few large outlined chunks. Background trees, bushes and flowers are simple big shapes … About 24 distinct colors` 로 다시 샘플(미완) · 고급 샘플 아직. 샘플 id 는 *-90/91(목록에 안 넣는다, pics 에서 지운다).
 
 ## 광고
 
