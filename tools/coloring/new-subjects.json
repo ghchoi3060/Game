@@ -1,0 +1,45 @@
+{
+  "_": "2026-12-17 그림 전부 새로 그리기 주제(예전 그림·다른 난이도와 겹치지 않게). id = <테마>-<난이도>-<번호>, 번호는 예전 최대 번호 다음부터. done=받음",
+  "easy": {
+    "animal": ["a cute smiling baby elephant splashing water with its trunk", "a fluffy bunny holding a big carrot", "a playful kitten with a ball of yarn", "a happy puppy catching a ball", "a sleepy koala hugging a tree"],
+    "car": ["a cheerful red tractor on a farm", "a colorful hot air balloon in the sky", "a little sailboat on gentle waves", "a pastel ice cream truck"],
+    "dino": ["a baby long-neck dinosaur munching leaves", "a smiling T-rex wearing a party hat", "a friendly ankylosaurus with flowers on its back", "a baby pterodactyl flying past clouds", "a spinosaurus splashing in a pond"],
+    "fairy": ["a unicorn with a rainbow mane", "a cute griffin chick in a nest", "a fairy house inside a red mushroom", "a magic flying carpet over hills", "a wizard cat wearing a pointed hat and robe", "a snowman with a magic sparkly scarf", "a little knight with a friendly shield"],
+    "flower": ["a ladybug on a big daisy-like flower", "a cactus in a pot with a pink flower", "a watering can with blooming flowers", "a smiling snail on a leaf with flowers", "a bouquet of flowers in a vase"],
+    "sea": ["a clownfish in a sea anemone", "a smiling starfish on the sand", "a puffer fish with bubbles", "a seal balancing a beach ball", "a little penguin on an ice floe"],
+    "space": ["a big rocket ship blasting off", "a smiling planet with rings", "a cute robot on the moon", "a shooting star and a crescent moon", "a puppy astronaut in a space helmet"],
+    "sweet": ["an ice cream cone with three scoops", "a birthday cake with candles", "lollipops and wrapped candies", "a tower of colorful macarons"]
+  },
+  "normal": {
+    "animal": ["kids playing with puppies in a park", "a panda family playing in a bamboo forest", "penguins sliding down an icy hill", "bunnies in a vegetable garden", "a cozy cat cafe with kittens"],
+    "car": ["a little train riding through green hills and a tunnel", "kids racing go-karts", "a camper van camping by a lake", "a double-decker bus touring a city", "hot air balloons floating over a village"],
+    "dino": ["kids visiting a dinosaur museum", "baby dinosaurs playing in a mud puddle", "a dinosaur parade with balloons", "kids riding a gentle long-neck dinosaur"],
+    "fairy": ["a magic school great hall feast with floating candles and students in robes", "a gnome village garden", "a wizard potion shop on a cobblestone street", "a flying carpet over a desert city", "an elf toy workshop", "an enchanted treehouse library", "an ice castle with a snow queen and friendly snow creatures", "a dragon and a knight having tea"],
+    "flower": ["a flower shop with a friendly florist", "a lavender field with bees", "frogs in a water lily pond", "kids making flower crowns in a meadow"],
+    "sea": ["kids in an aquarium tunnel", "a lighthouse island with seals", "kids snorkeling with sea turtles", "a seaside pier with a ferris wheel", "an octopus undersea garden"],
+    "space": ["kids stargazing with a telescope on a hill", "a moon base with rovers", "kid explorers on Mars with a rover", "kids building a rocket in a garage"],
+    "sweet": ["a donut shop", "kids baking cookies in a kitchen", "a fruit market stall", "a cotton candy fair", "a pancake breakfast table"]
+  },
+  "adv": {
+    "animal": ["an arctic fox under the northern lights", "red pandas in a maple tree", "wolves on a hill under a big moon", "horses running along a beach"],
+    "car": ["a vintage biplane over farm fields", "a cable car over snowy mountains", "a gondola on a Venice-like canal", "a river steamboat at a riverside town"],
+    "dino": ["dinosaurs in a misty redwood forest", "a mosasaur swimming underwater", "a triceratops herd crossing a river", "feathered raptors in an autumn forest"],
+    "fairy": ["a magic school castle on a lake at dusk with little boats", "a wizards' cobblestone shopping street", "a phoenix rising in flames", "a griffin flying over mountains", "a fairy ring in a moonlit forest", "a witch's cottage with an herb garden", "a crystal cave with a dragon egg"],
+    "flower": ["a Japanese garden with a pagoda", "tulip fields with a windmill", "a wisteria tunnel"],
+    "sea": ["manta rays in sunlit water", "narwhals among icebergs", "a tide pool full of sea creatures", "sea lions on rocks"],
+    "space": ["a spaceship near Saturn's rings", "an astronaut gardening in a dome greenhouse", "a comet over a desert", "an alien jungle planet"],
+    "sweet": ["a table of Japanese wagashi sweets", "a candy-themed carousel", "a fruit tart close-up", "a bubble tea shop"],
+    "mandala": ["a perfectly symmetrical circular koi fish mandala filling the square", "a perfectly symmetrical circular compass rose mandala filling the square", "a perfectly symmetrical circular dragonfly mandala filling the square", "a perfectly symmetrical circular cat mandala filling the square", "a perfectly symmetrical circular sea turtle mandala filling the square", "a perfectly symmetrical circular tree of life mandala filling the square"]
+  },
+  "hard": {
+    "animal": ["a majestic lion with a flowing mane in golden grass", "white horses galloping through a flower meadow", "a pair of red-crowned cranes dancing in the snow"],
+    "car": ["a vintage motorbike on a coastal road", "a vintage seaplane on a mountain lake", "a horse-drawn carriage in a snowy old town"],
+    "dino": ["a spinosaurus in a river delta", "a stegosaurus herd in an autumn valley", "a grand dinosaur skeleton museum hall"],
+    "fairy": ["a magic school great hall with floating candles and long tables", "a wizard's alchemy study full of books and potions", "enchanted floating islands with waterfalls", "an elven city in giant trees"],
+    "flower": ["a still life of peonies in a vase", "an orchid greenhouse", "an alley of hanging flower baskets", "a magnolia branch with songbirds"],
+    "mandala": ["a perfectly symmetrical circular lotus mandala filling the square", "a perfectly symmetrical circular peacock feather mandala filling the square", "a perfectly symmetrical circular hummingbird mandala filling the square", "a perfectly symmetrical circular art nouveau rose window mandala filling the square"],
+    "sea": ["a giant octopus among coral and fish", "sea turtles swimming through sun rays", "puffins on sea cliffs"],
+    "space": ["an astronaut floating above the Earth", "a nebula with a ringed planet and a spaceship", "a domed moon colony city"],
+    "sweet": ["an afternoon tea table in a garden", "a cozy gingerbread village in the snow", "a cozy cafe counter with croissants and coffee"]
+  }
+}
