@@ -85,8 +85,8 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .ibtn[aria-pressed="false"]::after{content:"";position:absolute;width:24px;height:3px;border-radius:2px;background:var(--danger);transform:rotate(-40deg)}
 .mk{width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18);background:#CCD0D8}
 .mk.m1{background:#F7A9A0}
-.mk.m2{background:repeating-linear-gradient(45deg,#F28B7E 0 3px,#fff 3px 6px)}
-.mk.m3{background:repeating-conic-gradient(#F28B7E 0 25%,#fff 0 50%) 0 0/8px 8px}
+.mk.m2{background:repeating-linear-gradient(45deg,#286EFF 0 2px,#fff 2px 4px)}
+.mk.m3{background:repeating-conic-gradient(#286EFF 0 25%,#fff 0 50%) 0 0/5px 5px}
 .ibtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .prog{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .prog b{font-family:var(--f-display);font-size:17px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:clip;font-variant-numeric:tabular-nums}
@@ -237,7 +237,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
           <li>고른 색의 칸은 회색으로 보여서 찾기 쉬워요. 번호가 다른 칸은 칠해지지 않아요.</li>
           <li>한 색을 다 칠하면 ✓ 표시가 되고 다음 색으로 넘어가요.</li>
           <li>🔍 를 누르면 고른 색 중 남은 칸으로 데려다줘요.</li>
-          <li>그 옆 네모 버튼으로 칠할 칸 표시를 바꿔요: 회색 → 연한 색 → 줄무늬 → 체크무늬. 고른 표시는 이 기기에 기억돼요.</li>
+          <li>그 옆 네모 버튼으로 칠할 칸 표시를 바꿔요: 회색 → 연한 색 → 파란 줄무늬 → 파란 체크무늬. 고른 표시는 이 기기에 기억돼요.</li>
         </ul>
       </section>
       <section>
@@ -275,7 +275,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.14-5';
+var VERSION='12.17-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -360,7 +360,7 @@ $('grid').addEventListener('click',function(e){var b=e.target.closest('.pcard');
 var cache={};
 function loadPic(id){
   if(cache[id])return Promise.resolve(cache[id]);
-  return Promise.all([fetch('pics/'+id+'.json').then(function(r){return r.json();}),
+  return Promise.all([fetch('pics/'+id+'.json',{cache:'no-cache'}).then(function(r){return r.json();}),
     new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im);};im.onerror=rej;im.src='pics/'+id+'.png';})]).then(function(a){
     var J=a[0],im=a[1],w=J.w,h=J.h,c=document.createElement('canvas');c.width=w;c.height=h;
     var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
@@ -399,7 +399,7 @@ function openPaint(p){
     P.D=D;P.bits=unb64(prog[p.id],D.n+1);
     P.left=new Int32Array(D.pal.length);D.paint.forEach(function(r){if(!has(r))P.left[D.r[r-1][0]]++;});
     P.art=document.createElement('canvas');P.art.width=D.w;P.art.height=D.h;P.artG=P.art.getContext('2d');P.img=P.artG.createImageData(D.w,D.h);
-    P.sel=firstLeft(0);tintCache={};patCache={};act();
+    P.sel=firstLeft(0);tintCache={};act();
     for(var i=0;i<D.ids.length;i++)px(i);
     P.artG.putImageData(P.img,0,0);
     buildPalette();$('loading').hidden=true;resize(true);updateProgress();
@@ -416,14 +416,14 @@ function px(i){   // 점 하나 색: 테두리 / 칠함·고정 = 제 색 / 고�
   a[o]=col[0];a[o+1]=col[1];a[o+2]=col[2];a[o+3]=255;
 }
 // 칠할 칸 표시: 0 회색 / 1 연한 제 색 / 2 줄무늬 / 3 체크무늬(이 기기에 저장)
-var MARKS=['회색','연한 색','줄무늬','체크무늬'],mark=+(store('colormark')||0);if(!(mark>=0&&mark<MARKS.length))mark=0;
+var MARKS=['회색','연한 색','파란 줄무늬','파란 체크무늬'],mark=+(store('colormark')||0);if(!(mark>=0&&mark<MARKS.length))mark=0;
 function tintOf(c,strong){var k=P.D.rgb[c],L=.299*k[0]+.587*k[1]+.114*k[2],a=L>200?.8:strong?.75:.42;   // 밝은 색은 더 진하게 섞어 흰색과 구별
   var g=L>200?[150,155,165]:[255,255,255];return [Math.round(k[0]*a+g[0]*(1-a)),Math.round(k[1]*a+g[1]*(1-a)),Math.round(k[2]*a+g[2]*(1-a))];}
-var tintCache={},patCache={};
+var tintCache={},PAT=[40,110,255];
 function selCol(i,c){
   if(mark===0)return SEL;
   var t=tintCache[c]||(tintCache[c]=tintOf(c));if(mark===1)return t;
-  var D=P.D,x=i%D.w,y=(i/D.w)|0,q=Math.max(6,Math.round(D.w/80));t=patCache[c]||(patCache[c]=tintOf(c,1));
+  var D=P.D,x=i%D.w,y=(i/D.w)|0,q=Math.max(3,Math.round(D.w/200));t=PAT;   // 무늬는 제 색이 아니라 파랑(2026-12-17), 간격 = 지도 폭/200
   if(mark===2)return ((x+y)/q|0)%2?WHITE:t;
   return (((x/q|0)+(y/q|0))%2)?WHITE:t;
 }
@@ -476,13 +476,21 @@ function regionAt(ax,ay){
   for(var d=1;d<=R;d++)for(var dy=-d;dy<=d;dy++)for(var dx=-d;dx<=d;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==d)continue;var xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=D.w||yy>=D.h)continue;r=D.ids[yy*D.w+xx];if(r)return r;}
   return 0;
 }
+function nearTarget(ax,ay){
+  var D=P.D,x0=Math.floor(ax),y0=Math.floor(ay),R=Math.max(3,Math.round(24/P.z)),best=0,bd=R*R+1;
+  var xa=Math.max(0,x0-R),xb=Math.min(D.w-1,x0+R),ya=Math.max(0,y0-R),yb=Math.min(D.h-1,y0+R);
+  for(var y=ya;y<=yb;y++){var dy=y-y0,row=y*D.w;for(var x=xa;x<=xb;x++){var dx=x-x0,dd=dx*dx+dy*dy;if(dd>=bd)continue;var r=D.ids[row+x];if(!r)continue;var e=D.r[r-1];if(e[4]||e[0]!==P.sel||has(r))continue;bd=dd;best=r;}}
+  return best;
+}
 var combo={n:0,t:0},noteK=0;
 function tapAt(sx,sy){
   if(!P.D)return;
-  var ax=(sx-P.tx)/P.z,ay=(sy-P.ty)/P.z,r=regionAt(ax,ay);if(!r)return;
-  var D=P.D,e=D.r[r-1];if(e[4]||has(r))return;
-  if(e[0]!==P.sel){wrong(e[0],sx,sy);return;}
-  fill(r,sx,sy);
+  var ax=(sx-P.tx)/P.z,ay=(sy-P.ty)/P.z,r=regionAt(ax,ay);
+  var D=P.D,e=r?D.r[r-1]:null;
+  if(e&&!e[4]&&!has(r)&&e[0]===P.sel){fill(r,sx,sy);return;}
+  // 근처(화면 약 24px 안)에 고른 색의 빈 칸이 있으면 그 칸을 칠한다(2026-12-17 사용자: 너무 타이트해)
+  var nr=nearTarget(ax,ay);if(nr){fill(nr,sx,sy);return;}
+  if(e&&!e[4]&&!has(r))wrong(e[0],sx,sy);
 }
 function fill(r,sx,sy){
   var D=P.D,c=D.r[r-1][0];setBit(r);P.left[c]--;repaintRegion(r);

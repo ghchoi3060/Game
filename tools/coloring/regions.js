@@ -12,7 +12,7 @@ const LV = {
   easy:   { W: 1024, minA: 1400, minR: 11, K: 8 },
   normal: { W: 1280, minA: 260, minR: 5, K: 16 },
   adv:    { W: 1408, minA: 200, minR: 4.2, K: 22 },   // 고급(13살~): 칸 500~900
-  hard:   { W: 1536, minA: 110, minR: 3.2, K: 28 }
+  hard:   { W: 1536, minA: 110, minR: 3.2, K: 150 }   // 2026-12-17 28→150(색이 더 다양하게)
 };
 const LINE_L = 92;              // 이보다 어두우면 테두리
 const T_NEIGH = 20, T_SEED = 52; // 같은 칸: 옆 점과의 색 차이, 칸 평균과의 색 차이(RGB 거리)
