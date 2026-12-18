@@ -26,3 +26,7 @@ tools/omok/src/
 tools/coloring/voice-src/
 tools/coloring/music-src/
 tools/audio/music-src/
+
+# 색칠 내 사진 처리(가족 사진·관리 계정 로그인 정보) — 공개 저장소에 올리지 않는다
+tools/coloring/photo-work/
+tools/coloring/.photo-admin.json

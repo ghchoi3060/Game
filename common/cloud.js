@@ -257,5 +257,6 @@
 
   window.SolsolCloud={enabled:enabled,ready:ready,state:function(){return state;},onState:function(f){listeners.push(f);},
     submitScore:submitScore,leaderboard:leaderboard,getNickname:getNickname,setNickname:setNickname,
-    createCode:createCode,redeemCode:redeemCode,push:push,mount:mount};
+    createCode:createCode,redeemCode:redeemCode,push:push,mount:mount,
+    client:function(){return client;},userId:function(){return user&&user.id;}};
 })();
