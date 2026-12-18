@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.18-7';
+var VERSION='12.18-8';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -840,7 +840,15 @@ function toast(msg,ms){var t=$('toast');t.textContent=msg;t.hidden=false;clearTi
 var photoBusy=false,JOBS=[],LOCKED=false;   // LOCKED: 재미나이 한도에 걸려 오늘은 못 그림(color_photo_status)
 // 서버 연결이 안 되면 이유를 알 수 있게(사용자 2026-12-18 폰에서 '인터넷에 연결해야' 가 뜸)
 function cloudWhy(){var C=window.SolsolCloud;if(!C)return '연결 도구 없음';if(!C.enabled)return '서버 설정 없음';return C.state()+(C.lastError&&C.lastError()?' · '+C.lastError():'');}
-function cloudC(){var C=window.SolsolCloud;if(!C||!C.enabled||!C.client)return Promise.reject(Error('offline'));return C.ready.then(function(u){if(!u||!C.client())throw Error('offline');return C.client();});}
+// 공용 cloud.js 가 연결 도구(client)를 주면 그걸, 아니면(아이폰 사파리가 예전 cloud.js 를 쓰는 등) 같은 로그인 정보(solsol.auth)로 직접 만든다
+var ownClient=null;
+function cloudC(){var C=window.SolsolCloud,cfg=window.SOLSOL_SUPABASE||{};if(!C||!C.enabled)return Promise.reject(Error('offline'));
+  return C.ready.then(function(u){
+    if(C.client&&C.client()&&u)return C.client();
+    if(!window.supabase||!window.supabase.createClient||!cfg.url)throw Error('offline');
+    ownClient=ownClient||window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'solsol.auth'}});
+    return ownClient.auth.getSession().then(function(r){if(!r.data||!r.data.session)throw Error('offline: 로그인 없음 fn='+typeof C.client+' u='+!!u);return ownClient;});
+  });}
 function addMy(rec){var p={id:rec.id,job:rec.job,theme:'my',lv:rec.lv,n:rec.n,c:rec.J.pal.length,added:rec.added,my:true,J:rec.J,ids:rec.ids,
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null};
   MY.push(p);byId[p.id]=p;return p;}
