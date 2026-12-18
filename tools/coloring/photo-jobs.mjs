@@ -42,7 +42,7 @@ if (cmd === 'login') {
   console.log('관리 계정 uuid:', n.user.id);
 } else if (cmd === 'check') {
   const w = await jobs('&status=eq.wait');
-  console.log('대기', w.length); process.exit(w.length ? 10 : 0);
+  console.log('wait ' + w.length); process.exit(w.length ? 10 : 0);
 } else if (cmd === 'pull') {
   const w = await jobs('&status=eq.wait');
   for (const j of w) {

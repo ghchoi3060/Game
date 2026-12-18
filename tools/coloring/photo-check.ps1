@@ -1,9 +1,9 @@
-# 색칠 '내 사진' 대기 확인(작업 스케줄러가 5분마다 실행, Claude 를 부르지 않아 토큰 없음).
+﻿# 색칠 '내 사진' 대기 확인(작업 스케줄러가 5분마다 실행, Claude 를 부르지 않아 토큰 없음).
 # 대기 요청이 있으면 Windows 알림을 띄운다. 같은 수로는 한 번만 알린다(tools/coloring/photo-work/.notified).
 $ErrorActionPreference = 'SilentlyContinue'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $out = & node (Join-Path $PSScriptRoot 'photo-jobs.mjs') check
-$n = 0; if ($out -match '대기\s+(\d+)') { $n = [int]$Matches[1] }
+$n = 0; if ($out -match 'wait\s+(\d+)') { $n = [int]$Matches[1] }
 $mark = Join-Path $PSScriptRoot 'photo-work\.notified'
 New-Item -ItemType Directory -Force (Split-Path $mark) | Out-Null
 $prev = 0; if (Test-Path $mark) { $prev = [int](Get-Content $mark -Raw) }
