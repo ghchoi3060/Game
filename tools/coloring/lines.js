@@ -30,11 +30,16 @@ job(async () => {
     const nearLine = new Uint8Array(N);   // 1 = 선, 2 = 선 옆 칸
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, l = lab[i]; if (!l) { if (!small[i]) nearLine[i] = 1; continue; }
       for (let dy = -1; dy <= 1 && !nearLine[i]; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (!lab[j] && !small[j]) { nearLine[i] = 2; break; }  } }
+    // 내 사진(id ph-…): 원본에 선이 없는 칸 경계에도 선을 긋는다(사용자 2026-12-18 '선이 너무 없다' — 사진풍 일러스트는 색으로만 나뉜 칸이 많음)
+    const edge = new Uint8Array(N);
+    if (id.startsWith('ph-')) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, a0 = own[i];
+      if ((x < w - 1 && own[i + 1] !== a0) || (y < h - 1 && own[i + w] !== a0)) edge[i] = 1; }
     const out = new ImageData(W, H), o = out.data;
     for (let Y = 0; Y < H; Y++) { const my = Math.min(h - 1, Math.floor(Y * h / H)); for (let X = 0; X < W; X++) { const mx = Math.min(w - 1, Math.floor(X * w / W)), p = (Y * W + X) * 4;
       const mi = my * w + mx, nl = nearLine[mi]; let a = 0;
       if (nl) { const L = 0.3 * d[p] + 0.59 * d[p + 1] + 0.11 * d[p + 2], R = Math.min(L_OUT, regL(mi));   // 옆 칸 색보다 어두운 만큼만 선
         a = R < L_IN + 30 ? (nl === 1 ? 1 : 0) : Math.max(0, Math.min(1, (R - 12 - L) / (R - 12 - L_IN))); }
+      if (edge[mi]) a = Math.max(a, 0.9);
       // 흰 바탕에 선(곱하기로 얹는다 — 알파가 없어 파일이 작다)
       o[p] = Math.round(255 - a * (255 - 43)); o[p + 1] = Math.round(255 - a * (255 - 39)); o[p + 2] = Math.round(255 - a * (255 - 48)); o[p + 3] = 255; } }
     const lc = document.createElement('canvas'); lc.width = W; lc.height = H; lc.getContext('2d').putImageData(out, 0, 0);
