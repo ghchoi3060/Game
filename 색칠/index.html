@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.18-8';
+var VERSION='12.18-9';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -849,7 +849,7 @@ function cloudC(){var C=window.SolsolCloud,cfg=window.SOLSOL_SUPABASE||{};if(!C|
     ownClient=ownClient||window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'solsol.auth'}});
     return ownClient.auth.getSession().then(function(r){if(!r.data||!r.data.session)throw Error('offline: 로그인 없음 fn='+typeof C.client+' u='+!!u);return ownClient;});
   });}
-function addMy(rec){var p={id:rec.id,job:rec.job,theme:'my',lv:rec.lv,n:rec.n,c:rec.J.pal.length,added:rec.added,my:true,J:rec.J,ids:rec.ids,
+function addMy(rec){var p={id:rec.id,job:rec.job,doneAt:rec.doneAt,theme:'my',lv:rec.lv,n:rec.n,c:rec.J.pal.length,added:rec.added,my:true,J:rec.J,ids:rec.ids,
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null};
   MY.push(p);byId[p.id]=p;return p;}
 function loadMy(){if(!window.COLOR_PHOTO||!window.indexedDB)return Promise.resolve();
@@ -857,17 +857,20 @@ function loadMy(){if(!window.COLOR_PHOTO||!window.indexedDB)return Promise.resol
 function dl(c,path){return c.storage.from('color-photos').download(path).then(function(r){if(r.error)throw r.error;return r.data;});}
 function fetchJob(c,j){
   return Promise.all([dl(c,j.id+'/pic.json').then(function(b){return b.text();}),dl(c,j.id+'/map.png'),dl(c,j.id+'/line.webp').catch(function(){return null;}),dl(c,j.id+'/done.webp'),dl(c,j.id+'/blank.webp')]).then(function(a){
-    var J=JSON.parse(a[0]),rec={id:'my-'+j.lv+'-'+Date.parse(j.created_at),job:j.id,lv:j.lv,n:J.r.filter(function(e){return !e[4];}).length,added:today(),J:J,map:a[1],line:a[2],tDone:a[3],tBlank:a[4]};
-    return COLOR_PHOTO.put(rec).then(function(){addMy(rec);});});
+    var J=JSON.parse(a[0]),rec={id:'my-'+j.lv+'-'+Date.parse(j.created_at),doneAt:j.done_at||'',job:j.id,lv:j.lv,n:J.r.filter(function(e){return !e[4];}).length,added:today(),J:J,map:a[1],line:a[2],tDone:a[3],tBlank:a[4]};
+    // 다시 만든 그림(처리 도구가 고쳐 올림)이면 예전 것을 바꾸고 칠한 기록도 지운다(칸이 달라짐)
+    var old=MY.filter(function(p){return p.id===rec.id;})[0];
+    return COLOR_PHOTO.put(rec).then(function(){if(old){MY=MY.filter(function(p){return p!==old;});delete cache[rec.id];delete prog[rec.id];delete done[rec.id];delete ptime[rec.id];
+      store('color.prog',prog);store('color.done',done);store('color.time',ptime);try{localStorage.removeItem('colorsnap.'+rec.id);}catch(e){}}addMy(rec);});});
 }
 // 서버 요청 목록을 보고, 다 된 그림은 받아 온다(이 폰에 없는 것만)
 var syncing=null;
 function syncJobs(){
   if(syncing)return syncing;
   syncing=cloudC().then(function(c){c.from('color_photo_status').select('locked_until').maybeSingle().then(function(r){var u=r&&r.data&&r.data.locked_until;LOCKED=!!u&&Date.parse(u)>Date.now();if(tab==='pick'&&last.th==='my')renderPick();},function(){});
-    return c.from('color_photo_jobs').select('id,lv,status,note,created_at').order('created_at').then(function(r){if(r.error)throw r.error;
-    JOBS=r.data||[];var have={};MY.forEach(function(p){if(p.job)have[p.job]=1;});
-    return JOBS.filter(function(j){return j.status==='done'&&!have[j.id];}).reduce(function(pr,j){return pr.then(function(){return fetchJob(c,j).catch(function(e){console.warn('[photo] 받기 실패',j.id,e&&e.message);});});},Promise.resolve());
+    return c.from('color_photo_jobs').select('id,lv,status,note,created_at,done_at').order('created_at').then(function(r){if(r.error)throw r.error;
+    JOBS=r.data||[];var have={};MY.forEach(function(p){if(p.job)have[p.job]=p.doneAt||'?';});
+    return JOBS.filter(function(j){return j.status==='done'&&(!have[j.id]||(j.done_at&&have[j.id]!==j.done_at));}).reduce(function(pr,j){return pr.then(function(){return fetchJob(c,j).catch(function(e){console.warn('[photo] 받기 실패',j.id,e&&e.message);});});},Promise.resolve());
   });}).catch(function(e){console.warn('[photo]',e&&e.message||e);}).then(function(){syncing=null;if(tab==='pick'&&last.th==='my')renderPick();});
   return syncing;
 }

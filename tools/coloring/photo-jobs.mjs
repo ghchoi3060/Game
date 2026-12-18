@@ -63,7 +63,8 @@ if (cmd === 'login') {
   copyFileSync(join(d, 'gemini.png'), join(t, 'src', id + '.png'));
   const run = (job, i, o) => console.log(execFileSync('node', [join(root, 'tools/audio/run.mjs'), join(here, job), i, o], { cwd: root, encoding: 'utf8' }).split('\n').filter((l) => l && !/^saved/.test(l)).join('\n'));
   run('regions.js', join(t, 'src'), join(t, 'reg'));
-  if (j.lv === 'hard') { copyFileSync(join(t, 'src', id + '.png'), join(t, 'rc', id + '.png')); copyFileSync(join(t, 'reg', id + '.png'), join(t, 'rc', 'm-' + id + '.png')); copyFileSync(join(t, 'reg', id + '.json'), join(t, 'rc', id + '.json')); run('recolor.js', join(t, 'rc'), join(t, 'rco')); copyFileSync(join(t, 'rco', id + '.json'), join(t, 'reg', id + '.json')); }
+  if (false) { // 사진은 150색으로 다시 묶지 않는다(칸이 적어 색만 많아짐, 2026-12-18)
+    copyFileSync(join(t, 'src', id + '.png'), join(t, 'rc', id + '.png')); copyFileSync(join(t, 'reg', id + '.png'), join(t, 'rc', 'm-' + id + '.png')); copyFileSync(join(t, 'reg', id + '.json'), join(t, 'rc', id + '.json')); run('recolor.js', join(t, 'rc'), join(t, 'rco')); copyFileSync(join(t, 'rco', id + '.json'), join(t, 'reg', id + '.json')); }
   copyFileSync(join(t, 'src', id + '.png'), join(t, 'ln', id + '.png')); copyFileSync(join(t, 'reg', id + '.png'), join(t, 'ln', 'm-' + id + '.png')); copyFileSync(join(t, 'reg', id + '.json'), join(t, 'ln', id + '.json'));
   run('lines.js', join(t, 'ln'), join(t, 'lno'));
   const o = join(d, 'out'); rmSync(o, { recursive: true, force: true }); mkdirSync(o);

@@ -21,7 +21,9 @@ job(async () => {
   let R, G, B, w, h;
   const files = FILES.filter((f) => /^[a-z]+-(easy|normal|adv|hard)-\d+\.png$/.test(f)).sort();
   for (const f of files) {
-    const id = f.replace('.png', ''), lv = id.split('-')[1], P = LV[lv];
+    const id = f.replace('.png', ''), lv = id.split('-')[1], PHOTO = id.startsWith('ph-');
+    // 내 사진(id ph-…, 2026-12-18 사용자 '자잘한 게 많다, 작으면 안 쪼개도 돼'): 작은 칸 기준을 키우고, 선으로 갇힌 작은 칸도 선 너머 옆 칸에 합친다
+    const P = PHOTO ? { ...LV[lv], minA: LV[lv].minA * 3, minR: LV[lv].minR * 1.6 } : LV[lv];
     const im = await createImageBitmap(await (await fetch('/src/' + f)).blob());
     // 재미나이가 둘레에 흰 여백 + 검은 액자 줄을 넣는 일이 있다 → 액자 안쪽만 쓴다
     const [cx0, cy0, cw0, ch0] = frameCrop(im);
@@ -66,6 +68,11 @@ job(async () => {
     const order = [...Array(n).keys()].map((x) => x + 1).filter((x) => st.area[x] < P.minA || st.rad[x] < P.minR).sort((a, b) => st.area[a] - st.area[b]);
     const remap = new Int32Array(n + 1).map((_, i) => i), find = (x) => { while (remap[x] !== x) x = remap[x] = remap[remap[x]]; return x; };
     const nb = neighbors(lab, n);
+    // 사진: 작은 칸마다 선(4점까지) 너머 맞닿은 칸 세기
+    const cross = new Map();
+    if (PHOTO) { const small = new Uint8Array(n + 1); for (const a of order) small[a] = 1;
+      for (let i = 0; i < N; i++) { const a = lab[i]; if (a <= 0 || !small[a]) continue; const x = i % w;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { for (let k = 1; k <= 4; k++) { const xx = x + dx * k, j = i + (dx + dy * w) * k; if (xx < 0 || xx >= w || j < 0 || j >= N) break; const b = lab[j]; if (b === 0) continue; if (b > 0 && b !== a && k > 1) { let m = cross.get(a); if (!m) cross.set(a, m = new Map()); m.set(b, (m.get(b) || 0) + 1); } break; } } } }
     for (const a of order) {
       const ra = find(a); if (ra !== a) continue;
       // 옆에 바로 붙은 칸(테두리 없이) 중 경계가 가장 긴 것
@@ -75,6 +82,8 @@ job(async () => {
         const mb = st.mean(best), cd = Math.hypot(ma[0] - mb[0], ma[1] - mb[1], ma[2] - mb[2]);
         if (cd < 75 || st.rad[a] < 1.6) { remap[a] = best; st.absorb(best, a); continue; }
       }
+      if (best && PHOTO) { remap[a] = best; st.absorb(best, a); continue; }
+      if (PHOTO && cross.has(a)) { let cb = 0, cl = 0; for (const [b, c] of cross.get(a)) { const rb = find(b); if (rb !== a && rb > 0 && c > cl) { cl = c; cb = rb; } } if (cb) { remap[a] = cb; st.absorb(cb, a); continue; } }
       if (0.3 * ma[0] + 0.59 * ma[1] + 0.11 * ma[2] < 140 && st.rad[a] < 2.5) { remap[a] = 0; continue; }   // 테두리 번짐
       fixed[a] = 1;
     }
