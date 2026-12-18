@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.18-6';
+var VERSION='12.18-7';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -831,7 +831,7 @@ document.addEventListener('touchmove',function(e){
 },{passive:false});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('manualBg').hidden)closeManual();else if(!$('result').hidden)$('result').hidden=true;}});
 var toastTimer=0;
-function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},2600);}
+function toast(msg,ms){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},ms||2600);}
 
 // ---------- 시작 ----------
 // ---------- 내 사진(재미나이 일러스트로 바꿔 받기, 2026-12-18) ----------
@@ -881,14 +881,16 @@ function shrink(file){return createImageBitmap(file,{imageOrientation:'from-imag
   return new Promise(function(r){c.toBlob(r,'image/jpeg',0.9);});});}
 $('photoIn').addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(!file||photoBusy)return;
   var lv=last.lv,C,job;photoBusy='사진을 보내는 중…';renderPick();
-  Promise.all([shrink(file),cloudC()]).then(function(a){C=a[1];
+  // 어느 단계에서 실패했는지 알림에 보인다(폰에서만 실패해 원인 찾기, 2026-12-18)
+  var stepE=function(name){return function(e){var m=String(e&&e.message||e||'');throw Object.assign(Error(m),{step:name,limit:e&&e.limit});};};
+  Promise.all([shrink(file).catch(stepE('사진 읽기')),cloudC().catch(function(e){return stepE('서버 연결')(Error(cloudWhy()+(e&&e.message&&e.message!=='offline'?' · '+e.message:'')));})]).then(function(a){C=a[1];
     return C.from('color_photo_jobs').insert({lv:lv}).select('id,lv,status,note,created_at').single().then(function(r){
-      if(r.error)throw Object.assign(Error(r.error.message),{limit:/row-level security/i.test(r.error.message)});job=r.data;
+      if(r.error)throw Object.assign(Error(r.error.message),{step:'요청 만들기',limit:/row-level security/i.test(r.error.message)});job=r.data;
       return C.storage.from('color-photos').upload(job.id+'/photo.jpg',a[0],{contentType:'image/jpeg',upsert:false});
-    }).then(function(r){if(r.error){C.from('color_photo_jobs').delete().eq('id',job.id).then(function(){});throw r.error;}});
+    }).then(function(r){if(r.error){C.from('color_photo_jobs').delete().eq('id',job.id).then(function(){});throw Object.assign(Error(r.error.message||String(r.error)),{step:'사진 올리기'});}});
   }).then(function(){photoBusy=false;JOBS.push(job);renderPick();toast(LOCKED?'사진을 보냈어요! 오늘은 그림 그리기가 다 차서 내일 완성돼요':'사진을 보냈어요! 5분 뒤에 다시 확인해 주세요');})
   .catch(function(e){photoBusy=false;renderPick();console.warn('[photo]',e);
-    toast(e&&e.message==='offline'?'서버에 연결하지 못했어요 ('+cloudWhy()+')':e&&e.limit?'기다리는 사진이 5장이에요. 먼저 그림이 오면 보내 주세요':'사진을 보내지 못했어요 ('+String(e&&e.message||e).slice(0,60)+')');});
+    toast(e&&e.limit?'기다리는 사진이 5장이에요. 먼저 그림이 오면 보내 주세요':'사진을 보내지 못했어요 ['+(e&&e.step||'?')+'] '+String(e&&e.message||e).slice(0,70),10000);});
 });
 var JOBFILES=['photo.jpg','pic.json','map.png','line.webp','done.webp','blank.webp'];
 function dropJob(jobId){return cloudC().then(function(c){return c.storage.from('color-photos').remove(JOBFILES.map(function(f){return jobId+'/'+f;})).then(function(){return c.from('color_photo_jobs').delete().eq('id',jobId);});});}
