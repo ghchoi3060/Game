@@ -94,6 +94,13 @@ if (cmd === 'login') {
   await removeFiles(a1, ['photo.jpg', ...Object.keys(FILES)]); await rest('color_photo_jobs?id=eq.' + a1, { method: 'DELETE' }); console.log('요청·파일 지움', a1);
 } else if (cmd === 'list') {
   for (const j of await jobs('')) console.log(j.id, j.lv, j.status, j.created_at);
+} else if (cmd === 'markdone') {   // 폰에서 다 칠한 기록이 날아갔을 때: 결과에 '완성' 표시를 붙여 다시 올리면 앱이 완성 상태로 받는다
+  const r = await fetch(URL_ + '/storage/v1/object/' + BUCKET + '/' + a1 + '/pic.json', { headers: { apikey: KEY, Authorization: 'Bearer ' + await token() } });
+  if (!r.ok) throw Error('pic.json 없음 ' + r.status);
+  const J = await r.json(); J.done = rest_[0] || new Date().toISOString().slice(0, 10);
+  await api('/storage/v1/object/' + BUCKET + '/' + a1 + '/pic.json', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-upsert': 'true' }, body: JSON.stringify(J) }, await token());
+  await rest('color_photo_jobs?id=eq.' + a1, { method: 'PATCH', body: JSON.stringify({ done_at: new Date().toISOString() }) });
+  console.log('완성 표시', a1, J.done);
 } else if (cmd === 'clean') {
   rmSync(join(WORK, a1), { recursive: true, force: true }); console.log('지움', join(WORK, a1));
 } else {
