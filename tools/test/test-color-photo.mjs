@@ -26,6 +26,7 @@ ok(/5분 뒤/.test(await p.ev(`document.querySelector('.pcard[data-wait]').textC
 await p.ev(`window.__lock=new Date(Date.now()+36e5).toISOString();__MY.sync().then(function(){return new Promise(function(r){setTimeout(r,300);});})`);
 ok(/내일 완성/.test(await p.ev(`document.querySelector('.pcard[data-wait]').textContent`)), '한도 걸림 → 내일 완성돼요');
 ok(st[1] === 1 && st[2] === 1, '다 된 그림 받아서 카드 ' + st[1]);
+ok(/기계 한 대에 최대 30장/.test(await p.ev(`(document.querySelector('#pickNote b')||{}).textContent`)), '아래 굵은 글씨 30장 안내');
 ok(/2\/30장/.test(await p.ev(`document.querySelector('.pcard.add:not([data-wait])').textContent`)), '보낸 수 2/30장 보임');
 // 30장이면 사진 고르기 대신 알림
 const keep = await p.ev(`JSON.stringify(__MY.jobs())`);
