@@ -7,6 +7,8 @@
 //   node tools/coloring/photo-jobs.mjs push <요청>      out/ 을 올리고 '완료', 서버의 원본 사진은 지움
 //   node tools/coloring/photo-jobs.mjs fail <요청> <사유>   '실패'로 표시하고 원본 사진 지움
 //   node tools/coloring/photo-jobs.mjs clean <요청>     이 PC 의 작업 폴더 지우기(push 뒤)
+//   node tools/coloring/photo-jobs.mjs lock [시각]      재미나이 한도에 걸림 → 앱에 '내일 완성돼요'(기본: 내일 9시까지)
+//   node tools/coloring/photo-jobs.mjs unlock           한도 풀림 → 앱에 '5분 뒤에 다시 확인해 주세요'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, copyFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,6 +83,11 @@ if (cmd === 'login') {
   await rest('color_photo_jobs?id=eq.' + a1, { method: 'PATCH', body: JSON.stringify({ status: 'fail', note: rest_.join(' ') || null, done_at: new Date().toISOString() }) });
   await removeFiles(a1, ['photo.jpg']);
   console.log('실패로 표시, 서버 원본 사진 지움', a1);
+} else if (cmd === 'lock' || cmd === 'unlock') {
+  let until = null;
+  if (cmd === 'lock') { if (a1) until = new Date(a1); else { until = new Date(); until.setDate(until.getDate() + 1); until.setHours(9, 0, 0, 0); } }
+  await rest('color_photo_status?id=eq.1', { method: 'PATCH', body: JSON.stringify({ locked_until: until && until.toISOString(), updated_at: new Date().toISOString() }) });
+  console.log(cmd === 'lock' ? '한도 표시: ' + until.toLocaleString() + ' 까지' : '한도 표시 풀림');
 } else if (cmd === 'clean') {
   rmSync(join(WORK, a1), { recursive: true, force: true }); console.log('지움', join(WORK, a1));
 } else {

@@ -15,13 +15,16 @@ await sleep(1500);
 ok(await p.ev(`!!document.querySelector('.pcard.add:not([data-wait])')`), '"사진 보내기" 카드');
 // 가짜 서버: 기다리는 요청 1, 다 된 요청 1(파일은 photo-work/test/out)
 const fake = `(function(){var J=[{id:'w1',lv:'normal',status:'wait',created_at:'2026-12-18T01:00:00Z'},{id:'d1',lv:'normal',status:'done',created_at:'2026-12-18T02:00:00Z'}];
-  var q={select:function(){return q;},order:function(){return Promise.resolve({data:J,error:null});}};
+  var q={select:function(){return q;},order:function(){return Promise.resolve({data:J,error:null});},maybeSingle:function(){return Promise.resolve({data:{locked_until:window.__lock||null},error:null});}};
   return {from:function(){return q;},storage:{from:function(){return {download:function(path){var f=path.split('/')[1];
     return fetch('/tools/coloring/photo-work/test/out/'+f).then(function(r){if(!r.ok)return {data:null,error:{message:'404'}};return r.blob().then(function(b){return {data:b,error:null};});});}};}}};})()`;
 await p.ev(`window.SolsolCloud={enabled:true,ready:Promise.resolve({id:'u'}),client:function(){return window.__fake;},mount:function(){},state:function(){return 'on';},onState:function(){}};window.__fake=${fake};__MY.sync().then(function(){return 1;})`);
 await sleep(500);
 const st = await p.ev(`[document.querySelectorAll('.pcard[data-wait]').length,document.querySelectorAll('.pcard[data-id^="my-"]').length,__MY.my().length]`);
 ok(st[0] === 1, '기다리는 카드 ' + st[0]);
+ok(/5분 뒤/.test(await p.ev(`document.querySelector('.pcard[data-wait]').textContent`)), '한도 안 걸림 → 5분 뒤에 다시 확인');
+await p.ev(`window.__lock=new Date(Date.now()+36e5).toISOString();__MY.sync().then(function(){return new Promise(function(r){setTimeout(r,300);});})`);
+ok(/내일 완성/.test(await p.ev(`document.querySelector('.pcard[data-wait]').textContent`)), '한도 걸림 → 내일 완성돼요');
 ok(st[1] === 1 && st[2] === 1, '다 된 그림 받아서 카드 ' + st[1]);
 await p.shot(join(here, 'color-photo-pick.png'));
 const id = await p.ev(`document.querySelector('.pcard[data-id^="my-"]').dataset.id`);

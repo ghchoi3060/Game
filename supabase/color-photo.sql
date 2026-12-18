@@ -93,5 +93,14 @@ end $$;
 revoke all on function public.redeem_transfer_code(text) from public;
 grant execute on function public.redeem_transfer_code(text) to authenticated;
 
+-- 재미나이 한도 상태(한 줄). 한도에 걸리면 처리 도구가 locked_until 을 넣고, 앱은 '내일 완성돼요' / '5분 뒤에 다시 확인' 을 보여 준다
+create table if not exists public.color_photo_status (id int primary key default 1 check (id = 1), locked_until timestamptz, updated_at timestamptz not null default now());
+insert into public.color_photo_status (id) values (1) on conflict do nothing;
+alter table public.color_photo_status enable row level security;
+drop policy if exists "photo status read" on public.color_photo_status;
+create policy "photo status read" on public.color_photo_status for select to authenticated using (true);
+drop policy if exists "photo status admin" on public.color_photo_status;
+create policy "photo status admin" on public.color_photo_status for update to authenticated using (public.is_photo_admin()) with check (public.is_photo_admin());
+
 -- 관리 계정 등록(처리 도구가 알려 준 uuid 로 바꿔서 실행)
 insert into public.color_photo_admins (user_id) values ('00000000-0000-0000-0000-000000000000') on conflict do nothing;

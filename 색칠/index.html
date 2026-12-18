@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.18-4';
+var VERSION='12.18-5';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -837,7 +837,7 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 // ---------- 내 사진(재미나이 일러스트로 바꿔 받기, 2026-12-18) ----------
 // 사진 보내기: 폰에서 긴 변 1600px JPEG 로 줄여 서버(보낸 사람만 볼 수 있는 곳, ../supabase/color-photo.sql)에 올리고 요청을 남긴다.
 // 처리 도구(../tools/coloring/photo-jobs.mjs)가 재미나이로 일러스트를 그려 칸을 나눈 결과를 올리면, 이 폰이 받아 IndexedDB 에 두고 색칠한다.
-var photoBusy=false,JOBS=[];
+var photoBusy=false,JOBS=[],LOCKED=false;   // LOCKED: 재미나이 한도에 걸려 오늘은 못 그림(color_photo_status)
 function cloudC(){var C=window.SolsolCloud;if(!C||!C.enabled||!C.client)return Promise.reject(Error('offline'));return C.ready.then(function(u){if(!u||!C.client())throw Error('offline');return C.client();});}
 function addMy(rec){var p={id:rec.id,job:rec.job,theme:'my',lv:rec.lv,n:rec.n,c:rec.J.pal.length,added:rec.added,my:true,J:rec.J,ids:rec.ids,
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null};
@@ -854,7 +854,8 @@ function fetchJob(c,j){
 var syncing=null;
 function syncJobs(){
   if(syncing)return syncing;
-  syncing=cloudC().then(function(c){return c.from('color_photo_jobs').select('id,lv,status,note,created_at').order('created_at').then(function(r){if(r.error)throw r.error;
+  syncing=cloudC().then(function(c){c.from('color_photo_status').select('locked_until').maybeSingle().then(function(r){var u=r&&r.data&&r.data.locked_until;LOCKED=!!u&&Date.parse(u)>Date.now();if(tab==='pick'&&last.th==='my')renderPick();},function(){});
+    return c.from('color_photo_jobs').select('id,lv,status,note,created_at').order('created_at').then(function(r){if(r.error)throw r.error;
     JOBS=r.data||[];var have={};MY.forEach(function(p){if(p.job)have[p.job]=1;});
     return JOBS.filter(function(j){return j.status==='done'&&!have[j.id];}).reduce(function(pr,j){return pr.then(function(){return fetchJob(c,j).catch(function(e){console.warn('[photo] 받기 실패',j.id,e&&e.message);});});},Promise.resolve());
   });}).catch(function(e){console.warn('[photo]',e&&e.message||e);}).then(function(){syncing=null;if(tab==='pick'&&last.th==='my')renderPick();});
@@ -865,7 +866,7 @@ function renderMy(list){
   var jobs=JOBS.filter(function(j){return j.lv===last.lv&&!have[j.id]&&(j.status!=='done');});
   $('grid').innerHTML='<button type="button" class="pcard add"><b>📷</b>'+(photoBusy?esc(photoBusy):'사진 보내기<br><small>일러스트로 그려서 '+LVNAME[last.lv]+' 색칠판으로 만들어 줘요</small>')+'</button>'+
     jobs.map(function(j){var fail=j.status==='fail';
-      return '<div style="position:relative;min-width:0;display:flex"><div class="pcard add" data-wait="1" style="width:100%;cursor:default"><b>'+(fail?'😢':'⏳')+'</b>'+(fail?'그림으로 바꾸지 못했어요'+(j.note?'<br><small>'+esc(j.note)+'</small>':''):'그림으로 바꾸는 중이에요<br><small>보통 하루 안에 와요</small>')+'</div><button type="button" class="del" style="top:10px;bottom:auto" data-job="'+j.id+'" aria-label="취소">✕</button></div>';}).join('')+
+      return '<div style="position:relative;min-width:0;display:flex"><div class="pcard add" data-wait="1" style="width:100%;cursor:default"><b>'+(fail?'😢':'⏳')+'</b>'+(fail?'그림으로 바꾸지 못했어요'+(j.note?'<br><small>'+esc(j.note)+'</small>':''):(LOCKED?'오늘은 그림 그리기가 다 찼어요<br><small>내일 완성돼요</small>':'그림으로 바꾸는 중이에요<br><small>5분 뒤에 다시 확인해 주세요</small>'))+'</div><button type="button" class="del" style="top:10px;bottom:auto" data-job="'+j.id+'" aria-label="취소">✕</button></div>';}).join('')+
     list.map(function(p){var f=filledOf(p),pct=Math.round(f/p.n*100),snap=null,src;
       if(done[p.id])src=thumbOf(p,true);else{try{snap=f?localStorage.getItem('colorsnap.'+p.id):null;}catch(e){}src=snap||thumbOf(p,false);}
       return '<div style="position:relative;min-width:0;display:flex"><button type="button" class="pcard" data-id="'+p.id+'" style="width:100%"><img src="'+src+'" alt="내 사진 그림">'+(done[p.id]?'<span class="badge done">✓ 완성</span>':isNew(p)&&!f?'<span class="badge">NEW</span>':'')+
@@ -883,7 +884,7 @@ $('photoIn').addEventListener('change',function(){var file=this.files&&this.file
       if(r.error)throw Object.assign(Error(r.error.message),{limit:/row-level security/i.test(r.error.message)});job=r.data;
       return C.storage.from('color-photos').upload(job.id+'/photo.jpg',a[0],{contentType:'image/jpeg',upsert:false});
     }).then(function(r){if(r.error){C.from('color_photo_jobs').delete().eq('id',job.id).then(function(){});throw r.error;}});
-  }).then(function(){photoBusy=false;JOBS.push(job);renderPick();toast('사진을 보냈어요! 그림이 되면 여기에 나와요');})
+  }).then(function(){photoBusy=false;JOBS.push(job);renderPick();toast(LOCKED?'사진을 보냈어요! 오늘은 그림 그리기가 다 차서 내일 완성돼요':'사진을 보냈어요! 5분 뒤에 다시 확인해 주세요');})
   .catch(function(e){photoBusy=false;renderPick();console.warn('[photo]',e);
     toast(e&&e.message==='offline'?'인터넷에 연결해야 보낼 수 있어요':e&&e.limit?'기다리는 사진이 5장이에요. 먼저 그림이 오면 보내 주세요':'사진을 보내지 못했어요');});
 });
@@ -897,6 +898,8 @@ function delMy(id){var p=byId[id];if(!p||!p.my)return;if(!confirm('이 사진 �
     if(p.job){JOBS=JOBS.filter(function(j){return j.id!==p.job;});dropJob(p.job).catch(function(){});}
     renderPick();});}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)syncJobs();});
+// 기다리는 사진이 있으면 화면이 켜져 있는 동안 5분마다 다시 확인
+setInterval(function(){if(!document.hidden&&JOBS.some(function(j){return j.status==='wait';}))syncJobs();},300000);
 if(TEST)window.__MY={fetchJob:fetchJob,sync:syncJobs,jobs:function(){return JOBS;},setJobs:function(a){JOBS=a;renderPick();},my:function(){return MY;}};
 Promise.all([loadIndex(),loadMy()]).then(function(){MY.forEach(function(p){byId[p.id]=p;});renderPick();syncJobs();});
 renderPick();
