@@ -30,23 +30,23 @@ job(async () => {
     const nearLine = new Uint8Array(N);   // 1 = 선, 2 = 선 옆 칸
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, l = lab[i]; if (!l) { if (!small[i]) nearLine[i] = 1; continue; }
       for (let dy = -1; dy <= 1 && !nearLine[i]; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (!lab[j] && !small[j]) { nearLine[i] = 2; break; }  } }
-    // 내 사진(id ph-…): 원본에 선이 없는 칸 경계에도 선을 긋는다(사용자 2026-12-18 '선이 너무 없다' — 사진풍 일러스트는 색으로만 나뉜 칸이 많음)
+    // 내 사진(id ph-…): 원본에 선이 없는 칸 경계(사진풍 일러스트는 색으로만 나뉜 칸이 많음). 선 겹에는 넣지 않고 빈 그림 썸네일에만 —
+    // 게임은 빈 칸에만 이 경계를 그려서, 다 칠하면 원래 그림처럼 깔끔하다(사용자 2026-12-18 '선이 너무 없다' → '완성은 그전게 낫다')
     const edge = new Uint8Array(N);
     if (id.startsWith('ph-')) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, a0 = own[i];
-      if ((x < w - 1 && own[i + 1] !== a0) || (y < h - 1 && own[i + w] !== a0)) edge[i] = 1; }
+      if (x < w - 1 && own[i + 1] !== a0) { edge[i] = 1; edge[i + 1] = 1; } if (y < h - 1 && own[i + w] !== a0) { edge[i] = 1; edge[i + w] = 1; } }
     const out = new ImageData(W, H), o = out.data;
     for (let Y = 0; Y < H; Y++) { const my = Math.min(h - 1, Math.floor(Y * h / H)); for (let X = 0; X < W; X++) { const mx = Math.min(w - 1, Math.floor(X * w / W)), p = (Y * W + X) * 4;
       const mi = my * w + mx, nl = nearLine[mi]; let a = 0;
       if (nl) { const L = 0.3 * d[p] + 0.59 * d[p + 1] + 0.11 * d[p + 2], R = Math.min(L_OUT, regL(mi));   // 옆 칸 색보다 어두운 만큼만 선
         a = R < L_IN + 30 ? (nl === 1 ? 1 : 0) : Math.max(0, Math.min(1, (R - 12 - L) / (R - 12 - L_IN))); }
-      if (edge[mi]) a = Math.max(a, 0.9);
       // 흰 바탕에 선(곱하기로 얹는다 — 알파가 없어 파일이 작다)
       o[p] = Math.round(255 - a * (255 - 43)); o[p + 1] = Math.round(255 - a * (255 - 39)); o[p + 2] = Math.round(255 - a * (255 - 48)); o[p + 3] = 255; } }
     const lc = document.createElement('canvas'); lc.width = W; lc.height = H; lc.getContext('2d').putImageData(out, 0, 0);
     await save(id + '-line.webp', await new Promise((r) => lc.toBlob(r, 'image/webp', 0.65)));
     // 썸네일: 칸 색(선 자리는 가까운 칸 색) + 선 겹
     const rgb = J.pal.map((x) => [parseInt(x.slice(1, 3), 16), parseInt(x.slice(3, 5), 16), parseInt(x.slice(5, 7), 16)]);
-    const mk = (blank) => { const a = new ImageData(w, h); for (let i = 0; i < N; i++) { const e = J.r[own[i] - 1], c = !blank || e[4] ? rgb[e[0]] : [255, 255, 255]; a.data.set([c[0], c[1], c[2], 255], i * 4); }
+    const mk = (blank) => { const a = new ImageData(w, h); for (let i = 0; i < N; i++) { const e = J.r[own[i] - 1], c = !blank || e[4] ? rgb[e[0]] : edge[i] ? [120, 118, 128] : [255, 255, 255]; a.data.set([c[0], c[1], c[2], 255], i * 4); }
       const c = document.createElement('canvas'); c.width = w; c.height = h; const cg = c.getContext('2d'); cg.putImageData(a, 0, 0); cg.imageSmoothingQuality = 'high'; cg.globalCompositeOperation = 'multiply'; cg.drawImage(lc, 0, 0, w, h); return c; };
     const T = 360;
     for (const [blank, name] of [[0, id + '.webp'], [1, id + '-l.webp']]) { const c = mk(blank), tc = document.createElement('canvas'); tc.width = T; tc.height = Math.round(T * h / w);
