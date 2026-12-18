@@ -265,6 +265,14 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
     <footer><button class="btn primary" id="manualOk" type="button">알겠어요</button></footer>
   </div>
 </div>
+<!-- 그림을 새로 그렸다는 안내(예전에 칠한 적 있는 사람에게 한 번만) -->
+<div class="modal-bg" id="renewBg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="renewTitle">
+    <header><h2 id="renewTitle">그림을 새로 그렸어요 🎨</h2></header>
+    <div class="manual"><p style="margin:0;line-height:1.6">더 예쁘고 선이 깔끔한 그림으로 바꾸고 있어요.<br>그래서 <b>예전 그림은 삭제되었고</b>, 그 그림에 칠하던 기록도 함께 사라졌어요.<br>새 그림으로 다시 즐겁게 칠해 주세요!</p></div>
+    <footer><button class="btn primary" id="renewOk" type="button">알겠어요</button></footer>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
@@ -275,7 +283,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.17-2';
+var VERSION='12.18-1';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -814,6 +822,10 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 loadIndex().then(function(){renderPick();});
 renderPick();
 if(!store('color.seenManual')){store('color.seenManual',true);openManual();}
+// 예전에 한 번이라도 칠한 사람에게만, 처음 한 번 '예전 그림 삭제' 안내(2026-12-17 그림 새로 그리기). 처음 온 사람은 보지 않고 넘어간다
+if(!store('color.seenRenew')){var had=Object.keys(prog).length||Object.keys(done).length||Object.keys(ptime).length;store('color.seenRenew',true);
+  if(had&&!TEST){$('renewBg').hidden=false;$('renewOk').focus();}}
+$('renewOk').addEventListener('click',function(){$('renewBg').hidden=true;});
 if(TEST)window.__C={time:function(){return ptime;},P:P,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;},cv:function(){return {buf:cvBuf,src:cvSrc};},cvSay:cvSay,PRAISE:PRAISE};
 })();
 </script>
