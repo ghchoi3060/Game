@@ -39,7 +39,7 @@
 
   var cfg=window.SOLSOL_SUPABASE||{};
   var enabled=!!(cfg.url&&cfg.anonKey&&GAME);
-  var client=null,user=null,state=enabled?'connecting':'off',pushTimer=0,listeners=[];
+  var lastErr='',client=null,user=null,state=enabled?'connecting':'off',pushTimer=0,listeners=[];
   function setState(s){state=s;listeners.forEach(function(f){try{f(s);}catch(e){}});}
 
   // ---------- 바뀐 것 감지 ----------
@@ -87,7 +87,7 @@
     try{sessionStorage.removeItem('cloud.reloaded.'+GAME);}catch(e){}
     flushPending();setState('on');return user;
   }).catch(function(e){
-    console.warn('[cloud]',e&&e.message||e);setState('error');return null;
+    lastErr=String(e&&e.message||e).slice(0,80);console.warn('[cloud]',lastErr);setState('error');return null;
   });
 
   // 서버가 더 새것이면 받아 오고, 이 폰이 더 새것이면(또는 서버에 없으면) 올린다
@@ -258,5 +258,5 @@
   window.SolsolCloud={enabled:enabled,ready:ready,state:function(){return state;},onState:function(f){listeners.push(f);},
     submitScore:submitScore,leaderboard:leaderboard,getNickname:getNickname,setNickname:setNickname,
     createCode:createCode,redeemCode:redeemCode,push:push,mount:mount,
-    client:function(){return client;},userId:function(){return user&&user.id;}};
+    client:function(){return client;},userId:function(){return user&&user.id;},lastError:function(){return lastErr;}};
 })();

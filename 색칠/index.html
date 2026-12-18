@@ -282,12 +282,12 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script src="../common/sound-map.js?v=3"></script>
 <script src="voice-map.js?v=1"></script>
 <script src="../common/sound.js?v=4"></script>
-<script src="../common/cloud.js?v=7" data-game="color"></script>
+<script src="../common/cloud.js?v=8" data-game="color"></script>
 <script src="photo.js?v=3"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.18-5';
+var VERSION='12.18-6';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -838,6 +838,8 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 // 사진 보내기: 폰에서 긴 변 1600px JPEG 로 줄여 서버(보낸 사람만 볼 수 있는 곳, ../supabase/color-photo.sql)에 올리고 요청을 남긴다.
 // 처리 도구(../tools/coloring/photo-jobs.mjs)가 재미나이로 일러스트를 그려 칸을 나눈 결과를 올리면, 이 폰이 받아 IndexedDB 에 두고 색칠한다.
 var photoBusy=false,JOBS=[],LOCKED=false;   // LOCKED: 재미나이 한도에 걸려 오늘은 못 그림(color_photo_status)
+// 서버 연결이 안 되면 이유를 알 수 있게(사용자 2026-12-18 폰에서 '인터넷에 연결해야' 가 뜸)
+function cloudWhy(){var C=window.SolsolCloud;if(!C)return '연결 도구 없음';if(!C.enabled)return '서버 설정 없음';return C.state()+(C.lastError&&C.lastError()?' · '+C.lastError():'');}
 function cloudC(){var C=window.SolsolCloud;if(!C||!C.enabled||!C.client)return Promise.reject(Error('offline'));return C.ready.then(function(u){if(!u||!C.client())throw Error('offline');return C.client();});}
 function addMy(rec){var p={id:rec.id,job:rec.job,theme:'my',lv:rec.lv,n:rec.n,c:rec.J.pal.length,added:rec.added,my:true,J:rec.J,ids:rec.ids,
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null};
@@ -886,7 +888,7 @@ $('photoIn').addEventListener('change',function(){var file=this.files&&this.file
     }).then(function(r){if(r.error){C.from('color_photo_jobs').delete().eq('id',job.id).then(function(){});throw r.error;}});
   }).then(function(){photoBusy=false;JOBS.push(job);renderPick();toast(LOCKED?'사진을 보냈어요! 오늘은 그림 그리기가 다 차서 내일 완성돼요':'사진을 보냈어요! 5분 뒤에 다시 확인해 주세요');})
   .catch(function(e){photoBusy=false;renderPick();console.warn('[photo]',e);
-    toast(e&&e.message==='offline'?'인터넷에 연결해야 보낼 수 있어요':e&&e.limit?'기다리는 사진이 5장이에요. 먼저 그림이 오면 보내 주세요':'사진을 보내지 못했어요');});
+    toast(e&&e.message==='offline'?'서버에 연결하지 못했어요 ('+cloudWhy()+')':e&&e.limit?'기다리는 사진이 5장이에요. 먼저 그림이 오면 보내 주세요':'사진을 보내지 못했어요 ('+String(e&&e.message||e).slice(0,60)+')');});
 });
 var JOBFILES=['photo.jpg','pic.json','map.png','line.webp','done.webp','blank.webp'];
 function dropJob(jobId){return cloudC().then(function(c){return c.storage.from('color-photos').remove(JOBFILES.map(function(f){return jobId+'/'+f;})).then(function(){return c.from('color_photo_jobs').delete().eq('id',jobId);});});}
