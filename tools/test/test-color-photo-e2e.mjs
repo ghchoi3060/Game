@@ -23,7 +23,7 @@ await A.ev(`window.confirm=function(){return true;};1`);
 await A.ev(`(function(){var f=new File([Uint8Array.from(atob('${b64}'),function(c){return c.charCodeAt(0);})],'photo.png',{type:'image/png'}),dt=new DataTransfer();dt.items.add(f);var i=document.getElementById('photoIn');i.files=dt.files;i.dispatchEvent(new Event('change'));return 1;})()`);
 const job = await until(() => A.ev(`(__MY.jobs().filter(function(j){return j.status==='wait';})[0]||{}).id`), 20000, 500);
 ok(job, 'A 사진 보냄 → 요청 ' + job);
-ok(/5분 뒤/.test(await A.ev(`(document.querySelector('.pcard[data-wait]')||{}).textContent||''`)), '기다리는 카드: 5분 뒤에 다시 확인');
+ok(/5분 뒤|내일 완성/.test(await A.ev(`(document.querySelector('.pcard[data-wait]')||{}).textContent||''`)), '기다리는 카드 안내(한도 상태에 따라 5분 뒤 / 내일)');
 // 2) 다른 사용자 B 는 못 봄
 const B = await b.page(base + '/색칠/index.html?test=1', { width: 412, height: 860 });
 await sleep(2500);
