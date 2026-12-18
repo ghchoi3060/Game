@@ -4,8 +4,8 @@
 // 결과는 게임 그림과 같은 모양 {J:{w,h,pal,r}, ids:Uint16Array(0 = 선)} 이라 색칠판이 그대로 쓴다.
 (function(){
 'use strict';
-// 난이도별: 긴 변(점), 색 수, 칸 최소 넓이(점), 흐림 정도
-var LV={easy:{L:640,k:7,minA:2600,blur:4},normal:{L:820,k:13,minA:750,blur:3},adv:{L:1000,k:20,minA:330,blur:2},hard:{L:1200,k:28,minA:160,blur:1.5}};
+// 난이도별: 긴 변(점), 색 수, 칸 최소 넓이(점), 칸 최소 두께(반지름, 점 — 가늘고 긴 칸·안 보이는 칸을 막음), 흐림 정도
+var LV={easy:{L:640,k:7,minA:2600,minR:12,blur:4},normal:{L:820,k:13,minA:900,minR:8,blur:3},adv:{L:1000,k:20,minA:420,minR:7,blur:2},hard:{L:1200,k:28,minA:240,minR:5.5,blur:1.5}};
 
 function srgb2lin(c){c/=255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);}
 function toLab(r,g,b){
@@ -46,16 +46,20 @@ async function convert(file,lv,onStep){
       for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var v=lab2[o+dy*w+dx];if(++cnt[v]>bc){bc=cnt[v];best=v;}}
       if(bc>=5)nl[o]=best;}
     lab2=nl;}
-  // 작은 덩어리는 가장 많이 맞닿은 옆 색으로(여러 번)
-  var comp=new Int32Array(N),stack=new Int32Array(N);
-  for(pass=0;pass<8;pass++){
+  // 작은 덩어리(넓이가 작거나, 가늘어서 글자가 안 들어가는 것)는 가장 많이 맞닿은 옆 색으로(여러 번)
+  var comp=new Int32Array(N),stack=new Int32Array(N),bd=new Uint16Array(N);
+  for(pass=0;pass<14;pass++){
     var nc=label(lab2,comp,stack,w,h),area=new Int32Array(nc);for(i=0;i<N;i++)area[comp[i]]++;
+    // 두께: 다른 덩어리와 맞닿은 점에서 가장 먼 거리
+    for(i=0;i<N;i++){x=i%w;var cc0=comp[i];bd[i]=((x>0&&comp[i-1]!==cc0)||(x<w-1&&comp[i+1]!==cc0)||(i>=w&&comp[i-w]!==cc0)||(i+w<N&&comp[i+w]!==cc0))?0:1;}
+    var dd0=distT(bd,w,h),thk=new Float32Array(nc);for(i=0;i<N;i++)if(dd0[i]>thk[comp[i]])thk[comp[i]]=dd0[i];
+    var isSmall=new Uint8Array(nc);for(k=0;k<nc;k++)isSmall[k]=area[k]<P.minA||thk[k]<P.minR?1:0;
     var small=0,best2=new Int32Array(nc).fill(-1),tally={};
-    for(i=0;i<N;i++){var ci=comp[i];if(area[ci]>=P.minA)continue;x=i%w;
+    for(i=0;i<N;i++){var ci=comp[i];if(!isSmall[ci])continue;x=i%w;
       var nb=[x>0?i-1:-1,x<w-1?i+1:-1,i>=w?i-w:-1,i+w<N?i+w:-1];
       for(var t=0;t<4;t++){var n2=nb[t];if(n2<0||comp[n2]===ci)continue;var key=ci*64+lab2[n2];tally[key]=(tally[key]||0)+1;}}
     var bestCnt={};for(var key2 in tally){var ci2=(key2/64)|0,col=key2%64;if(!(ci2 in bestCnt)||tally[key2]>bestCnt[ci2]){bestCnt[ci2]=tally[key2];best2[ci2]=col;}}
-    for(i=0;i<N;i++){ci=comp[i];if(area[ci]<P.minA&&best2[ci]>=0){lab2[i]=best2[ci];small++;}}
+    for(i=0;i<N;i++){ci=comp[i];if(isSmall[ci]&&best2[ci]>=0){lab2[i]=best2[ci];small++;}}
     if(!small)break;
     if(pass%2===1)await tick();
   }
@@ -69,20 +73,21 @@ async function convert(file,lv,onStep){
   // 바깥 테두리도 선
   for(x=0;x<w;x++){ids[x]=0;ids[N-w+x]=0;}for(y=0;y<h;y++){ids[y*w]=0;ids[y*w+w-1]=0;}
   // 칸 다시 번호(선만 남아 빈 칸은 뺌), 글자 자리 = 칸 안에서 선에서 가장 먼 점
-  var map=new Int32Array(nc+2).fill(-1),n=0,colOf=[];
+  var map=new Int32Array(nc+2).fill(-1),n=0,n2c=0;
   var dt=distT(ids,w,h);
   var bestD=new Float32Array(nc+2),bestP=new Int32Array(nc+2).fill(-1);
   for(i=0;i<N;i++){var id=ids[i];if(!id)continue;if(dt[i]>bestD[id]){bestD[id]=dt[i];bestP[id]=i;}}
+  // 선을 긋고도 너무 가는 칸은 미리 칠해 둔다(고정 칸: 번호 없음, 칠하지 않아도 됨)
   var r2=[];
-  for(var old=1;old<=nc;old++){if(bestP[old]<0)continue;map[old]=++n;var pp=bestP[old];
-    r2.push([lab2[pp],pp%w,(pp/w)|0,Math.round(Math.max(3,bestD[old]*0.9)*10)/10]);}
+  for(var old=1;old<=nc;old++){if(bestP[old]<0)continue;map[old]=++n;var pp=bestP[old],fix=bestD[old]<P.minR*0.7;
+    var e=[lab2[pp],pp%w,(pp/w)|0,Math.round(Math.max(3,bestD[old]*0.9)*10)/10];if(fix){e.push(1);}else n2c++;r2.push(e);}
   for(i=0;i<N;i++)if(ids[i])ids[i]=map[ids[i]]>0?map[ids[i]]:0;
   // 실제로 쓰인 색만 팔레트로(밝기 순)
   var used={};r2.forEach(function(e){used[e[0]]=1;});
   var cols=Object.keys(used).map(Number).map(function(k){return {k:k,lab:[cen[k*3],cen[k*3+1],cen[k*3+2]]};}).sort(function(a,b){return b.lab[0]-a.lab[0];});
   var remap={},pal=cols.map(function(o,ix){remap[o.k]=ix;return hex(labToRgb(o.lab));});
   r2.forEach(function(e){e[0]=remap[e[0]];});
-  return {J:{w:w,h:h,pal:pal,r:r2},ids:ids,n:n};
+  return {J:{w:w,h:h,pal:pal,r:r2},ids:ids,n:n2c};
 }
 function sq(a,p,c,q){var x=a[p]-c[q],y=a[p+1]-c[q+1],z=a[p+2]-c[q+2];return x*x+y*y+z*z;}
 function near(a,p,c,K){var b=0,bd=1e18;for(var k=0;k<K;k++){var x=a[p]-c[k*3],y=a[p+1]-c[k*3+1],z=a[p+2]-c[k*3+2],dd=x*x+y*y+z*z;if(dd<bd){bd=dd;b=k;}}return b;}

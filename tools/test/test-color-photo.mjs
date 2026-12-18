@@ -30,6 +30,8 @@ for (const lv of lvs) {
   ok(bad === 0, lv + ' 글자 자리 = 제 칸(어긋남 ' + bad + ')');
   const empty = await p.ev(`(function(){var D=__C.P.D,c=new Int32Array(D.n+1);for(var i=0;i<D.ids.length;i++)c[D.ids[i]]++;var e=0;for(var k=1;k<=D.n;k++)if(!c[k])e++;return e;})()`);
   ok(empty === 0, lv + ' 빈 칸 없음(' + empty + ')');
+  const thin = await p.ev(`(function(){var D=__C.P.D,m=1e9,c=0,f=0;D.r.forEach(function(e){if(e[4]){f++;return;}if(e[3]<m)m=e[3];if(e[3]<3.4)c++;});return [m,c,f];})()`);
+  ok(thin[1] === 0, lv + ' 칠할 칸 가장 작은 글자 반지름 ' + thin[0] + '점, 3.4점 미만 ' + thin[1] + '칸, 미리 칠한 칸 ' + thin[2]);
   await p.shot(join(here, 'color-photo-' + lv + '-blank.png'));
   const tap = (expr) => p.ev(`(function(){var P=__C.P,e=${expr};if(!e)return 0;var st=document.getElementById('stage'),r=st.getBoundingClientRect(),x=r.left+P.tx+e[1]*P.z,y=r.top+P.ty+e[2]*P.z;
     ['pointerdown','pointerup'].forEach(function(t){st.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:1,isPrimary:true}));});return 1;})()`);

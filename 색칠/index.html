@@ -283,11 +283,11 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script src="voice-map.js?v=1"></script>
 <script src="../common/sound.js?v=4"></script>
 <script src="../common/cloud.js?v=6" data-game="color"></script>
-<script src="photo.js?v=1"></script>
+<script src="photo.js?v=2"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.18-2';
+var VERSION='12.18-3';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -847,7 +847,7 @@ function renderMy(list){
   $('pickNote').textContent='내 사진 그림은 이 폰에만 저장돼요(서버에 안 올라가서 다른 사람은 못 봐요). 폰을 바꾸면 옮겨지지 않아요.';
 }
 function blankArt(D,size){var c=document.createElement('canvas');c.width=D.w;c.height=D.h;var g=c.getContext('2d'),im=g.createImageData(D.w,D.h),a=im.data;
-  for(var i=0;i<D.ids.length;i++){var col=D.ids[i]?WHITE:INK,o=i*4;a[o]=col[0];a[o+1]=col[1];a[o+2]=col[2];a[o+3]=255;}g.putImageData(im,0,0);
+  for(var i=0;i<D.ids.length;i++){var r=D.ids[i],col=!r?INK:D.r[r-1][4]?D.rgb[D.r[r-1][0]]:WHITE,o=i*4;a[o]=col[0];a[o+1]=col[1];a[o+2]=col[2];a[o+3]=255;}g.putImageData(im,0,0);
   var s=document.createElement('canvas');s.width=s.height=size;var sg=s.getContext('2d');sg.imageSmoothingQuality='high';sg.fillStyle='#fff';sg.fillRect(0,0,size,size);
   var k=Math.min(size/D.w,size/D.h);sg.drawImage(c,(size-D.w*k)/2,(size-D.h*k)/2,D.w*k,D.h*k);return s;}
 function thumbBlob(D,full){var c=full?fullArt(D,360):blankArt(D,360);return new Promise(function(r){c.toBlob(r,'image/webp',0.85);});}
