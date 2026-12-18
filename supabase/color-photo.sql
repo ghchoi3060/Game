@@ -38,11 +38,12 @@ alter table public.color_photo_jobs enable row level security;
 drop policy if exists "own photo jobs read" on public.color_photo_jobs;
 create policy "own photo jobs read" on public.color_photo_jobs for select to authenticated
   using (user_id = auth.uid() or public.is_photo_admin());
--- 보낼 수 있는 대기 요청은 한 사람에 5장까지
+-- 보낼 수 있는 대기 요청은 한 사람에 5장까지, 가진 요청(기다림·완성·실패 모두)은 30장까지(사용자 2026-12-18)
 drop policy if exists "own photo jobs insert" on public.color_photo_jobs;
 create policy "own photo jobs insert" on public.color_photo_jobs for insert to authenticated
   with check (user_id = auth.uid() and status = 'wait'
-    and (select count(*) from public.color_photo_jobs j where j.user_id = auth.uid() and j.status = 'wait') < 5);
+    and (select count(*) from public.color_photo_jobs j where j.user_id = auth.uid() and j.status = 'wait') < 5
+    and (select count(*) from public.color_photo_jobs j where j.user_id = auth.uid()) < 30);
 drop policy if exists "own photo jobs delete" on public.color_photo_jobs;
 create policy "own photo jobs delete" on public.color_photo_jobs for delete to authenticated
   using (user_id = auth.uid() or public.is_photo_admin());

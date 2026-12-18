@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.18-11';
+var VERSION='12.18-12';
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -368,7 +368,7 @@ function renderPick(){
 }
 $('lvSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.lv=b.dataset.lv;store('color.last',last);renderPick();});
 $('themes').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.th=b.dataset.th;store('color.last',last);renderPick();});
-$('grid').addEventListener('click',function(e){var x=e.target.closest('.del');if(x){e.stopPropagation();if(x.dataset.job)cancelJob(x.dataset.job);else delMy(x.dataset.id);return;}var b=e.target.closest('.pcard');if(!b)return;unlockAudio();if(b.classList.contains('add')){if(!b.dataset.wait&&!photoBusy)$('photoIn').click();return;}
+$('grid').addEventListener('click',function(e){var x=e.target.closest('.del');if(x){e.stopPropagation();if(x.dataset.job)cancelJob(x.dataset.job);else delMy(x.dataset.id);return;}var b=e.target.closest('.pcard');if(!b)return;unlockAudio();if(b.classList.contains('add')){if(!b.dataset.wait&&!photoBusy){if(myCount()>=MYMAX)toast('사진 그림은 한 사람에 '+MYMAX+'장까지예요. 다 칠한 그림을 ✕로 지우면 또 보낼 수 있어요',8000);else $('photoIn').click();}return;}
   var p=byId[b.dataset.id];if(done[p.id])openViewer(p);else openPaint(p);});
 
 // ---------- 그림 데이터 ----------
@@ -879,17 +879,20 @@ function syncJobs(){
   });}).catch(function(e){console.warn('[photo]',e&&e.message||e);}).then(function(){syncing=null;if(tab==='pick'&&last.th==='my')renderPick();});
   return syncing;
 }
+// 한 사람이 가질 수 있는 사진 그림(기다리는 것 포함, 모든 난이도 합쳐서). 사용자 2026-12-18. 서버 정책도 같은 수
+var MYMAX=30;
+function myCount(){var n=JOBS.length;MY.forEach(function(p){if(!p.job||!JOBS.some(function(j){return j.id===p.job;}))n++;});return n;}
 function renderMy(list){
   var have={};MY.forEach(function(p){if(p.job)have[p.job]=1;});
   var jobs=JOBS.filter(function(j){return j.lv===last.lv&&!have[j.id]&&(j.status!=='done');});
-  $('grid').innerHTML='<button type="button" class="pcard add"><b>📷</b>'+(photoBusy?esc(photoBusy):'사진 보내기<br><small>일러스트로 그려서 '+LVNAME[last.lv]+' 색칠판으로 만들어 줘요</small>')+'</button>'+
+  $('grid').innerHTML='<button type="button" class="pcard add"><b>📷</b>'+(photoBusy?esc(photoBusy):(myCount()>=MYMAX?'사진 그림이 다 찼어요<br><small>'+MYMAX+'장까지 · 다 칠한 그림을 지우면 또 보낼 수 있어요</small>':'사진 보내기<br><small>일러스트로 그려서 '+LVNAME[last.lv]+' 색칠판으로 만들어 줘요 · '+myCount()+'/'+MYMAX+'장</small>'))+'</button>'+
     jobs.map(function(j){var fail=j.status==='fail';
       return '<div style="position:relative;min-width:0;display:flex"><div class="pcard add" data-wait="1" style="width:100%;cursor:default"><b>'+(fail?'😢':'⏳')+'</b>'+(fail?'그림으로 바꾸지 못했어요'+(j.note?'<br><small>'+esc(j.note)+'</small>':''):(LOCKED?'오늘은 그림 그리기가 다 찼어요<br><small>내일 완성돼요</small>':'그림으로 바꾸는 중이에요<br><small>5분 뒤에 다시 확인해 주세요</small>'))+'</div><button type="button" class="del" style="top:10px;bottom:auto" data-job="'+j.id+'" aria-label="취소">✕</button></div>';}).join('')+
     list.map(function(p){var f=filledOf(p),pct=Math.round(f/p.n*100),snap=null,src;
       if(done[p.id])src=thumbOf(p,true);else{try{snap=f?localStorage.getItem('colorsnap.'+p.id):null;}catch(e){}src=snap||thumbOf(p,false);}
       return '<div style="position:relative;min-width:0;display:flex"><button type="button" class="pcard" data-id="'+p.id+'" style="width:100%"><img src="'+src+'" alt="내 사진 그림">'+(done[p.id]?'<span class="badge done">✓ 완성</span>':isNew(p)&&!f?'<span class="badge">NEW</span>':'')+
         '<div class="meta"><span>📷 '+p.n+'칸</span><span class="bar"><i style="width:'+pct+'%"></i></span><span>'+pct+'%</span></div></button><button type="button" class="del" data-id="'+p.id+'" aria-label="지우기">✕</button></div>';}).join('');
-  $('pickNote').textContent='보낸 사진은 보낸 사람만 볼 수 있어요. 재미나이(구글)가 일러스트로 다시 그리고, 다 그리면 원본 사진은 지워요. 한 번에 5장까지 보낼 수 있어요.';
+  $('pickNote').textContent='보낸 사진은 보낸 사람만 볼 수 있어요. 재미나이(구글)가 일러스트로 다시 그리고, 다 그리면 원본 사진은 지워요. 한 번에 5장까지, 모두 합쳐 '+MYMAX+'장까지 가질 수 있어요.';
 }
 // 사진 줄이기(긴 변 1600px JPEG)
 function shrink(file){return createImageBitmap(file,{imageOrientation:'from-image'}).then(function(b){var s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');
@@ -906,7 +909,7 @@ $('photoIn').addEventListener('change',function(){var file=this.files&&this.file
     }).then(function(r){if(r.error){C.from('color_photo_jobs').delete().eq('id',job.id).then(function(){});throw Object.assign(Error(r.error.message||String(r.error)),{step:'사진 올리기'});}});
   }).then(function(){photoBusy=false;JOBS.push(job);renderPick();toast(LOCKED?'사진을 보냈어요! 오늘은 그림 그리기가 다 차서 내일 완성돼요':'사진을 보냈어요! 5분 뒤에 다시 확인해 주세요');})
   .catch(function(e){photoBusy=false;renderPick();console.warn('[photo]',e);
-    toast(e&&e.limit?'기다리는 사진이 5장이에요. 먼저 그림이 오면 보내 주세요':'사진을 보내지 못했어요 ['+(e&&e.step||'?')+'] '+String(e&&e.message||e).slice(0,70),10000);});
+    toast(e&&e.limit?(JOBS.filter(function(j){return j.status==='wait';}).length>=5?'기다리는 사진이 5장이에요. 먼저 그림이 오면 보내 주세요':'사진 그림은 한 사람에 '+MYMAX+'장까지예요. 다 칠한 그림을 지우면 또 보낼 수 있어요'):'사진을 보내지 못했어요 ['+(e&&e.step||'?')+'] '+String(e&&e.message||e).slice(0,70),10000);});
 });
 var JOBFILES=['photo.jpg','pic.json','map.png','line.webp','done.webp','blank.webp'];
 function dropJob(jobId){return cloudC().then(function(c){return c.storage.from('color-photos').remove(JOBFILES.map(function(f){return jobId+'/'+f;})).then(function(){return c.from('color_photo_jobs').delete().eq('id',jobId);});});}

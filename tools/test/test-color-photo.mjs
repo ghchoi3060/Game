@@ -26,6 +26,14 @@ ok(/5분 뒤/.test(await p.ev(`document.querySelector('.pcard[data-wait]').textC
 await p.ev(`window.__lock=new Date(Date.now()+36e5).toISOString();__MY.sync().then(function(){return new Promise(function(r){setTimeout(r,300);});})`);
 ok(/내일 완성/.test(await p.ev(`document.querySelector('.pcard[data-wait]').textContent`)), '한도 걸림 → 내일 완성돼요');
 ok(st[1] === 1 && st[2] === 1, '다 된 그림 받아서 카드 ' + st[1]);
+ok(/2\/30장/.test(await p.ev(`document.querySelector('.pcard.add:not([data-wait])').textContent`)), '보낸 수 2/30장 보임');
+// 30장이면 사진 고르기 대신 알림
+const keep = await p.ev(`JSON.stringify(__MY.jobs())`);
+await p.ev(`var a=__MY.jobs().slice();for(var i=0;i<28;i++)a.push({id:'x'+i,lv:'hard',status:'done',created_at:'2026-12-18T03:00:00Z'});__MY.setJobs(a);1`);
+ok(/다 찼어요/.test(await p.ev(`document.querySelector('.pcard.add:not([data-wait])').textContent`)), '30장 → 다 찼어요 카드');
+await p.ev(`window.__picked=0;document.getElementById('photoIn').click=function(){window.__picked=1;};document.querySelector('.pcard.add:not([data-wait])').click();1`);
+ok(!(await p.ev(`window.__picked`)) && /30장까지/.test(await p.ev(`document.getElementById('toast').textContent`)), '30장 → 사진 고르기 안 열고 알림');
+await p.ev(`__MY.setJobs(${keep});delete document.getElementById('photoIn').click;1`);
 await p.shot(join(here, 'color-photo-pick.png'));
 const id = await p.ev(`document.querySelector('.pcard[data-id^="my-"]').dataset.id`);
 const n = await p.ev(`__MY.my()[0].n`);
