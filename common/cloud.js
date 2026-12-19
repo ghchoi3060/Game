@@ -57,6 +57,39 @@
     for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(owned(k))d[k]=lsGet(k);}
     return d;
   }
+  // ---------- 합치기 ----------
+  // 기기 두 곳이 같은 기록을 쓰면 "나중에 올린 쪽이 통째로 덮어쓰기"라 다른 쪽에서 완성한 그림이 사라졌다(2026-12-19 하늘성).
+  // 그래서 그림마다 합친다: 완성은 어느 쪽이든 있으면 남기고, 칠한 칸은 둘을 합치고(OR), 시간·칸 수는 큰 쪽.
+  // '다시 칠하기'는 color.reset 에 시각을 남겨, 그 전 날짜의 완성 기록은 되살리지 않는다. 합치지 않는 키는 예전처럼 새 쪽.
+  function pj(v){try{var o=JSON.parse(v||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}
+  function orB64(a,b){try{var x=atob(a),y=atob(b),n=Math.max(x.length,y.length),o='';for(var i=0;i<n;i++)o+=String.fromCharCode((x.charCodeAt(i)||0)|(y.charCodeAt(i)||0));return btoa(o);}catch(e){return a||b;}}
+  function day(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  var MERGE={
+    color:function(L,R){
+      var o={},Ld=pj(L['color.done'])||{},Rd=pj(R['color.done'])||{},Lp=pj(L['color.prog'])||{},Rp=pj(R['color.prog'])||{},
+        Lt=pj(L['color.time'])||{},Rt=pj(R['color.time'])||{},Ls=pj(L['color.stats'])||{},Rs=pj(R['color.stats'])||{},rs={},k;
+      [pj(L['color.reset'])||{},pj(R['color.reset'])||{}].forEach(function(m){for(k in m)rs[k]=Math.max(rs[k]||0,+m[k]||0);});
+      var done={},prog={},time={},stats={};
+      for(k in Ld)if(!(rs[k]&&String(Ld[k])<day(rs[k])))done[k]=Ld[k];
+      for(k in Rd)if(!(k in done)&&!(rs[k]&&String(Rd[k])<=day(rs[k])))done[k]=Rd[k];
+      for(k in Lp)if(!done[k])prog[k]=Lp[k];
+      for(k in Rp)if(!done[k])prog[k]=prog[k]&&!rs[k]?orB64(prog[k],Rp[k]):(prog[k]||Rp[k]);
+      for(k in Lt)time[k]=Lt[k];
+      for(k in Rt)if(!(k in time)||(!rs[k]&&+Rt[k]>+time[k]))time[k]=Rt[k];
+      for(k in Ls)stats[k]=Ls[k];
+      for(k in Rs)if(typeof Rs[k]==='number'&&!(+stats[k]>=Rs[k]))stats[k]=Rs[k];
+      o['color.done']=JSON.stringify(done);o['color.prog']=JSON.stringify(prog);o['color.time']=JSON.stringify(time);o['color.stats']=JSON.stringify(stats);
+      if(Object.keys(rs).length)o['color.reset']=JSON.stringify(rs);
+      return o;
+    }
+  }[GAME];
+  // 이 폰(L)과 서버(R)를 합친 결과. 합치는 키는 MERGE, 나머지는 newerR 이면 서버 것
+  function combine(L,R,newerR){
+    var out={},k;for(k in L)out[k]=L[k];
+    if(newerR)for(k in R)if(owned(k)&&typeof R[k]==='string')out[k]=R[k];
+    if(MERGE){var m=MERGE(L,R);for(k in m)out[k]=m[k];}
+    return out;
+  }
   function apply(d){Object.keys(d||{}).forEach(function(k){if(owned(k)&&typeof d[k]==='string')lsSet(k,d[k]);});}
   // 서버 데이터로 바꿨으면 화면을 한 번만 새로 그린다(무한 새로고침 방지)
   function reloadOnce(){
@@ -95,21 +128,22 @@
     return client.from('saves').select('data,updated_at').eq('game',GAME).maybeSingle().then(function(r){
       if(r.error)throw r.error;
       var row=r.data,local=+(lsGet(TS)||0),remote=row?Date.parse(row.updated_at):0;
-      if(row&&remote>local+1000){
-        var before=JSON.stringify(collect());
-        apply(row.data);lsSet(TS,String(remote));
-        if(JSON.stringify(collect())!==before)reloadOnce();
-        return;
-      }
-      if(!row||local>remote+1000)return push();
+      if(!row)return push();
+      var L=collect(),before=JSON.stringify(L),M=combine(L,row.data||{},remote>local+1000);
+      apply(M);if(remote>local)lsSet(TS,String(remote));
+      if(JSON.stringify(collect())!==before)reloadOnce();
+      if(JSON.stringify(M)!==JSON.stringify(row.data||{}))return push(true);
     });
   }
-  function push(){
+  // 올리기 전에 서버 것을 읽어 합친다(다른 기기에서 완성한 그림을 덮어쓰지 않게). 합친 결과는 이 폰에도 넣지만 화면은 다음에 열 때 반영
+  function push(merged){
     clearTimeout(pushTimer);pushTimer=0;
     if(!client||!user)return Promise.resolve();
-    var ts=+(lsGet(TS)||Date.now());
+    var pre=!MERGE||merged?Promise.resolve():client.from('saves').select('data').eq('game',GAME).maybeSingle().then(function(r){
+      if(r.error||!r.data)return;var M=combine(collect(),r.data.data||{},false);apply(M);});
+    return pre.then(function(){var ts=+(lsGet(TS)||Date.now());
     return client.from('saves').upsert({user_id:user.id,game:GAME,data:collect(),updated_at:new Date(ts).toISOString()})
-      .then(function(r){if(r.error)console.warn('[cloud] 저장 실패',r.error.message);});
+      .then(function(r){if(r.error)console.warn('[cloud] 저장 실패',r.error.message);});});
   }
 
   // ---------- 순위표 ----------
