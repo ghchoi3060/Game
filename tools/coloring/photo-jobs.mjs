@@ -10,10 +10,13 @@
 //   node tools/coloring/photo-jobs.mjs list | drop <요청>   모든 요청 보기 / 요청·파일 지우기(시험 정리용)
 //   node tools/coloring/photo-jobs.mjs lock [시각]      재미나이 한도에 걸림 → 앱에 '내일 완성돼요'(기본: 내일 9시까지)
 //   node tools/coloring/photo-jobs.mjs unlock           한도 풀림 → 앱에 '5분 뒤에 다시 확인해 주세요'
+//   node tools/coloring/photo-jobs.mjs auto             대기 사진을 전부 자동으로: 받기 → 재미나이 API 그림 → build → push → clean (작업 스케줄러가 5분마다)
+//     API 키는 tools/coloring/.gemini-key.json {"key":"...","model":"gemini-2.5-flash-image"} (git 제외, 사용자가 직접 넣음). 한도(429)면 lock, 3번 실패하면 fail
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, copyFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { photoPrompt } from './photo-prompts.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..', '..');
 const cfgSrc = readFileSync(join(root, 'common', 'supabase-config.js'), 'utf8');
 const URL_ = cfgSrc.match(/url:\s*'([^']+)'/)[1], KEY = cfgSrc.match(/anonKey:\s*'([^']+)'/)[1];
@@ -63,7 +66,7 @@ if (cmd === 'login') {
   copyFileSync(join(d, 'gemini.png'), join(t, 'src', id + '.png'));
   const run = (job, i, o) => console.log(execFileSync('node', [join(root, 'tools/audio/run.mjs'), join(here, job), i, o], { cwd: root, encoding: 'utf8' }).split('\n').filter((l) => l && !/^saved/.test(l)).join('\n'));
   run('regions.js', join(t, 'src'), join(t, 'reg'));
-  if (false) { // 사진은 150색으로 다시 묶지 않는다(칸이 적어 색만 많아짐, 2026-12-18)
+  if (j.lv === 'hard') { // 어른 사진도 150색으로 다시 묶는다(2026-12-19 더 자세하게. 2026-12-18 엔 껐었음)
     copyFileSync(join(t, 'src', id + '.png'), join(t, 'rc', id + '.png')); copyFileSync(join(t, 'reg', id + '.png'), join(t, 'rc', 'm-' + id + '.png')); copyFileSync(join(t, 'reg', id + '.json'), join(t, 'rc', id + '.json')); run('recolor.js', join(t, 'rc'), join(t, 'rco')); copyFileSync(join(t, 'rco', id + '.json'), join(t, 'reg', id + '.json')); }
   copyFileSync(join(t, 'src', id + '.png'), join(t, 'ln', id + '.png')); copyFileSync(join(t, 'reg', id + '.png'), join(t, 'ln', 'm-' + id + '.png')); copyFileSync(join(t, 'reg', id + '.json'), join(t, 'ln', id + '.json'));
   run('lines.js', join(t, 'ln'), join(t, 'lno'));
@@ -101,6 +104,45 @@ if (cmd === 'login') {
   await api('/storage/v1/object/' + BUCKET + '/' + a1 + '/pic.json', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-upsert': 'true' }, body: JSON.stringify(J) }, await token());
   await rest('color_photo_jobs?id=eq.' + a1, { method: 'PATCH', body: JSON.stringify({ done_at: new Date().toISOString() }) });
   console.log('완성 표시', a1, J.done);
+} else if (cmd === 'auto') {
+  const KF = join(here, '.gemini-key.json');
+  if (!existsSync(KF)) { console.log('no-key'); process.exit(0); }
+  const { key, model = 'gemini-2.5-flash-image', base = 'https://generativelanguage.googleapis.com' } = JSON.parse(readFileSync(KF, 'utf8'));   // base 는 시험용(가짜 API)
+  mkdirSync(WORK, { recursive: true });
+  const RUN = join(WORK, '.running');   // 5분마다 겹쳐 돌지 않게(20분 지나면 낡은 표시로 보고 무시)
+  if (existsSync(RUN) && Date.now() - +readFileSync(RUN, 'utf8') < 20 * 60000) { console.log('busy'); process.exit(0); }
+  writeFileSync(RUN, String(Date.now()));
+  const self = (...a) => execFileSync('node', [fileURLToPath(import.meta.url), ...a], { cwd: root, encoding: 'utf8' });
+  const res = { done: 0, fail: 0, wait: 0, locked: false };
+  try {
+    const st = await rest('color_photo_status?id=eq.1&select=locked_until');
+    if (st[0] && st[0].locked_until && Date.parse(st[0].locked_until) > Date.now()) { res.locked = true; throw 'locked'; }
+    const w = await jobs('&status=eq.wait'); res.wait = w.length;
+    if (w.length) self('pull');
+    for (const j of w) {
+      const d = join(WORK, j.id), tries = join(d, 'tries');
+      if (!existsSync(join(d, 'photo.jpg'))) continue;
+      try {
+        const r = await fetch(base + '/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({ contents: [{ parts: [{ text: photoPrompt(j.lv) }, { inline_data: { mime_type: 'image/jpeg', data: readFileSync(join(d, 'photo.jpg')).toString('base64') } }] }],
+            generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } } }) });
+        const t = await r.text();
+        if (r.status === 429 || /RESOURCE_EXHAUSTED/.test(t)) { self('lock'); res.locked = true; console.log('한도', t.slice(0, 200)); break; }
+        if (!r.ok) throw Error('API ' + r.status + ' ' + t.slice(0, 200));
+        const parts = JSON.parse(t).candidates?.[0]?.content?.parts || [], im = parts.find((p) => (p.inlineData || p.inline_data)?.data);
+        if (!im) throw Error('그림 없음 ' + t.slice(0, 200));
+        writeFileSync(join(d, 'gemini.png'), Buffer.from((im.inlineData || im.inline_data).data, 'base64'));
+        console.log(self('build', j.id).trim().split('\n').pop());
+        self('push', j.id); self('clean', j.id); res.done++;
+      } catch (e) {
+        const n = (existsSync(tries) ? +readFileSync(tries, 'utf8') : 0) + 1; writeFileSync(tries, String(n));
+        console.log('실패', n, j.id, String(e && e.message || e).slice(0, 300));
+        if (n >= 3) { self('fail', j.id, '그림으로 바꾸지 못했어요. 다른 사진으로 다시 보내 주세요'); self('clean', j.id); res.fail++; }
+      }
+    }
+  } catch (e) { if (e !== 'locked') console.log('오류', String(e && e.message || e).slice(0, 300)); }
+  finally { rmSync(RUN, { force: true }); }
+  console.log('auto done ' + res.done + ' fail ' + res.fail + ' wait ' + res.wait + (res.locked ? ' locked' : ''));
 } else if (cmd === 'clean') {
   rmSync(join(WORK, a1), { recursive: true, force: true }); console.log('지움', join(WORK, a1));
 } else {

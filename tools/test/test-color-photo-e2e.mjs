@@ -37,9 +37,23 @@ ok(hackB, 'B 는 A 요청에 파일을 못 올림');
 const pulled = tool('pull'); ok(pulled.includes(job), '처리 도구 pull: ' + pulled.trim().split('\n').find((l) => l.includes(job)));
 const wd = join(root, 'tools/coloring/photo-work', job);
 ok(existsSync(join(wd, 'photo.jpg')), '사진 받음(긴 변 1600 JPEG)');
+// AUTO=1: 배치(auto)가 가짜 재미나이 API 로 받아 build·push·clean 까지(진짜 키가 있거나 다른 대기 사진이 있으면 건너뜀 — 가족 사진을 시험 그림으로 바꾸지 않게)
+const KF = join(root, 'tools/coloring/.gemini-key.json');
+if (process.env.AUTO && !existsSync(KF) && /wait 1\b/.test((() => { try { return tool('check'); } catch (e) { return e.stdout || ''; } })())) {
+  const { spawn } = await import('node:child_process'); const { readFileSync, writeFileSync, rmSync } = await import('node:fs');
+  // 가짜 API 는 다른 프로세스로(이 시험은 execFileSync 로 기다리는 동안 응답을 못 함)
+  const AK = join(root, 'tools/coloring/photo-work/asked.txt'), PORT = 18766;
+  const srvP = spawn('node', [join(root, 'tools/test/fake-gemini.mjs'), pic, AK, String(PORT)]);
+  await new Promise((r) => srvP.stdout.once('data', r));
+  const srv = { address: () => ({ port: PORT }), close: () => srvP.kill() };
+  writeFileSync(KF, JSON.stringify({ key: 'test', base: 'http://127.0.0.1:' + srv.address().port }));
+  try { const out = tool('auto'); console.log(out.trim().split('\n').slice(-2).join(' | ')); ok(/auto done 1 fail 0/.test(out), '배치 auto 가 변환·올림'); const asked = readFileSync(AK, 'utf8'); rmSync(AK, { force: true }); ok(/Redraw the attached photo/.test(asked) && /never black/.test(asked), '사진 프롬프트(검정 칠 금지)'); ok(!existsSync(wd), '작업 폴더 지움'); }
+  finally { rmSync(KF, { force: true }); srv.close(); }
+} else {
 copyFileSync(pic, join(wd, 'gemini.png'));
 console.log(tool('build', job).trim().split('\n').pop());
 console.log(tool('push', job).trim());
+}
 // 4) A 가 받기
 await A.ev(`__MY.sync().then(function(){return 1;})`); await sleep(800);
 const my = await A.ev(`__MY.my().filter(function(p){return p.job==='${job}';}).map(function(p){return [p.id,p.n];})[0]`);
