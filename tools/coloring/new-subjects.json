@@ -1,7 +1,7 @@
 {
   "_": "2026-12-17 그림 전부 새로 그리기 주제(예전 그림·다른 난이도와 겹치지 않게). id = <테마>-<난이도>-<번호>, 번호는 예전 최대 번호 다음부터. done=받음",
   "easy": {
-    "animal": ["a cute smiling baby elephant splashing water with its trunk", "a fluffy bunny holding a big carrot", "a playful kitten with a ball of yarn", "a happy puppy catching a ball", "a sleepy koala hugging a tree"],
+    "animal": ["a cute smiling baby elephant splashing water with its trunk", "a fluffy bunny holding a big carrot", "a playful kitten with a ball of yarn", "a happy puppy catching a ball", "a sleepy koala hugging a tree", "a cheerful bright green and yellow budgie parakeet sitting on a branch"],
     "car": ["a cheerful red tractor on a farm", "a colorful hot air balloon in the sky", "a little sailboat on gentle waves", "a pastel ice cream truck"],
     "dino": ["a baby long-neck dinosaur munching leaves", "a smiling T-rex wearing a party hat", "a friendly ankylosaurus with flowers on its back", "a baby pterodactyl flying past clouds", "a spinosaurus splashing in a pond"],
     "fairy": ["a unicorn with a rainbow mane", "a cute griffin chick in a nest", "a fairy house inside a red mushroom", "a magic flying carpet over hills", "a wizard cat wearing a pointed hat and robe", "a snowman with a magic sparkly scarf", "a little knight with a friendly shield"],
@@ -11,7 +11,7 @@
     "sweet": ["an ice cream cone with three scoops", "a birthday cake with candles", "lollipops and wrapped candies", "a tower of colorful macarons"]
   },
   "normal": {
-    "animal": ["kids playing with puppies in a park", "a panda family playing in a bamboo forest", "penguins sliding down an icy hill", "bunnies in a vegetable garden", "a cozy cat cafe with kittens"],
+    "animal": ["kids playing with puppies in a park", "a panda family playing in a bamboo forest", "penguins sliding down an icy hill", "bunnies in a vegetable garden", "a cozy cat cafe with kittens", "two cute colorful budgie parakeets, green and blue, cuddling on a little swing among flowers"],
     "car": ["a little train riding through green hills and a tunnel", "kids racing go-karts", "a camper van camping by a lake", "a double-decker bus touring a city", "hot air balloons floating over a village"],
     "dino": ["kids visiting a dinosaur museum", "baby dinosaurs playing in a mud puddle", "a dinosaur parade with balloons", "kids riding a gentle long-neck dinosaur"],
     "fairy": ["a magic school great hall feast with floating candles and students in robes", "a gnome village garden", "a wizard potion shop on a cobblestone street", "a fairy-tale castle on fluffy clouds in the sky, with kids arriving on a friendly flying whale and rainbow bridges", "an elf toy workshop", "an enchanted treehouse library", "a sparkling crystal ice palace on a snowy hill with a kind little winter fairy and friendly snow bunnies and penguins", "a dragon and a knight having tea"],
@@ -21,7 +21,7 @@
     "sweet": ["a donut shop", "kids baking cookies in a kitchen", "a fruit market stall", "a cotton candy fair", "a pancake breakfast table"]
   },
   "adv": {
-    "animal": ["an arctic fox under the northern lights", "red pandas in a maple tree", "wolves on a hill under a big moon", "horses running along a beach", "a fluffy tabby cat curled up on a sunny windowsill with potted plants", "a playful golden retriever puppy jumping in autumn leaves"],
+    "animal": ["an arctic fox under the northern lights", "red pandas in a maple tree", "wolves on a hill under a big moon", "horses running along a beach", "a fluffy tabby cat curled up on a sunny windowsill with potted plants", "a playful golden retriever puppy jumping in autumn leaves", "a pair of colorful budgerigar parakeets, one green and yellow and one sky blue and white, perched together on a blossoming branch"],
     "car": ["a vintage biplane over farm fields", "a cable car over snowy mountains", "a gondola on a Venice-like canal", "a river steamboat at a riverside town"],
     "dino": ["dinosaurs in a misty redwood forest", "a mosasaur swimming underwater", "a triceratops herd crossing a river", "feathered raptors in an autumn forest"],
     "fairy": ["a magic school castle on a lake at dusk with little boats", "a wizards' cobblestone shopping street", "a phoenix rising in flames", "a griffin flying over mountains", "a fairy ring in a moonlit forest", "a witch's cottage with an herb garden", "a crystal cave with a dragon egg"],
@@ -32,7 +32,7 @@
     "mandala": ["a perfectly symmetrical circular koi fish mandala filling the square", "a perfectly symmetrical circular compass rose mandala filling the square", "a perfectly symmetrical circular dragonfly mandala filling the square", "a perfectly symmetrical circular cat mandala filling the square", "a perfectly symmetrical circular sea turtle mandala filling the square", "a perfectly symmetrical circular tree of life mandala filling the square"]
   },
   "hard": {
-    "animal": ["a majestic lion with a flowing mane in golden grass", "white horses galloping through a flower meadow", "a pair of red-crowned cranes dancing in the snow", "an elegant long-haired cat sitting among roses and lace", "a cute fluffy puppy with big sparkly eyes napping on a cushion by a cozy fireplace in a cottage living room"],
+    "animal": ["a majestic lion with a flowing mane in golden grass", "white horses galloping through a flower meadow", "a pair of red-crowned cranes dancing in the snow", "an elegant long-haired cat sitting among roses and lace", "a cute fluffy puppy with big sparkly eyes napping on a cushion by a cozy fireplace in a cottage living room", "a flock of colorful budgerigar parakeets in bright green, sky blue, sunny yellow and white perched on tropical branches with hibiscus flowers and big leaves"],
     "car": ["a vintage motorbike on a coastal road", "a vintage seaplane on a mountain lake", "a horse-drawn carriage in a snowy old town"],
     "dino": ["a spinosaurus in a river delta", "a stegosaurus herd in an autumn valley", "a grand dinosaur skeleton museum hall"],
     "fairy": ["a magic school great hall with floating candles and long tables", "a wizard's alchemy study full of books and potions", "enchanted floating islands with waterfalls", "an elven city in giant trees", "a majestic azure blue Eastern dragon with a long serpentine body, flowing whiskers, holding a glowing magic pearl in its mouth, soaring above swirling clouds at sunrise"],
