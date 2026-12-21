@@ -11,6 +11,8 @@
 //   node tools/coloring/photo-jobs.mjs lock [시각]      재미나이 한도에 걸림 → 앱에 '내일 완성돼요'(기본: 내일 9시까지)
 //   node tools/coloring/photo-jobs.mjs unlock           한도 풀림 → 앱에 '5분 뒤에 다시 확인해 주세요'
 //   node tools/coloring/photo-jobs.mjs auto             대기 사진을 전부 자동으로: 받기 → 재미나이 API 그림 → build → push → clean (작업 스케줄러가 5분마다)
+//   node tools/coloring/photo-jobs.mjs webnext          (키 없을 때 배치가 부른 Claude 용, photo-web.md) 다음 사진 하나 받고 할 일 JSON. 4번째면 fail
+//   node tools/coloring/photo-jobs.mjs webtake <요청> <이름>   src/<이름>(받는 창이 저장) → gemini.png → build
 //     API 키는 tools/coloring/.gemini-key.json {"key":"...","model":"gemini-2.5-flash-image"} (git 제외, 사용자가 직접 넣음). 한도(429)면 lock, 3번 실패하면 fail
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, copyFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -48,7 +50,9 @@ if (cmd === 'login') {
   console.log('관리 계정 uuid:', n.user.id);
 } else if (cmd === 'check') {
   const w = await jobs('&status=eq.wait');
-  console.log('wait ' + w.length); process.exit(w.length ? 10 : 0);
+  const st = w.length ? await rest('color_photo_status?id=eq.1&select=locked_until') : [];
+  const lk = st[0] && st[0].locked_until && Date.parse(st[0].locked_until) > Date.now();
+  console.log('wait ' + w.length + (lk ? ' locked' : '')); process.exit(w.length ? 10 : 0);
 } else if (cmd === 'pull') {
   const w = await jobs('&status=eq.wait');
   for (const j of w) {
@@ -143,6 +147,24 @@ if (cmd === 'login') {
   } catch (e) { if (e !== 'locked') console.log('오류', String(e && e.message || e).slice(0, 300)); }
   finally { rmSync(RUN, { force: true }); }
   console.log('auto done ' + res.done + ' fail ' + res.fail + ' wait ' + res.wait + (res.locked ? ' locked' : ''));
+} else if (cmd === 'webnext') {   // 웹 재미나이 자동 처리(photo-web.md)용: 다음 대기 사진 하나를 받아 할 일을 JSON 으로
+  const st = await rest('color_photo_status?id=eq.1&select=locked_until');
+  if (st[0] && st[0].locked_until && Date.parse(st[0].locked_until) > Date.now()) { console.log(JSON.stringify({ state: 'locked' })); process.exit(0); }
+  const w = await jobs('&status=eq.wait');
+  if (!w.length) { console.log(JSON.stringify({ state: 'none' })); process.exit(0); }
+  execFileSync('node', [fileURLToPath(import.meta.url), 'pull'], { cwd: root, encoding: 'utf8' });
+  const j = w.find((x) => existsSync(join(WORK, x.id, 'photo.jpg')));
+  if (!j) { console.log(JSON.stringify({ state: 'none', note: '사진 파일을 못 받음' })); process.exit(0); }
+  const d = join(WORK, j.id), tries = join(d, 'tries'), n = (existsSync(tries) ? +readFileSync(tries, 'utf8') : 0) + 1;
+  writeFileSync(tries, String(n));
+  if (n > 3) { execFileSync('node', [fileURLToPath(import.meta.url), 'fail', j.id, '그림으로 바꾸지 못했어요. 다른 사진으로 다시 보내 주세요'], { cwd: root }); rmSync(d, { recursive: true, force: true }); console.log(JSON.stringify({ state: 'gaveup', job: j.id })); process.exit(0); }
+  writeFileSync(join(d, 'prompt.txt'), photoPrompt(j.lv));
+  console.log(JSON.stringify({ state: 'job', job: j.id, lv: j.lv, try: n, left: w.length, photo: join(d, 'photo.jpg'), prompt: join(d, 'prompt.txt'), save: 'ph-' + j.lv + '-' + Date.now() + '.png' }));
+} else if (cmd === 'webtake') {   // webtake <요청> <저장 이름>: 받는 창이 src 에 저장한 그림을 작업 폴더 gemini.png 로 옮기고 build
+  const f = join(here, 'src', rest_[0] || '');
+  if (!rest_[0] || !/^ph-(easy|normal|adv|hard)-\d+\.png$/.test(rest_[0]) || !existsSync(f)) throw Error('받은 그림 없음: ' + f);
+  copyFileSync(f, join(WORK, a1, 'gemini.png')); rmSync(f);
+  console.log(execFileSync('node', [fileURLToPath(import.meta.url), 'build', a1], { cwd: root, encoding: 'utf8' }).trim());
 } else if (cmd === 'clean') {
   rmSync(join(WORK, a1), { recursive: true, force: true }); console.log('지움', join(WORK, a1));
 } else {

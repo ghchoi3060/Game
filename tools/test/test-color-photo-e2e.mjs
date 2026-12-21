@@ -49,6 +49,16 @@ if (process.env.AUTO && !existsSync(KF) && /wait 1\b/.test((() => { try { return
   writeFileSync(KF, JSON.stringify({ key: 'test', base: 'http://127.0.0.1:' + srv.address().port }));
   try { const out = tool('auto'); console.log(out.trim().split('\n').slice(-2).join(' | ')); ok(/auto done 1 fail 0/.test(out), '배치 auto 가 변환·올림'); const asked = readFileSync(AK, 'utf8'); rmSync(AK, { force: true }); ok(/Redraw the attached photo/.test(asked) && /never black/.test(asked), '사진 프롬프트(검정 칠 금지)'); ok(!existsSync(wd), '작업 폴더 지움'); }
   finally { rmSync(KF, { force: true }); srv.close(); }
+} else if (process.env.WEB && !existsSync(KF)) {
+  // WEB=1: 진짜 배치(photo-check.ps1)가 Claude 를 불러 웹 재미나이로 바꾸게 한다(엣지·Claude 확장 필요, 재미나이 한 장 씀, 몇 분 걸림).
+  // 작업 스케줄러가 먼저 잡아도 되게, 끝났는지는 요청 상태로 본다.
+  const { rmSync } = await import('node:fs');
+  rmSync(join(root, 'tools/coloring/photo-work/.web-last'), { force: true });
+  const ps = (await import('node:child_process')).spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(root, 'tools/coloring/photo-check.ps1')], { stdio: 'ignore' });
+  const st = await until(async () => { const l = tool('list').split('\n').find((x) => x.startsWith(job)); return l && !/\bwait\b/.test(l) ? l : null; }, 40 * 60000, 15000);
+  ok(st && /\bdone\b/.test(st), '배치 → Claude → 웹 재미나이 변환·올림: ' + st);
+  ok(!existsSync(wd), '작업 폴더 지움');
+  ps.kill();
 } else {
 copyFileSync(pic, join(wd, 'gemini.png'));
 console.log(tool('build', job).trim().split('\n').pop());
