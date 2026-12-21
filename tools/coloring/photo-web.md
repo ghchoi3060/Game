@@ -12,7 +12,10 @@
 2. 브라우저: `tabs_context_mcp`(createIfEmpty true) 로 이 세션의 탭을 얻고, 그 탭을 `https://gemini.google.com/app` 로 연다(새 채팅). 로그인 화면이 나오면 끝(사용자가 로그인해야 함).
 3. 프롬프트 파일을 Read 로 읽는다. 재미나이 입력창 옆 `+`(파일 올리기)로 `photo` 를 올린다(`find` 로 파일 입력/업로드 요소를 찾아 `file_upload`). 사진 미리보기가 입력창에 붙으면 입력창을 눌러 프롬프트 전문을 그대로 type 하고 Enter.
 4. 40초 기다린 뒤 스크린샷. 그림이 아직이면 10초씩 더(최대 2분).
-   - 그림이 나오면: `tools/coloring/web-save.js` 를 Read 해 `__NAME__` 을 `save` 로 바꾼 코드를 javascript_tool 로 실행 → `button …` 이 나오면 화면 위쪽 노란 `SAVE …` 버튼을 스크린샷으로 찾아 **실제로 클릭**(computer left_click). 5초 뒤 버튼 글자가 `SAVED …` 인지 확인(아니면 한 번 더 클릭).
+   - 그림이 나오면: `tools/coloring/web-save.js` 를 Read 해 `__NAME__` 을 `save` 로 바꾼 코드를 javascript_tool 로 실행 → `button …` 이 나오면 노란 `SAVE …` 버튼을 **실제로 클릭**한다. 좌표는 빗나가기 쉬우니(2026-12-21 배치가 세 번 빗나감) `find` 로 "yellow SAVE button (id __sv)" 의 ref 를 얻어 computer left_click 에 `ref` 로 누른다. 5초 뒤 javascript_tool `document.getElementById('__sv').textContent` 로 글자를 읽는다.
+     - `SAVED …` → 5번으로.
+     - `SAVE …` 그대로(안 눌림) → 스크린샷으로 버튼 위치를 확인해 좌표로 한 번 더 클릭.
+     - `OPEN null`(받는 창이 막힘) / `CLICKED`·`OPEN ok` 에서 멈춤 / `ERR …` → 그 글자를 RESULT 오류에 적고 끝.
    - "한도에 도달", "limit", "나중에 다시", 이미지 생성 불가 → `node tools/coloring/photo-jobs.mjs lock` 하고 끝.
    - 사람 사진이라 못 그린다는 거절 → `node tools/coloring/photo-jobs.mjs fail <job> 이 사진은 그림으로 바꿀 수 없었어요. 다른 사진으로 보내 주세요` → `clean <job>` → 1번으로.
    - 그 밖의 오류 → 이 사진은 두고(다음 배치에서 다시) 끝.

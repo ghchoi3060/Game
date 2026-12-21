@@ -9,14 +9,21 @@
   const bt = document.createElement('button');
   bt.id = '__sv'; bt.textContent = 'SAVE ' + name;
   bt.style.cssText = 'position:fixed;left:300px;top:8px;z-index:99999;width:220px;height:44px;background:#ff0;color:#000;font:bold 14px sans-serif';
+  // 버튼 글자로 상태를 알린다: SAVE(아직 안 눌림) → CLICKED → OPEN ok|null(받는 창 열림/막힘) → SAVED 크기 | ERR 이유
   bt.onclick = async () => {
-    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
-    c.getContext('2d').drawImage(im, 0, 0);
-    const b = await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer();
-    const w = window.open('http://127.0.0.1:8765/', 'solsol-rcv');
-    addEventListener('message', (e) => { if (e.data && e.data.saved === name) bt.textContent = 'SAVED ' + e.data.t; });
-    let n = 0; const tick = () => { try { w.postMessage({ name, buf: b }, '*'); } catch (e) {} if (++n < 10 && !/^SAVED/.test(bt.textContent)) setTimeout(tick, 600); };
-    setTimeout(tick, 800);
+    try {
+      bt.textContent = 'CLICKED';
+      // 받는 창은 클릭 직후 먼저 연다(그림 변환을 기다리다 클릭 허용 시간이 지나지 않게)
+      const w = window.open('http://127.0.0.1:8765/', 'solsol-rcv');
+      bt.textContent = 'OPEN ' + (w ? 'ok' : 'null');
+      if (!w) return;
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext('2d').drawImage(im, 0, 0);
+      const b = await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer();
+      addEventListener('message', (e) => { if (e.data && e.data.saved === name) bt.textContent = 'SAVED ' + e.data.t; });
+      let n = 0; const tick = () => { try { w.postMessage({ name, buf: b }, '*'); } catch (e) {} if (++n < 20 && !/^SAVED/.test(bt.textContent)) setTimeout(tick, 600); };
+      setTimeout(tick, 800);
+    } catch (e) { bt.textContent = 'ERR ' + e.message; }
   };
   document.body.append(bt);
   return 'button ' + im.naturalWidth;
