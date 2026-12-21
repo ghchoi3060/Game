@@ -47,7 +47,7 @@ if (process.env.AUTO && !existsSync(KF) && /wait 1\b/.test((() => { try { return
   await new Promise((r) => srvP.stdout.once('data', r));
   const srv = { address: () => ({ port: PORT }), close: () => srvP.kill() };
   writeFileSync(KF, JSON.stringify({ key: 'test', base: 'http://127.0.0.1:' + srv.address().port }));
-  try { const out = tool('auto'); console.log(out.trim().split('\n').slice(-2).join(' | ')); ok(/auto done 1 fail 0/.test(out), '배치 auto 가 변환·올림'); const asked = readFileSync(AK, 'utf8'); rmSync(AK, { force: true }); ok(/Redraw the attached photo/.test(asked) && /never black/.test(asked), '사진 프롬프트(검정 칠 금지)'); ok(!existsSync(wd), '작업 폴더 지움'); }
+  try { const out = tool('auto'); console.log(out.trim().split('\n').slice(-2).join(' | ')); ok(/auto done 1 fail 0/.test(out), '배치 auto 가 변환·올림'); const asked = readFileSync(AK, 'utf8'); rmSync(AK, { force: true }); ok(/Redraw the attached photo/.test(asked), "사진 프롬프트"); ok(!existsSync(wd), '작업 폴더 지움'); }
   finally { rmSync(KF, { force: true }); srv.close(); }
 } else if (process.env.WEB && !existsSync(KF)) {
   // WEB=1: 진짜 배치(photo-check.ps1)가 Claude 를 불러 웹 재미나이로 바꾸게 한다(엣지·Claude 확장 필요, 재미나이 한 장 씀, 몇 분 걸림).

@@ -4,7 +4,7 @@
 //   node tools/coloring/photo-jobs.mjs check            대기 요청 수만 출력(작업 스케줄러용, 토큰 안 씀). 있으면 종료 코드 10
 //   node tools/coloring/photo-jobs.mjs pull             대기 사진을 photo-work/<요청>/photo.jpg 로 받기
 //   node tools/coloring/photo-jobs.mjs build <요청>     photo-work/<요청>/gemini.png(재미나이 그림) → 칸 나누기·선 겹 → out/
-//   node tools/coloring/photo-jobs.mjs push <요청>      out/ 을 올리고 '완료', 서버의 원본 사진은 지움
+//   node tools/coloring/photo-jobs.mjs push <요청> [replace [완성날짜]]  out/ 을 올리고 '완료', 서버의 원본 사진은 지움(replace: 다 칠한 그림도 바꿔 받게)
 //   node tools/coloring/photo-jobs.mjs fail <요청> <사유>   '실패'로 표시하고 원본 사진 지움
 //   node tools/coloring/photo-jobs.mjs clean <요청>     이 PC 의 작업 폴더 지우기(push 뒤)
 //   node tools/coloring/photo-jobs.mjs list | drop <요청>   모든 요청 보기 / 요청·파일 지우기(시험 정리용)
@@ -23,7 +23,7 @@ const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..', '.
 const cfgSrc = readFileSync(join(root, 'common', 'supabase-config.js'), 'utf8');
 const URL_ = cfgSrc.match(/url:\s*'([^']+)'/)[1], KEY = cfgSrc.match(/anonKey:\s*'([^']+)'/)[1];
 const SESS = join(here, '.photo-admin.json'), WORK = join(here, 'photo-work'), BUCKET = 'color-photos';
-const FILES = { 'pic.json': 'application/json', 'map.png': 'image/png', 'line.webp': 'image/webp', 'done.webp': 'image/webp', 'blank.webp': 'image/webp' };
+const FILES = { 'pic.json': 'application/json', 'map.png': 'image/png', 'line.webp': 'image/webp', 'done.webp': 'image/webp', 'blank.webp': 'image/webp', 'art.webp': 'image/webp' };   // art = 칠한 칸에 보일 일러스트(2026-12-21~)
 
 async function api(path, opt = {}, tok) {
   const r = await fetch(URL_ + path, { ...opt, headers: { apikey: KEY, ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...(opt.headers || {}) } });
@@ -76,12 +76,13 @@ if (cmd === 'login') {
   run('lines.js', join(t, 'ln'), join(t, 'lno'));
   const o = join(d, 'out'); rmSync(o, { recursive: true, force: true }); mkdirSync(o);
   copyFileSync(join(t, 'reg', id + '.json'), join(o, 'pic.json')); copyFileSync(join(t, 'reg', id + '.png'), join(o, 'map.png'));
-  copyFileSync(join(t, 'lno', id + '-line.webp'), join(o, 'line.webp')); copyFileSync(join(t, 'lno', id + '.webp'), join(o, 'done.webp')); copyFileSync(join(t, 'lno', id + '-l.webp'), join(o, 'blank.webp'));
+  copyFileSync(join(t, 'lno', id + '-line.webp'), join(o, 'line.webp')); copyFileSync(join(t, 'lno', id + '.webp'), join(o, 'done.webp')); copyFileSync(join(t, 'lno', id + '-l.webp'), join(o, 'blank.webp')); copyFileSync(join(t, 'lno', id + '-art.webp'), join(o, 'art.webp'));
   if (existsSync(join(t, 'reg', 'check-' + id + '.png'))) copyFileSync(join(t, 'reg', 'check-' + id + '.png'), join(d, 'check.png'));
   const J = JSON.parse(readFileSync(join(o, 'pic.json'), 'utf8'));
   console.log('완료', a1, j.lv, '칠할 칸', J.r.filter((e) => !e[4]).length, '색', J.pal.length, '→', o, ' 확인:', join(d, 'check.png'));
-} else if (cmd === 'push') {
+} else if (cmd === 'push') {   // push <요청> [replace [완성 날짜]]: replace = 다 칠한 그림도 폰이 바꿔 받게(완성 날짜를 주면 완성 표시도)
   const o = join(WORK, a1, 'out');
+  if (rest_[0] === 'replace') { const pj = join(o, 'pic.json'), J = JSON.parse(readFileSync(pj, 'utf8')); J.replace = true; if (rest_[1]) J.done = rest_[1]; writeFileSync(pj, JSON.stringify(J)); }
   for (const [f, type] of Object.entries(FILES)) {
     await api('/storage/v1/object/' + BUCKET + '/' + a1 + '/' + f, { method: 'POST', headers: { 'Content-Type': type, 'x-upsert': 'true' }, body: readFileSync(join(o, f)) }, await token());
   }

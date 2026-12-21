@@ -49,7 +49,12 @@ job(async () => {
     const mk = (blank) => { const a = new ImageData(w, h); for (let i = 0; i < N; i++) { const e = J.r[own[i] - 1], c = !blank || e[4] ? rgb[e[0]] : edge[i] ? [120, 118, 128] : [255, 255, 255]; a.data.set([c[0], c[1], c[2], 255], i * 4); }
       const c = document.createElement('canvas'); c.width = w; c.height = h; const cg = c.getContext('2d'); cg.putImageData(a, 0, 0); cg.imageSmoothingQuality = 'high'; cg.globalCompositeOperation = 'multiply'; cg.drawImage(lc, 0, 0, w, h); return c; };
     const T = 360;
-    for (const [blank, name] of [[0, id + '.webp'], [1, id + '-l.webp']]) { const c = mk(blank), tc = document.createElement('canvas'); tc.width = T; tc.height = Math.round(T * h / w);
+    // 내 사진(ph-, 2026-12-21 사용자 "완성된 그림이 처음 일러스트 느낌이 되도록"): 칠한 칸에 일러스트가 그대로 보이게 지도 크기 일러스트(<id>-art.webp)를 만들고,
+    // 완성 썸네일도 일러스트로
+    let artC = null;
+    if (id.startsWith('ph-')) { artC = document.createElement('canvas'); artC.width = w; artC.height = h; const ag = artC.getContext('2d'); ag.imageSmoothingQuality = 'high'; ag.drawImage(im, cx0, cy0, cw0, ch0, 0, 0, w, h);
+      await save(id + '-art.webp', await new Promise((r) => artC.toBlob(r, 'image/webp', 0.9))); }
+    for (const [blank, name] of [[0, id + '.webp'], [1, id + '-l.webp']]) { const c = !blank && artC ? artC : mk(blank), tc = document.createElement('canvas'); tc.width = T; tc.height = Math.round(T * h / w);
       const tg = tc.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(c, 0, 0, tc.width, tc.height); await save(name, await new Promise((r) => tc.toBlob(r, 'image/webp', 0.85))); }
     // 확인용: 가운데 1/6 을 4배 확대(왼쪽 예전 계단 선, 오른쪽 새 선)
     const full = mk(0), Z = 4, cw = Math.round(w / 6), ch = Math.round(h / 6), zx = Math.round(w / 2 - cw / 2), zy = Math.round(h / 2 - ch / 2);
