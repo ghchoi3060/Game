@@ -50,7 +50,9 @@
     if(!enabled)return;
     clearTimeout(pushTimer);pushTimer=setTimeout(push,2500);
   }
-  document.addEventListener('visibilitychange',function(){if(document.hidden&&pushTimer)push();});
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&pushTimer)push();
+    // 합치는 게임: 화면에 돌아오면 서버 기록을 다시 합친다(다른 기기·다른 화면에서 완성한 것). 20초에 한 번까지
+    else if(!document.hidden&&MERGE&&client&&user&&Date.now()-lastPull>20000)pull(true).catch(function(e){console.warn('[cloud]',e&&e.message);});});
 
   function collect(){
     var d={};
@@ -69,9 +71,12 @@
       var o={},Ld=pj(L['color.done'])||{},Rd=pj(R['color.done'])||{},Lp=pj(L['color.prog'])||{},Rp=pj(R['color.prog'])||{},
         Lt=pj(L['color.time'])||{},Rt=pj(R['color.time'])||{},Ls=pj(L['color.stats'])||{},Rs=pj(R['color.stats'])||{},rs={},k;
       [pj(L['color.reset'])||{},pj(R['color.reset'])||{}].forEach(function(m){for(k in m)rs[k]=Math.max(rs[k]||0,+m[k]||0);});
+      // color.dt = 완성한 시각(ms, 2026-12-21~). 있으면 '다시 칠하기' 시각과 정확히 비교(같은 날 다시 칠해 완성한 것도 남김)
+      var dt={};[pj(L['color.dt'])||{},pj(R['color.dt'])||{}].forEach(function(m){for(k in m)dt[k]=Math.max(dt[k]||0,+m[k]||0);});
+      var stale=function(k,d,strict){if(!rs[k])return false;if(dt[k])return dt[k]<rs[k];return strict?String(d)<day(rs[k]):String(d)<=day(rs[k]);};
       var done={},prog={},time={},stats={};
-      for(k in Ld)if(!(rs[k]&&String(Ld[k])<day(rs[k])))done[k]=Ld[k];
-      for(k in Rd)if(!(k in done)&&!(rs[k]&&String(Rd[k])<=day(rs[k])))done[k]=Rd[k];
+      for(k in Ld)if(!stale(k,Ld[k],true))done[k]=Ld[k];
+      for(k in Rd)if(!(k in done)&&!stale(k,Rd[k],false))done[k]=Rd[k];
       for(k in Lp)if(!done[k])prog[k]=Lp[k];
       for(k in Rp)if(!done[k])prog[k]=prog[k]&&!rs[k]?orB64(prog[k],Rp[k]):(prog[k]||Rp[k]);
       for(k in Lt)time[k]=Lt[k];
@@ -80,6 +85,7 @@
       for(k in Rs)if(typeof Rs[k]==='number'&&!(+stats[k]>=Rs[k]))stats[k]=Rs[k];
       o['color.done']=JSON.stringify(done);o['color.prog']=JSON.stringify(prog);o['color.time']=JSON.stringify(time);o['color.stats']=JSON.stringify(stats);
       if(Object.keys(rs).length)o['color.reset']=JSON.stringify(rs);
+      if(Object.keys(dt).length)o['color.dt']=JSON.stringify(dt);
       return o;
     }
   }[GAME];
@@ -124,14 +130,18 @@
   });
 
   // 서버가 더 새것이면 받아 오고, 이 폰이 더 새것이면(또는 서버에 없으면) 올린다
-  function pull(){
+  // live: 앱을 쓰는 중(화면에 돌아옴)이면 새로고침 대신 'solsolcloud' 알림 → 게임이 메모리 기록을 다시 읽는다(합치는 게임만)
+  function notify(){try{window.dispatchEvent(new CustomEvent('solsolcloud',{detail:{game:GAME}}));}catch(e){}}
+  var lastPull=0;
+  function pull(live){
+    lastPull=Date.now();
     return client.from('saves').select('data,updated_at').eq('game',GAME).maybeSingle().then(function(r){
       if(r.error)throw r.error;
       var row=r.data,local=+(lsGet(TS)||0),remote=row?Date.parse(row.updated_at):0;
       if(!row)return push();
       var L=collect(),before=JSON.stringify(L),M=combine(L,row.data||{},remote>local+1000);
       apply(M);if(remote>local)lsSet(TS,String(remote));
-      if(JSON.stringify(collect())!==before)reloadOnce();
+      if(JSON.stringify(collect())!==before){if(live)notify();else reloadOnce();}
       if(JSON.stringify(M)!==JSON.stringify(row.data||{}))return push(true);
     });
   }
@@ -140,7 +150,7 @@
     clearTimeout(pushTimer);pushTimer=0;
     if(!client||!user)return Promise.resolve();
     var pre=!MERGE||merged?Promise.resolve():client.from('saves').select('data').eq('game',GAME).maybeSingle().then(function(r){
-      if(r.error||!r.data)return;var M=combine(collect(),r.data.data||{},false);apply(M);});
+      if(r.error||!r.data)return;var before=JSON.stringify(collect()),M=combine(collect(),r.data.data||{},false);apply(M);if(JSON.stringify(collect())!==before)notify();});
     return pre.then(function(){var ts=+(lsGet(TS)||Date.now());
     return client.from('saves').upsert({user_id:user.id,game:GAME,data:collect(),updated_at:new Date(ts).toISOString()})
       .then(function(r){if(r.error)console.warn('[cloud] 저장 실패',r.error.message);});});

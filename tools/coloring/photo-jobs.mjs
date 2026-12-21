@@ -39,7 +39,7 @@ async function token() {
   return n.access_token;
 }
 const rest = async (path, opt = {}) => api('/rest/v1/' + path, { ...opt, headers: { 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opt.headers || {}) } }, await token());
-const jobs = (q) => rest('color_photo_jobs?select=id,lv,status,created_at&order=created_at' + q);
+const jobs = (q) => rest('color_photo_jobs?select=id,lv,status,created_at,done_at&order=created_at' + q);
 const removeFiles = async (job, names) => api('/storage/v1/object/' + BUCKET, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: names.map((n) => job + '/' + n) }) }, await token());
 
 const [cmd, a1, ...rest_] = process.argv.slice(2);
@@ -100,7 +100,7 @@ if (cmd === 'login') {
 } else if (cmd === 'drop') {
   await removeFiles(a1, ['photo.jpg', ...Object.keys(FILES)]); await rest('color_photo_jobs?id=eq.' + a1, { method: 'DELETE' }); console.log('요청·파일 지움', a1);
 } else if (cmd === 'list') {
-  for (const j of await jobs('')) console.log(j.id, j.lv, j.status, j.created_at);
+  for (const j of await jobs('')) console.log(j.id, j.lv, j.status, j.created_at, 'done_at', j.done_at);
 } else if (cmd === 'markdone') {   // 폰에서 다 칠한 기록이 날아갔을 때: 결과에 '완성' 표시를 붙여 다시 올리면 앱이 완성 상태로 받는다
   const r = await fetch(URL_ + '/storage/v1/object/' + BUCKET + '/' + a1 + '/pic.json', { headers: { apikey: KEY, Authorization: 'Bearer ' + await token() } });
   if (!r.ok) throw Error('pic.json 없음 ' + r.status);
@@ -165,6 +165,13 @@ if (cmd === 'login') {
   if (!rest_[0] || !/^ph-(easy|normal|adv|hard)-\d+\.png$/.test(rest_[0]) || !existsSync(f)) throw Error('받은 그림 없음: ' + f);
   copyFileSync(f, join(WORK, a1, 'gemini.png')); rmSync(f);
   console.log(execFileSync('node', [fileURLToPath(import.meta.url), 'build', a1], { cwd: root, encoding: 'utf8' }).trim());
+} else if (cmd === 'get') {   // get <요청>: 올린 결과(pic.json·그림들)를 photo-work/<요청>/got/ 으로 받아 보기(품질 확인용)
+  const o = join(WORK, a1, 'got'); mkdirSync(o, { recursive: true });
+  for (const f of Object.keys(FILES)) {
+    const r = await fetch(URL_ + '/storage/v1/object/' + BUCKET + '/' + a1 + '/' + f, { headers: { apikey: KEY, Authorization: 'Bearer ' + await token() } });
+    if (r.ok) writeFileSync(join(o, f), Buffer.from(await r.arrayBuffer())); else console.log('없음', f, r.status);
+  }
+  console.log('받음', o);
 } else if (cmd === 'clean') {
   rmSync(join(WORK, a1), { recursive: true, force: true }); console.log('지움', join(WORK, a1));
 } else {

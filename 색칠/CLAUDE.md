@@ -54,6 +54,7 @@
   - **API 키 받는 법(사용자에게 안내할 때)**: 엣지에서 aistudio.google.com 로그인 → "Get API key" → "Create API key"(프로젝트는 기존 것 또는 새로) → `AIza…` 키 복사. 메모장에 `{"key":"복사한 키"}` 한 줄을 적어 `Game\tools\coloring\.gemini-key.json` 으로 저장(파일 형식 "모든 파일" — `.txt` 가 붙지 않게). 키는 채팅에 붙여넣지 말라고 안내하고, Claude 는 키를 입력하지 않는다. 그림 모델(`gemini-2.5-flash-image`)은 무료 키로 안 될 수 있어 AI Studio 에서 결제를 켜야 할 수 있음(가격은 AI Studio Billing/Pricing 에서 사용자가 확인). 결제가 없으면 한도에 걸려 앱에 "내일 완성돼요". 사용자가 "키 넣었어" 하면 `photo-work/auto.log` 에 `auto done …` 이 찍히는지 확인한다(2026-12-21 안내함).
   - **사용자 결정(2026-12-21 "따로 결재를 하고싶진않아")**: 유료 API(재미나이·OpenAI·FLUX 등)는 쓰지 않는다 — 키 없이 그대로 둔다. 사진 변환은 배치 알림을 보고 사용자가 "사진 변환 처리해줘" 하면 Claude 가 웹 재미나이로 처리한다. `/loop` 로 웹 재미나이를 자동으로 돌리는 것도 사용자가 비효율적이라 해서 안 함. 다시 결제를 권하지 않는다.
   - **웹 재미나이 자동 처리(사용자 2026-12-21 "배치로 돌면서 대기중인 게 있으면 웹 제미나이로 돌려서 업데이트")**: 키가 없고 대기 사진이 있고 한도(locked)가 아니면 `photo-check.ps1` 이 VS Code 확장 안의 `claude.exe`(가장 높은 버전 폴더)를 `-p --chrome --allowedTools "Bash(node tools/coloring/photo-jobs.mjs:*),Read,ToolSearch,mcp__claude-in-chrome"` 로 몰래 실행해 `tools/coloring/photo-web.md` 절차를 시킨다: `webnext`(사진 하나 받고 프롬프트·저장 이름 JSON, 4번째 시도면 fail) → 엣지 재미나이 새 채팅에 사진+프롬프트 → `web-save.js` 버튼을 실제 클릭(받는 창 `receive.mjs` 가 src/ph-<lv>-<ms>.png 로 저장, 서버가 없으면 배치가 켬) → `webtake`(gemini.png·build) → check.png 눈으로 → push·clean. 마지막 줄 `RESULT done N left N ok|locked|error` → 알림·`auto.log`. 한 번에 하나(`photo-work/.web-last` running 40분), 실패 뒤 30분 쉼, 35분 넘으면 끊음. 출력 `photo-work/web-out.txt`. **엣지가 켜져 있고 Claude 확장이 연결돼 있어야** 하고, 도는 동안 대화 중인 Claude 의 브라우저 탭 연결이 끊길 수 있다(새 탭 그룹을 다시 만들면 됨). Claude 사용량(구독)을 쓴다. 시험: `WEB=1 node tools/test/test-color-photo-e2e.mjs`(공룡 그림을 실제 재미나이로 — 2026-12-21 통과, 약 2분, 287칸). 몰래 실행한 claude 가 "이 로그인은 2026-12-22 까지" 경고를 냈다 → 끊기면 사용자가 `claude auth login` 또는 `claude setup-token`(무인용 토큰, 사용자가 직접) 해야 한다.
+  - **색칠책 만화풍으로(사용자 2026-12-21 "일러스트는 괜찮은데 색칠로 변환했을 때 퀄리티가 너무 떨어져")**: 반실사 일러스트(가게 진열창·마네킹·사실적 얼굴·광택)는 색으로 칸을 나누면 얼룩덜룩한 부스러기(1081칸)와 검은 패딩 한 덩어리가 됐다. 같은 재미나이 대화에서 "색칠책 만화풍·굵은 선·단색 조각·배경 단순하게" → "패딩 중간 파랑·바지 회색·머리 갈색, 광택 없음"으로 다시 그리니 428칸·143색으로 깔끔(사용자 통과, 큰애 사진을 이것으로 바꿈). `photo-prompts.mjs` 를 이 그림체로(만화풍·배경 단순화·무광·얼굴 2톤, 고급 약 300칸·어른 약 500칸). 받은 결과 보기: `photo-jobs.mjs get <요청>`.
   - **색칠판 자세하게(사용자 2026-12-19 "색칠판이 너무 대충")**: 사진도 일반 그림 규칙(regions.js 의 `PHOTO = false && …`)과 어른 150색 다시 묶기로 → 428칸·68색 → 806칸·150색. **검은 옷·머리는 선과 섞여 큰 칸 하나로 뭉친다** → 프롬프트에 "어두운 옷·머리도 중간 톤 + 밝은 조각, 검게 칠하지 않음". 이미 검게 나온 그림은 같은 재미나이 대화에서 "검은 부분만 중간 톤으로 바꿔 줘"로 고친다.
   - 시험: `node tools/coloring/photo-jobs.mjs build test`(photo-work/test 에 gemini.png·job.json) 뒤 `node tools/test/test-color-photo.mjs`(가짜 서버).
   - 5분마다 확인(사용자 2026-12-18 질문): 작업 스케줄러로 `check` 만 돌리면 토큰 없음 → 대기가 있으면 알림, 사용자가 "사진 변환 처리해줘". 대화에서 /loop 로 5분마다 확인하면 매번 토큰이 들어 비추천.
@@ -61,7 +62,14 @@
 ## 저장
 
 `color.prog`(그림별 칠한 칸 비트 base64), `color.done`, `color.time`(칠한 시간 초), `color.last`(난이도·테마), `color.stats`(칠한 칸 수), `color.voice`, `color.music`, `color.seenManual`. 기기에만: `colormark`(칠할 칸 표시 0~3), `colorsnap.*`.
-서버: `../common/cloud.js?v=6` 를 `data-game="color"` 로 불러온다(`OWN` 의 `color: prefix 'color.'`). 미리보기 `colorsnap.*` 는 이름이 `color.` 로 시작하지 않아 서버에 안 올라간다(크기 때문).
+서버: `../common/cloud.js?v=10` 을 `data-game="color"` 로 불러온다(`OWN` 의 `color: prefix 'color.'`). 미리보기 `colorsnap.*` 는 이름이 `color.` 로 시작하지 않아 서버에 안 올라간다(크기 때문). `color.reset`(다시 칠하기 시각), `color.dt`(완성 시각 ms, 12.21-1~).
+- **완성 기록이 또 사라짐(2026-12-21, 하늘성·큰애 사진 — 낮 1시쯤 완성, 버전은 최신 12.20-1, 기기 옮기기는 모름)**. 그림마다 합치기(12.19-1)가 있어도 사라진 원인 후보와 고침(12.21-1):
+  1. **앱이 두 개 열려 있음**(홈 화면 앱·브라우저 탭, 백그라운드에 잠든 예전 화면): 잠든 화면은 `storage` 알림을 놓치고 메모리의 옛 `done`/`prog` 를 통째로 저장해 다른 화면의 완성을 덮어썼다 → 저장할 때 저장소의 지금 기록을 읽어(`latest`) 자기 그림만 바꿔 쓴다(saveNow·complete·다시 칠하기·시간·칸 수), 화면에 돌아오면 메모리를 다시 읽는다(`reloadMem`, 시간·칸 수는 큰 쪽).
+  2. **서버 기록은 앱을 켤 때만 합쳤다** → cloud.js 가 화면에 돌아올 때(20초에 한 번까지, 합치는 게임만) 다시 합치고 `solsolcloud` 알림 → `reloadMem`. 올리기 전 합치기로 바뀌어도 알림.
+  3. **저장소가 꽉 참**(같은 주소의 다른 게임과 5MB 안팎을 나눔): 저장 실패가 조용히 묻혔다 → `store` 가 실패하면 `colorsnap.*` 를 지우고 다시 저장.
+  4. 같은 날 '처음부터 다시' 하고 완성하면 날짜 비교(`<=`)로 서버 쪽 완성이 지워질 수 있었다 → `color.dt`(완성 시각)가 있으면 다시 칠하기 시각과 정확히 비교.
+  5. 서버가 직접 지키기: `../supabase/color-save-keep-done.sql`(saves 의 색칠 줄이 바뀔 때 예전 완성이 빠지면 다시 넣음, 다시 칠하기 표시가 있는 그림은 앱에 맡김) — **사용자가 SQL Editor 에서 실행해야 함**(바탕화면 `색칠-완성기록-지키기.sql`).
+  - 시험: `node tools/test/test-cloud-merge.mjs`(15개), `node tools/test/test-color-two-tabs.mjs`(잠든 화면이 완성해도 다른 완성 남음). 사라진 하늘성 완성은 그 계정 기록이라 되살리지 못함(관리 계정은 saves 를 못 봄). 큰애 사진은 새 색칠판으로 바꿔 올리며 `markdone 2026-12-21`.
 
 ## 그림 만들기
 

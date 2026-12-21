@@ -31,4 +31,12 @@ ok(!P(M, 'color.done').sky, '예전 기록을 가진 기기에서 합쳐도 예�
 ok(P(M, 'color.reset').sky === t, '다시 칠하기 표시가 퍼짐');
 const A3 = { 'color.done': J({ sky: '2026-12-19' }), 'color.reset': J({ sky: t }) };
 ok(P(combine(A3, B2, false), 'color.done').sky === '2026-12-19', '다시 칠해서 같은 날 완성하면 남음');
+// 같은 날 다시 칠하고 완성(완성 시각 color.dt 가 다시 칠하기 뒤) → 어느 쪽에서 합쳐도 완성 남음
+const t3 = Date.parse('2026-12-21T12:00:00'), d3 = Date.parse('2026-12-21T13:00:00');
+const A5 = { 'color.done': J({ sky: '2026-12-21' }), 'color.reset': J({ sky: t3 }), 'color.dt': J({ sky: d3 }) };
+const B3 = { 'color.done': J({}), 'color.reset': J({ sky: t3 }) };
+ok(P(combine(B3, A5, true), 'color.done').sky === '2026-12-21', '같은 날 다시 칠해 완성: 서버 쪽 완성도 남음');
+ok(P(combine(A5, B3, false), 'color.done').sky === '2026-12-21', '같은 날 다시 칠해 완성: 이 폰 쪽 완성 남음');
+const B4 = { 'color.done': J({ sky: '2026-12-21' }), 'color.dt': J({ sky: Date.parse('2026-12-21T11:00:00') }) };
+ok(!P(combine({ 'color.reset': J({ sky: t3 }) }, B4, true), 'color.done').sky, '다시 칠하기 전 완성(같은 날)은 안 살아남');
 console.log(bad ? bad + '개 실패' : '모두 통과'); process.exit(bad ? 1 : 0);

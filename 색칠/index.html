@@ -282,14 +282,19 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script src="../common/sound-map.js?v=3"></script>
 <script src="voice-map.js?v=1"></script>
 <script src="../common/sound.js?v=4"></script>
-<script src="../common/cloud.js?v=9" data-game="color"></script>
+<script src="../common/cloud.js?v=10" data-game="color"></script>
 <script src="photo.js?v=3"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.20-1';
+var VERSION='12.21-1';
 var $=function(id){return document.getElementById(id);};
-function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+// 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
+  try{for(var i=localStorage.length-1;i>=0;i--){var x=localStorage.key(i);if(x&&x.indexOf('colorsnap.')===0)localStorage.removeItem(x);}localStorage.setItem(k,JSON.stringify(v));}catch(e2){console.warn('[color] 저장 실패',k,e2&&e2.message);}return null;}}
+// 완성·칠한 기록은 메모리 것을 통째로 쓰지 않고, 저장소의 지금 기록을 읽어 이 그림만 바꿔 쓴다(2026-12-21 하늘성·큰애 사진 완성이 또 사라짐:
+// 앱이 두 개 열려 있거나 백그라운드에 남은 예전 화면이 옛 기록을 들고 있다가 저장하면 다른 화면의 완성 기록을 덮어씀)
+function latest(k,mem){var s=store(k);return s&&typeof s==='object'?s:mem;}
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -555,10 +560,12 @@ function splash(sx,sy,col){
   P.dirty=true;
 }
 function queueSave(){clearTimeout(P.saveT);P.saveT=setTimeout(saveNow,700);}
-function saveNow(){clearTimeout(P.saveT);if(!P.D||!P.meta)return;var id=P.meta.id;if(!done[id]){prog[id]=b64(P.bits);store('color.prog',prog);}store('color.stats',stats);store('color.time',ptime);}
+function saveNow(){clearTimeout(P.saveT);if(!P.D||!P.meta)return;var id=P.meta.id;done=latest('color.done',done);if(!done[id]){prog=latest('color.prog',prog);prog[id]=b64(P.bits);store('color.prog',prog);}saveStats();saveTime(id);}
+function saveTime(id){var t=latest('color.time',ptime);if(id&&ptime[id]!=null)t[id]=ptime[id];ptime=t;store('color.time',ptime);}
+function saveStats(){var s=latest('color.stats',stats);for(var k in stats)if(typeof stats[k]==='number'&&!(+s[k]>=stats[k]))s[k]=stats[k];stats=s;store('color.stats',stats);}
 // 시간 세기: 1초마다. 다른 창(설명서·결과)이 떠 있거나 화면을 떠나 있거나 60초 넘게 손대지 않으면 멈춘다
 var lastAct=0;function act(){lastAct=Date.now();}
-setInterval(function(){if(!P.open||!P.D||!P.meta||done[P.meta.id]||document.hidden||!$('result').hidden||!$('manualBg').hidden||Date.now()-lastAct>60000)return;var id=P.meta.id;ptime[id]=(ptime[id]||0)+1;if(ptime[id]%15===0)store('color.time',ptime);},1000);
+setInterval(function(){if(!P.open||!P.D||!P.meta||done[P.meta.id]||document.hidden||!$('result').hidden||!$('manualBg').hidden||Date.now()-lastAct>60000)return;var id=P.meta.id;ptime[id]=(ptime[id]||0)+1;if(ptime[id]%15===0)saveTime(id);},1000);
 function snapshot(){   // 고르기 화면에 보일 칠하던 그림(이 폰에만)
   if(!P.art||!P.meta||done[P.meta.id])return;
   try{var s=document.createElement('canvas'),S=240;s.width=s.height=S;var g=s.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,S,S);
@@ -573,7 +580,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&P.op
 
 // 완성
 function complete(){
-  var D=P.D,p=P.meta;done[p.id]=today();store('color.time',ptime);delete prog[p.id];store('color.done',done);store('color.prog',prog);store('color.stats',stats);
+  var D=P.D,p=P.meta;done=latest('color.done',done);done[p.id]=today();var dt=store('color.dt')||{};dt[p.id]=Date.now();store('color.dt',dt);saveTime(p.id);prog=latest('color.prog',prog);delete prog[p.id];store('color.done',done);store('color.prog',prog);saveStats();
   try{localStorage.removeItem('colorsnap.'+p.id);}catch(e){}
   setTimeout(function(){
     if(!P.open||P.D!==D)return;
@@ -599,7 +606,7 @@ $('resBtns').addEventListener('click',function(e){
     nx.sort(function(x,y){return (y.theme===p.theme)-(x.theme===p.theme);});
     if(nx.length)openPaint(nx[0]);else{toast('이 난이도 그림을 다 칠했어요! 내일 새 그림이 와요');showTab('pick');}}
   else if(a==='gallery')showTab('gallery');
-  else if(a==='again'){delete done[id];delete prog[id];delete ptime[id];var rs=store('color.reset')||{};rs[id]=Date.now();store('color.reset',rs);store('color.done',done);store('color.prog',prog);store('color.time',ptime);openPaint(p);}
+  else if(a==='again'){done=latest('color.done',done);prog=latest('color.prog',prog);ptime=latest('color.time',ptime);delete done[id];delete prog[id];delete ptime[id];var rs=store('color.reset')||{};rs[id]=Date.now();store('color.reset',rs);store('color.done',done);store('color.prog',prog);store('color.time',ptime);openPaint(p);}
   else if(a==='close'){if(tab==='gallery')renderGallery();}
 });
 function savePicture(p){
@@ -750,7 +757,12 @@ function renderGallery(){
 }
 $('view-gallery').addEventListener('click',function(e){var b=e.target.closest('.gal button');if(!b)return;unlockAudio();var p=byId[b.dataset.id];if(b.dataset.wip)openPaint(p);else openViewer(p);});
 function openViewer(p){loadPic(p.id).then(function(D){showResult(p,D,false);}).catch(function(){toast('그림을 불러오지 못했어요');});}
-window.addEventListener('storage',function(e){if(/^color\./.test(e.key||'')){prog=store('color.prog')||prog;done=store('color.done')||done;ptime=store('color.time')||ptime;if(tab==='pick')renderPick();if(tab==='gallery')renderGallery();}});
+// 시간·칸 수는 메모리에만 쌓인 것(15초마다 저장)이 있어 큰 쪽을 남긴다
+function reloadMem(){prog=latest('color.prog',prog);done=latest('color.done',done);var k,tm=latest('color.time',{}),st=latest('color.stats',{});
+  for(k in ptime)if(!(+tm[k]>=+ptime[k]))tm[k]=ptime[k];ptime=tm;for(k in stats)if(typeof stats[k]==='number'&&!(+st[k]>=stats[k]))st[k]=stats[k];stats=st;if(tab==='pick')renderPick();if(tab==='gallery')renderGallery();}
+window.addEventListener('storage',function(e){if(/^color\./.test(e.key||''))reloadMem();});
+window.addEventListener('solsolcloud',reloadMem);   // cloud.js 가 서버 기록을 합쳐 넣었을 때
+document.addEventListener('visibilitychange',function(){if(!document.hidden)reloadMem();});   // 잠든 화면은 storage 알림을 놓친다
 
 // ---------- 칭찬·이펙트 ----------
 var YCOL=[['#58B030','#2E9BD6','#F6A019'],['#2E9BD6','#8E5BE8','#FF6B9A'],['#FF6B9A','#F6A019','#8E5BE8','#2E9BD6'],['#E8402F','#F6A019','#58B030','#2E9BD6','#8E5BE8']];
