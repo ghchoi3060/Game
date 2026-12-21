@@ -4,7 +4,7 @@
 // 사진용 규칙(2026-12-18~19): 사진처럼이 아니라 굵은 선 동화책 그림체, 검은 옷·머리도 검게 칠하지 않음(검정은 선과 섞여 큰 칸 하나로 뭉침), 옷 글자·로고 빼기
 const KEEP = 'Keep the same people, animals and objects with the same pose and composition as the photo; leave out strangers and passers-by in the background. ' +
   'Faces must look like the same people, friendly and natural. Plain clothes without any text, letters or logos. ' +
-  '';   // 2026-12-21: 검은 옷도 원래 색대로(칠한 칸에 일러스트가 그대로 보여서 검은 칸이 뭉쳐도 완성 그림은 일러스트 그대로)
+  'Faces have soft, light, gentle shading: smooth bright even skin tone, no deep dark shadows or dark patches on the cheeks, nose, mouth, eyes or chin. ';   // 2026-12-21 사용자 "얼굴 명암이 너무 깊다" → 얼굴만 부드럽게(사용자 통과). 검은 옷은 원래 색대로(칠한 칸에 일러스트가 그대로 보여서 검은 칸이 뭉쳐도 완성 그림은 일러스트 그대로)
 const STYLE3D = 'in a storybook cartoon illustration with bold clean black outlines around every shape, not photorealistic';
 const NOFILL = 'Use only light and medium tones for every facet: no black or near-black fills, no very dark navy; shadows are medium tones. ';
 const T = {
