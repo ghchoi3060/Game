@@ -84,7 +84,8 @@
   - 서버·다른 기기와는 그림마다 at 큰 쪽(cloud.js MERGE.color). at 같으면(예전 기록을 옮긴 at:1 끼리) 합침. 예전 키만 있는 그림은 at:1 기록으로 봄. color.stats 는 큰 쪽.
   - 예전 키는 처음 열 때 한 번 옮김(color.v2). 예전 '다시 칠하기' 한 그림의 옛 완성은 안 옮김.
   - 사진 그림: 받은 뒤엔 다시 받거나 바꾸지 않음. 처리 도구 '완성' 표시(J.done)는 기록이 없을 때만 at:1 로. 그림을 고쳐 올려야 하면 새 요청으로.
-  - 서버 트리거: supabase/color-save-newest.sql(그림마다 at 작은 쪽으로 덮지 못하게, 예전 color_save_keep_done 지움). 사본 Desktop\색칠\SQL\색칠-저장-새방식.sql.
+  - 서버 트리거: supabase/color-save-newest.sql(그림마다 at 작은 쪽으로 덮지 못하게, 예전 color_save_keep_done 지움). 사본 Desktop\색칠\SQL\색칠-저장-새방식.sql. 사용자 실행 2026-12-22, 관리 계정 줄로 시험 통과(오래된 기록으로 덮기·기록 빼고 올리기 모두 막힘, 시험 줄 지움).
+  - 아이폰: 앱을 내렸다 돌아오면 저장소가 잠깐 빈 것처럼 읽힘 → 12.22-11 loadRecs·getRec 은 그림마다 메모리(REC)·저장소 중 나중 것. 그동안의 기록 날아감 대부분이 이것(예전 코드가 빈 기록을 통째로 다시 씀). 12.22-12 가족 사진 완성 한 번 되살림(color.fix1).
   - 시험: test-cloud-merge(14), test-color-migrate(8), test-color-two-tabs, test-color-photo-reload(사파리 뒤로 가기=새로 불러오기), test-cloud-account. 사파리 엔진은 scratchpad 의 Playwright WebKit 으로 확인(이 PC WebKit 은 IndexedDB 에 Blob 을 못 넣어 사진 저장소를 sessionStorage 로 바꿔 시험).
   - 같이 고친 내 버그: 미리보기 크기 줄이며 넣은 설명이 그 줄 뒤 코드를 주석으로 만들어 칠하던 그림 미리보기가 안 저장됐음(12.22-5~8).
 - **같은 날 이어서 찾은 진짜 원인 두 가지(2026-12-22, 사용자가 보낸 저장 상태 캡처·"아래 뒤로가기하면 저장이 안 되고 이미 저장된 게 또 날아감")**:
