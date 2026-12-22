@@ -68,6 +68,16 @@
 `color.prog`(그림별 칠한 칸 비트 base64), `color.done`, `color.time`(칠한 시간 초), `color.last`(난이도·테마), `color.stats`(칠한 칸 수), `color.voice`, `color.music`, `color.seenManual`. 기기에만: `colormark`(칠할 칸 표시 0~3), `colorsnap.*`.
 서버: `../common/cloud.js?v=10` 을 `data-game="color"` 로 불러온다(`OWN` 의 `color: prefix 'color.'`). 미리보기 `colorsnap.*` 는 이름이 `color.` 로 시작하지 않아 서버에 안 올라간다(크기 때문). `color.reset`(다시 칠하기 시각), `color.dt`(완성 시각 ms, 12.21-1~).
 - **사진 그림 완성이 또 사라짐(2026-12-22 아침, 가족 사진 c5386b56 471칸 — 다 칠한 직후 NEW·0% 로 돌아감)**. 원인: 앱이 켜지는 중 내 사진 목록(IndexedDB)을 다 읽기 전에 syncJobs 가 돌아 모든 사진 그림을 "없는 그림"으로 보고 다시 받았고, 받는 사이 목록이 채워져 fetchJob 이 "예전 판을 바꿈"으로 여겨 칠한 기록·완성 기록을 지웠다(added 가 오늘로 바뀌어 NEW). 고침(12.22-1): syncJobs 는 loadMy 끝난 뒤에만, fetchJob 은 서버 done_at 이 같으면(같은 판) 기록을 지우지 않음. 그 그림은 `push <요청> replace 2026-12-22` 로 완성 표시를 되살림.
+- **저장 경로 전체 점검(2026-12-22, 용 fairy-hard-15 거의 다 칠한 기록도 사라짐 → 사용자 "저장하는 부분 전반적으로 확인")**. 12.22-2·3 에서 고침:
+  1. 예전 화면(다른 탭·홈 화면 앱·잠든 화면)의 saveNow 가 자기 P.bits 로 새 기록을 덮음 → 저장소 것과 OR, 연 뒤 '처음부터 다시' 됐으면 안 씀. openPaint 는 latest 로 읽음.
+  2. 화면을 떠날 때·완성 때 2.5초 뒤 올리기가 iOS 백그라운드에서 멈춰 서버에 안 올라감 → visibilitychange(hidden)·pagehide·complete 에서 바로 push.
+  3. 사진 그림 다시 받기(fetchJob)는 pic.json 의 replace 가 있을 때만 기록을 지우고, 지울 땐 color.reset 을 남김(서버의 옛 칸이 새 판에 OR 되지 않게). done_at 없는 요청은 안 받음.
+  4. cloud.js pull 에서 이 폰에 다 써지지 않으면(저장소 가득) 서버에 안 올림, push 는 합친 결과(M)를 올림(덜 든 이 폰 기록으로 서버를 덮지 않게). reloadOnce 를 건너뛰면 notify.
+  5. '다시 칠하기' 한 그림은 칠한 칸 합치기가 영원히 꺼졌음 → color.pt(그림마다 마지막 저장 시각)가 reset 뒤인 쪽만 합침.
+  6. reloadMem 은 저장소와 메모리를 합침(완성 합집합, 칠한 칸 OR), addMy·fetchJob·delMy 는 latest 기준으로 한 그림만 바꿈.
+  7. 갤러리 맨 아래 "저장 상태" 줄: 저장소 크기·큰 키·저장 실패·서버 계정 앞 6자리·마지막 서버 저장 시각·전체 사용량. 저장 실패는 토스트로 알림.
+  - 남은 의심: 아이폰 사파리 탭과 홈 화면 앱은 저장소·로그인이 따로라 서버 계정이 둘이 됨(서로 기록을 못 봄). 저장 상태 줄의 계정 앞 6자리로 확인. 서버 트리거는 아직 완성(done)만 지킴(칠한 칸은 push 합치기에 의존).
+  - 시험: test-color-two-tabs(예전 화면 저장 OR), test-color-photo(같은 판·done_at 만 바뀜 → 완성 유지), test-cloud-merge(color.pt 4개).
 - **완성 기록이 또 사라짐(2026-12-21, 하늘성·큰애 사진 — 낮 1시쯤 완성, 버전은 최신 12.20-1, 기기 옮기기는 모름)**. 그림마다 합치기(12.19-1)가 있어도 사라진 원인 후보와 고침(12.21-1):
   1. **앱이 두 개 열려 있음**(홈 화면 앱·브라우저 탭, 백그라운드에 잠든 예전 화면): 잠든 화면은 `storage` 알림을 놓치고 메모리의 옛 `done`/`prog` 를 통째로 저장해 다른 화면의 완성을 덮어썼다 → 저장할 때 저장소의 지금 기록을 읽어(`latest`) 자기 그림만 바꿔 쓴다(saveNow·complete·다시 칠하기·시간·칸 수), 화면에 돌아오면 메모리를 다시 읽는다(`reloadMem`, 시간·칸 수는 큰 쪽).
   2. **서버 기록은 앱을 켤 때만 합쳤다** → cloud.js 가 화면에 돌아올 때(20초에 한 번까지, 합치는 게임만) 다시 합치고 `solsolcloud` 알림 → `reloadMem`. 올리기 전 합치기로 바뀌어도 알림.
