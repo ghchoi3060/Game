@@ -287,14 +287,17 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-9';
+var VERSION='12.22-10';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
   try{for(var i=localStorage.length-1;i>=0;i--){var x=localStorage.key(i);if(x&&x.indexOf('colorsnap.')===0)localStorage.removeItem(x);}localStorage.setItem(k,JSON.stringify(v));}catch(e2){console.warn('[color] 저장 실패',k,e2&&e2.message);
     // 조용히 넘어가지 않는다(2026-12-22 용·가족 사진 기록이 폰에서 사라짐 — 저장 실패가 의심됨)
     SAVEERR=new Date().toTimeString().slice(0,5)+' '+k+' '+String(e2&&e2.name||e2).slice(0,40);try{toast('⚠️ 저장 공간이 꽉 차서 칠한 기록을 저장하지 못했어요. 갤러리 맨 아래 저장 상태를 캡처해 보내 주세요',9000);}catch(e3){}}return null;}}
-var SAVEERR='',SLOG=[];function slog(m){SLOG.push(new Date().toTimeString().slice(0,8)+' '+m);SLOG=SLOG.slice(-6);}
+var SAVEERR='',SLOG=[];try{SLOG=JSON.parse(localStorage.getItem('colorlog')||'[]');}catch(e){}
+// 폰에서 생긴 일을 새로 열어도 남게(colorlog: 이 폰에만, 서버에 안 올림). 갤러리 맨 아래 저장 상태 줄에 보인다(2026-12-22 아이폰에서만 생기는 문제 찾기)
+function slog(m){SLOG.push(new Date().toTimeString().slice(0,8)+' '+m);SLOG=SLOG.slice(-10);try{localStorage.setItem('colorlog',JSON.stringify(SLOG));}catch(e){}}
+slog('열림 '+(document.referrer?'from '+document.referrer.split('/').slice(-2).join('/'):'')+(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]?' '+performance.getEntriesByType('navigation')[0].type:''));
 // 완성·칠한 기록은 메모리 것을 통째로 쓰지 않고, 저장소의 지금 기록을 읽어 이 그림만 바꿔 쓴다(2026-12-21 하늘성·큰애 사진 완성이 또 사라짐:
 // 앱이 두 개 열려 있거나 백그라운드에 남은 예전 화면이 옛 기록을 들고 있다가 저장하면 다른 화면의 완성 기록을 덮어씀)
 function reduced(){return matchMedia('(prefers-reduced-motion: reduce)').matches;}
@@ -415,7 +418,10 @@ function loadPic(id){
     var d=g.getImageData(0,0,w,h).data,N=w*h,n=J.r.length,ids=new Uint16Array(N);
     for(var i=0;i<N;i++){var v=d[i*4]|(d[i*4+1]<<8);if(v>n)v=0;ids[i]=v;}
     var D=buildD(id,J,ids,line);
-    if(a[3]){var ac=document.createElement('canvas');ac.width=w;ac.height=h;var ag=ac.getContext('2d',{willReadFrequently:true});ag.drawImage(a[3],0,0,w,h);D.photo=ag.getImageData(0,0,w,h).data;}
+    if(a[3]){var ac=document.createElement('canvas');ac.width=w;ac.height=h;var ag=ac.getContext('2d',{willReadFrequently:true});ag.drawImage(a[3],0,0,w,h);D.photo=ag.getImageData(0,0,w,h).data;
+      var sr=0,sg=0,sb=0,sn=0,sa=0;for(var q=0;q<D.photo.length;q+=4*997){sr+=D.photo[q];sg+=D.photo[q+1];sb+=D.photo[q+2];sa+=D.photo[q+3];sn++;}
+      slog('일러스트 '+a[3].naturalWidth+'x'+a[3].naturalHeight+'→'+w+'x'+h+' 평균 '+Math.round(sr/sn)+','+Math.round(sg/sn)+','+Math.round(sb/sn)+' 투명도 '+Math.round(sa/sn));}
+    else if(my)slog('일러스트 없음 '+id+' uArt '+!!mp.uArt);
     return D;
   });
 }
@@ -609,8 +615,9 @@ function snapshot(){   // 고르기 화면에 보일 칠하던 그림(이 폰에
     P.sel=keep;D.paint.forEach(function(r){if(D.r[r-1][0]===keep&&!has(r))repaintRegion(r);});
     localStorage.setItem('colorsnap.'+P.meta.id,s.toDataURL('image/jpeg',.7));}catch(e){}
 }
-document.addEventListener('visibilitychange',function(){if(document.hidden){if(P.open){saveNow();snapshot();}pushNow();}});
-window.addEventListener('pagehide',function(){if(P.open)saveNow();pushNow();});
+document.addEventListener('visibilitychange',function(){if(document.hidden){slog('내림 '+(P.open?'칠하는 중 '+(P.unsaved?'저장할 것 있음':'변경 없음'):''));if(P.open){saveNow();snapshot();}pushNow();}});
+window.addEventListener('pagehide',function(e){slog('나감 persisted='+!!(e&&e.persisted)+(P.open?' 칠하는 중 '+(P.unsaved?'저장할 것 있음':'변경 없음'):''));if(P.open)saveNow();pushNow();});
+window.addEventListener('pageshow',function(e){if(e&&e.persisted)slog('돌아옴(그대로 복원)');});
 
 // 완성
 function complete(){
