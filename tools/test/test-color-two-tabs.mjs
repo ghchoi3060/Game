@@ -54,5 +54,13 @@ await tap(`__C.P.D.r[${rr - 1}]`); await sleep(300);
 ok(!(await p.ev(`(function(){var t=atob((__C.rec('${id2}')||{}).b||'');return (t.charCodeAt(${rr}>>3)>>(${rr}&7))&1;})()`)), '칠하는 중에는 아직 저장 안 함');
 await p.ev(`document.getElementById('backBtn').click();1`); await sleep(300);
 ok(await p.ev(`(function(){var t=atob((__C.rec('${id2}')||{}).b||'');return (t.charCodeAt(${rr}>>3)>>(${rr}&7))&1;})()`) === 1, '뒤로 나갈 때 저장됨(이 화면 칸 포함)');
+// 아이폰: 돌아올 때 저장소가 잠깐 빈 것처럼 읽혀도 화면 기록을 버리지 않는다(2026-12-22)
+const doneN = await p.ev(`Object.keys(__C.done()).length`);
+await p.ev(`(function(){var g=Storage.prototype.getItem,k=Storage.prototype.key,L=Object.getOwnPropertyDescriptor(Storage.prototype,'length');
+  Storage.prototype.getItem=function(x){return /^color\\.p\\./.test(x)?null:g.call(this,x);};Storage.prototype.key=function(){return null;};Object.defineProperty(Storage.prototype,'length',{get:function(){return 0;},configurable:true});
+  document.dispatchEvent(new Event('visibilitychange'));
+  Storage.prototype.getItem=g;Storage.prototype.key=k;Object.defineProperty(Storage.prototype,'length',L);return 1;})()`);
+ok(await p.ev(`Object.keys(__C.done()).length`) === doneN && doneN > 0, '저장소가 잠깐 비어 보여도 완성 기록 그대로 ' + doneN);
+ok(/안 읽힌 기록/.test(await p.ev(`localStorage.getItem('colorlog')`)), '그런 일이 저장 상태 기록에 남음');
 await b.close(); server.close();
 console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);

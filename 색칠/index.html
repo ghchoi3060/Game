@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-10';
+var VERSION='12.22-11';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -324,12 +324,18 @@ function maxOf(lv){return Infinity;}
 // prog·done·ptime 은 이 기록에서 만든 화면용 사본이다(직접 저장하지 않는다). color.stats(칠한 칸 수 합계)는 큰 쪽.
 // 예전 키(color.prog·done·time·reset·dt·pt·replaced)는 처음 한 번 옮기고(color.v2) 더는 쓰지 않는다.
 // 그림판 미리보기(colorsnap.<그림>)는 이 폰에만(서버에 안 올림). color.last = {lv, th}, color.voice, color.music
-var PK='color.p.',prog={},done={},ptime={};
+var PK='color.p.',prog={},done={},ptime={},REC={};
 var last=store('color.last')||{lv:'easy',th:'all'};
 function readRec(id){var r=store(PK+id);return r&&typeof r==='object'?r:null;}
+// 저장소와 메모리 중 나중 것(저장소가 잠깐 비어 보여도 메모리 것으로)
+function getRec(id){var r=readRec(id),m=REC[id];if(!r)return m||null;if(m&&(+m.at||0)>(+r.at||0))return m;REC[id]=r;return r;}
 function setMem(id,r){var ok=r&&!r.x;if(ok&&r.b)prog[id]=r.b;else delete prog[id];if(ok&&r.d)done[id]=r.d;else delete done[id];if(ok&&r.t)ptime[id]=r.t;else delete ptime[id];}
-function writeRec(id,r){r.at=Date.now();setMem(id,r);store(PK+id,r);}
-function loadRecs(){prog={};done={};ptime={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(PK)===0){var id=k.slice(PK.length);setMem(id,readRec(id));}}}catch(e){}}
+function writeRec(id,r){r.at=Date.now();REC[id]=r;setMem(id,r);store(PK+id,r);}
+// 저장소를 다시 읽을 때 기록이 줄어들면 받아들이지 않는다: 그림마다 메모리(REC)와 저장소 중 나중에 저장된(at 큰) 쪽, 저장소에 없는 그림은 메모리 것 그대로.
+// 2026-12-22 아이폰: 앱을 내렸다 돌아오면 저장소가 잠깐 빈 것처럼 읽혀 화면이 0% 가 되고(새로고침하면 돌아옴), 예전 코드는 그 빈 기록을 통째로 다시 써서 기록이 실제로 날아갔다
+function loadRecs(){var got=0,keep=0,id,k,r;try{for(var i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(PK)===0){id=k.slice(PK.length);r=readRec(id);if(!r)continue;got++;if(!REC[id]||(+r.at||0)>=(+REC[id].at||0))REC[id]=r;}}}catch(e){slog('저장소 읽기 오류 '+(e&&e.name));}
+  prog={};done={};ptime={};for(id in REC){setMem(id,REC[id]);if(!localStorage.getItem(PK+id))keep++;}
+  if(keep)slog('저장소에서 안 읽힌 기록 '+keep+'개(읽힌 것 '+got+'개) → 메모리 것 유지');}
 (function migrate(){if(store('color.v2'))return;var op=store('color.prog')||{},od=store('color.done')||{},ot=store('color.time')||{},rs=store('color.reset')||{},dt=store('color.dt')||{},ids={},k;
   for(k in op)ids[k]=1;for(k in od)ids[k]=1;for(k in ot)ids[k]=1;
   // at:1 = 옮긴 예전 기록(어느 기기에서 새로 저장한 기록이든 그쪽이 이기고, 옮긴 것끼리는 합침)
@@ -465,7 +471,7 @@ function openPaint(p){
   setProgress(0,p.n);
   loadPic(p.id).then(function(D){
     if(P.meta!==p)return;
-    var rec0=readRec(p.id);setMem(p.id,rec0);P.unsaved=false;P.D=D;P.bits=unb64(rec0&&!rec0.x&&!rec0.d?rec0.b:'',D.n+1);
+    var rec0=getRec(p.id);setMem(p.id,rec0);P.unsaved=false;P.D=D;P.bits=unb64(rec0&&!rec0.x&&!rec0.d?rec0.b:'',D.n+1);
     P.left=new Int32Array(D.pal.length);D.paint.forEach(function(r){if(!has(r))P.left[D.r[r-1][0]]++;});
     P.art=document.createElement('canvas');P.art.width=D.w;P.art.height=D.h;P.artG=P.art.getContext('2d');P.img=P.artG.createImageData(D.w,D.h);
     P.sel=firstLeft(0);tintCache={};act();
@@ -595,7 +601,7 @@ function splash(sx,sy,col){
 // 칠하는 동안은 30초에 한 번만. 뒤로 나갈 때·앱을 내릴 때·완성 때는 바로(saveNow)
 function queueSave(){P.unsaved=true;if(!P.saveT)P.saveT=setTimeout(saveNow,30000);}
 function saveNow(){clearTimeout(P.saveT);P.saveT=0;if(!P.D||!P.meta)return;var id=P.meta.id;saveStats();
-  if(!P.unsaved)return;var cur=readRec(id);
+  if(!P.unsaved)return;var cur=getRec(id);
   if(cur&&!cur.x&&cur.d){P.unsaved=false;slog('완성된 그림이라 안 씀 '+id);return;}   // 다른 화면·기기에서 이미 완성
   var cnt=0;for(var i=0;i<P.bits.length;i++){var v=P.bits[i];while(v){cnt+=v&1;v>>=1;}}
   writeRec(id,{b:b64(P.bits),d:'',t:ptime[id]||0});P.unsaved=false;
@@ -917,7 +923,7 @@ function cloudC(){var C=window.SolsolCloud,cfg=window.SOLSOL_SUPABASE||{};if(!C|
 function addMy(rec){var p={id:rec.id,job:rec.job,doneAt:rec.doneAt,theme:'my',lv:rec.lv,n:rec.n,c:rec.J.pal.length,added:rec.added,my:true,J:rec.J,ids:rec.ids,
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null,uArt:rec.art?URL.createObjectURL(rec.art):null};
   // 처리 도구가 '완성' 표시를 붙인 그림: 이 그림 기록이 하나도 없을 때만, 가장 오래된 기록(at:1)으로(어디서든 새로 저장한 기록이 이김)
-  if(rec.J&&rec.J.done&&!readRec(p.id)){var r1={b:'',d:rec.J.done,t:0,at:1};store(PK+p.id,r1);setMem(p.id,r1);}
+  if(rec.J&&rec.J.done&&!getRec(p.id)){var r1={b:'',d:rec.J.done,t:0,at:1};REC[p.id]=r1;store(PK+p.id,r1);setMem(p.id,r1);}
   MY.push(p);byId[p.id]=p;return p;}
 var myReady=null;   // 내 사진 목록을 다 읽기 전에 syncJobs 가 돌면 모든 그림을 '없는 그림'으로 보고 다시 받았다(2026-12-22)
 function loadMy(){if(!myReady)myReady=loadMy0();return myReady;}
