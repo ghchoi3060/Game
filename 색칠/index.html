@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.21-2';
+var VERSION='12.22-1';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -874,14 +874,17 @@ function addMy(rec){var p={id:rec.id,job:rec.job,doneAt:rec.doneAt,theme:'my',lv
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null,uArt:rec.art?URL.createObjectURL(rec.art):null};
   if(rec.J&&rec.J.done&&!done[p.id]&&!prog[p.id]){done[p.id]=rec.J.done;store('color.done',done);}   // '완성' 표시 그림(앱이 먼저 받아 둔 경우도)
   MY.push(p);byId[p.id]=p;return p;}
-function loadMy(){if(!window.COLOR_PHOTO||!window.indexedDB)return Promise.resolve();
+var myReady=null;   // 내 사진 목록을 다 읽기 전에 syncJobs 가 돌면 모든 그림을 '없는 그림'으로 보고 다시 받았다(2026-12-22)
+function loadMy(){if(!myReady)myReady=loadMy0();return myReady;}
+function loadMy0(){if(!window.COLOR_PHOTO||!window.indexedDB)return Promise.resolve();
   return COLOR_PHOTO.all().then(function(a){MY=[];(a||[]).sort(function(x,y){return x.id.localeCompare(y.id,'en',{numeric:true});}).forEach(addMy);}).catch(function(){});}
 function dl(c,path){return c.storage.from('color-photos').download(path).then(function(r){if(r.error)throw r.error;return r.data;});}
 function fetchJob(c,j){
   return Promise.all([dl(c,j.id+'/pic.json').then(function(b){return b.text();}),dl(c,j.id+'/map.png'),dl(c,j.id+'/line.webp').catch(function(){return null;}),dl(c,j.id+'/done.webp'),dl(c,j.id+'/blank.webp'),dl(c,j.id+'/art.webp').catch(function(){return null;})]).then(function(a){
     var J=JSON.parse(a[0]),rec={id:'my-'+j.lv+'-'+Date.parse(j.created_at),doneAt:j.done_at||'',job:j.id,lv:j.lv,n:J.r.filter(function(e){return !e[4];}).length,added:today(),J:J,map:a[1],line:a[2],tDone:a[3],tBlank:a[4],art:a[5]};
     // 다시 만든 그림(처리 도구가 고쳐 올림)이면 예전 것을 바꾸고 칠한 기록도 지운다(칸이 달라짐)
-    var old=MY.filter(function(p){return p.id===rec.id;})[0];
+    // 같은 판(서버 done_at 같음)을 또 받은 것이면 기록은 그대로(2026-12-22 앱이 켜지는 중에 다시 받아 다 칠한 그림이 날아감)
+    var old=MY.filter(function(p){return p.id===rec.id;})[0];if(old&&old.doneAt===rec.doneAt){rec.added=old.added||rec.added;old=null;MY=MY.filter(function(p){return p.id!==rec.id;});}
     return COLOR_PHOTO.put(rec).then(function(){if(old){MY=MY.filter(function(p){return p!==old;});delete cache[rec.id];delete prog[rec.id];delete done[rec.id];delete ptime[rec.id];
       store('color.prog',prog);store('color.done',done);store('color.time',ptime);try{localStorage.removeItem('colorsnap.'+rec.id);}catch(e){}}if(J.done&&!done[rec.id]){done[rec.id]=J.done;store('color.done',done);}   // 처리 도구가 '완성' 표시를 붙인 그림(날아간 완성 기록 되살리기)
       addMy(rec);});});
@@ -890,7 +893,7 @@ function fetchJob(c,j){
 var syncing=null;
 function syncJobs(){
   if(syncing)return syncing;
-  syncing=cloudC().then(function(c){c.from('color_photo_status').select('locked_until').maybeSingle().then(function(r){var u=r&&r.data&&r.data.locked_until;LOCKED=!!u&&Date.parse(u)>Date.now();if(tab==='pick'&&last.th==='my')renderPick();},function(){});
+  syncing=loadMy().then(cloudC).then(function(c){c.from('color_photo_status').select('locked_until').maybeSingle().then(function(r){var u=r&&r.data&&r.data.locked_until;LOCKED=!!u&&Date.parse(u)>Date.now();if(tab==='pick'&&last.th==='my')renderPick();},function(){});
     return c.from('color_photo_jobs').select('id,lv,status,note,created_at,done_at').order('created_at').then(function(r){if(r.error)throw r.error;
     // 다시 만든 그림은 바꿔 받되, 이미 다 칠한 그림은 그대로 둔다(사용자 2026-12-18 완성본 유지)
     JOBS=r.data||[];var have={},at={};MY.forEach(function(p){if(p.job){have[p.job]=done[p.id]?'keep':(p.doneAt||'?');at[p.job]=p.doneAt||'';}});
