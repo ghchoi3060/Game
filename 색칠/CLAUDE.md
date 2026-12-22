@@ -67,6 +67,7 @@
 
 `color.prog`(그림별 칠한 칸 비트 base64), `color.done`, `color.time`(칠한 시간 초), `color.last`(난이도·테마), `color.stats`(칠한 칸 수), `color.voice`, `color.music`, `color.seenManual`. 기기에만: `colormark`(칠할 칸 표시 0~3), `colorsnap.*`.
 서버: `../common/cloud.js?v=10` 을 `data-game="color"` 로 불러온다(`OWN` 의 `color: prefix 'color.'`). 미리보기 `colorsnap.*` 는 이름이 `color.` 로 시작하지 않아 서버에 안 올라간다(크기 때문). `color.reset`(다시 칠하기 시각), `color.dt`(완성 시각 ms, 12.21-1~).
+- **사진 그림 완성이 또 사라짐(2026-12-22 아침, 가족 사진 c5386b56 471칸 — 다 칠한 직후 NEW·0% 로 돌아감)**. 원인: 앱이 켜지는 중 내 사진 목록(IndexedDB)을 다 읽기 전에 syncJobs 가 돌아 모든 사진 그림을 "없는 그림"으로 보고 다시 받았고, 받는 사이 목록이 채워져 fetchJob 이 "예전 판을 바꿈"으로 여겨 칠한 기록·완성 기록을 지웠다(added 가 오늘로 바뀌어 NEW). 고침(12.22-1): syncJobs 는 loadMy 끝난 뒤에만, fetchJob 은 서버 done_at 이 같으면(같은 판) 기록을 지우지 않음. 그 그림은 `push <요청> replace 2026-12-22` 로 완성 표시를 되살림.
 - **완성 기록이 또 사라짐(2026-12-21, 하늘성·큰애 사진 — 낮 1시쯤 완성, 버전은 최신 12.20-1, 기기 옮기기는 모름)**. 그림마다 합치기(12.19-1)가 있어도 사라진 원인 후보와 고침(12.21-1):
   1. **앱이 두 개 열려 있음**(홈 화면 앱·브라우저 탭, 백그라운드에 잠든 예전 화면): 잠든 화면은 `storage` 알림을 놓치고 메모리의 옛 `done`/`prog` 를 통째로 저장해 다른 화면의 완성을 덮어썼다 → 저장할 때 저장소의 지금 기록을 읽어(`latest`) 자기 그림만 바꿔 쓴다(saveNow·complete·다시 칠하기·시간·칸 수), 화면에 돌아오면 메모리를 다시 읽는다(`reloadMem`, 시간·칸 수는 큰 쪽).
   2. **서버 기록은 앱을 켤 때만 합쳤다** → cloud.js 가 화면에 돌아올 때(20초에 한 번까지, 합치는 게임만) 다시 합치고 `solsolcloud` 알림 → `reloadMem`. 올리기 전 합치기로 바뀌어도 알림.
