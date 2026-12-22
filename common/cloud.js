@@ -74,11 +74,14 @@
       // color.dt = 완성한 시각(ms, 2026-12-21~). 있으면 '다시 칠하기' 시각과 정확히 비교(같은 날 다시 칠해 완성한 것도 남김)
       var dt={};[pj(L['color.dt'])||{},pj(R['color.dt'])||{}].forEach(function(m){for(k in m)dt[k]=Math.max(dt[k]||0,+m[k]||0);});
       var stale=function(k,d,strict){if(!rs[k])return false;if(dt[k])return dt[k]<rs[k];return strict?String(d)<day(rs[k]):String(d)<=day(rs[k]);};
+      // color.pt = 그림마다 마지막으로 칠해 저장한 시각(2026-12-22~). '다시 칠하기' 뒤에 칠한 쪽 것만 합친다(전엔 다시 칠하기 한 그림은 영원히 이 폰 것만 남김)
+      var Lpt=pj(L['color.pt'])||{},Rpt=pj(R['color.pt'])||{},pt={};[Lpt,Rpt].forEach(function(m){for(k in m)pt[k]=Math.max(pt[k]||0,+m[k]||0);});
+      var fresh=function(k,t){return !rs[k]||(+t[k]||0)>rs[k];};
       var done={},prog={},time={},stats={};
       for(k in Ld)if(!stale(k,Ld[k],true))done[k]=Ld[k];
       for(k in Rd)if(!(k in done)&&!stale(k,Rd[k],false))done[k]=Rd[k];
       for(k in Lp)if(!done[k])prog[k]=Lp[k];
-      for(k in Rp)if(!done[k])prog[k]=prog[k]&&!rs[k]?orB64(prog[k],Rp[k]):(prog[k]||Rp[k]);
+      for(k in Rp)if(!done[k]&&fresh(k,Rpt))prog[k]=prog[k]&&fresh(k,Lpt)?orB64(prog[k],Rp[k]):(prog[k]||Rp[k]);
       for(k in Lt)time[k]=Lt[k];
       for(k in Rt)if(!(k in time)||(!rs[k]&&+Rt[k]>+time[k]))time[k]=Rt[k];
       for(k in Ls)stats[k]=Ls[k];
@@ -86,6 +89,7 @@
       o['color.done']=JSON.stringify(done);o['color.prog']=JSON.stringify(prog);o['color.time']=JSON.stringify(time);o['color.stats']=JSON.stringify(stats);
       if(Object.keys(rs).length)o['color.reset']=JSON.stringify(rs);
       if(Object.keys(dt).length)o['color.dt']=JSON.stringify(dt);
+      if(Object.keys(pt).length)o['color.pt']=JSON.stringify(pt);
       return o;
     }
   }[GAME];
@@ -100,8 +104,8 @@
   // 서버 데이터로 바꿨으면 화면을 한 번만 새로 그린다(무한 새로고침 방지)
   function reloadOnce(){
     var flag='cloud.reloaded.'+GAME;
-    try{if(sessionStorage.getItem(flag))return;sessionStorage.setItem(flag,'1');}catch(e){return;}
-    location.reload();
+    try{if(sessionStorage.getItem(flag))return false;sessionStorage.setItem(flag,'1');}catch(e){return false;}
+    location.reload();return true;
   }
 
   // ---------- 연결 ----------
@@ -141,8 +145,10 @@
       if(!row)return push();
       var L=collect(),before=JSON.stringify(L),M=combine(L,row.data||{},remote>local+1000);
       apply(M);if(remote>local)lsSet(TS,String(remote));
-      if(JSON.stringify(collect())!==before){if(live)notify();else reloadOnce();}
-      if(JSON.stringify(M)!==JSON.stringify(row.data||{}))return push(true);
+      var now=collect(),bad=Object.keys(M).some(function(k){return owned(k)&&typeof M[k]==='string'&&now[k]!==M[k];});
+      if(bad){lastErr='이 기기에 저장 공간이 부족해 서버 기록을 다 받지 못함';console.warn('[cloud]',lastErr);}
+      if(JSON.stringify(now)!==before){if(live||!reloadOnce())notify();}
+      if(!bad&&JSON.stringify(M)!==JSON.stringify(row.data||{}))return push(true);
     });
   }
   // 올리기 전에 서버 것을 읽어 합친다(다른 기기에서 완성한 그림을 덮어쓰지 않게). 합친 결과는 이 폰에도 넣지만 화면은 다음에 열 때 반영
@@ -150,9 +156,11 @@
     clearTimeout(pushTimer);pushTimer=0;
     if(!client||!user)return Promise.resolve();
     var pre=!MERGE||merged?Promise.resolve():client.from('saves').select('data').eq('game',GAME).maybeSingle().then(function(r){
-      if(r.error||!r.data)return;var before=JSON.stringify(collect()),M=combine(collect(),r.data.data||{},false);apply(M);if(JSON.stringify(collect())!==before)notify();});
-    return pre.then(function(){var ts=+(lsGet(TS)||Date.now());
-    return client.from('saves').upsert({user_id:user.id,game:GAME,data:collect(),updated_at:new Date(ts).toISOString()})
+      if(r.error||!r.data)return;var before=JSON.stringify(collect()),M=combine(collect(),r.data.data||{},false);apply(M);if(JSON.stringify(collect())!==before)notify();
+      // 이 폰에 다 써지지 않았어도(저장소 가득) 서버에는 합친 것을 올린다 — 이 폰의 덜 든 기록으로 서버를 덮지 않게(2026-12-22)
+      var d={},k;for(k in M)if(owned(k)&&typeof M[k]==='string')d[k]=M[k];return d;});
+    return pre.then(function(d){var ts=+(lsGet(TS)||Date.now());
+    return client.from('saves').upsert({user_id:user.id,game:GAME,data:d||collect(),updated_at:new Date(ts).toISOString()})
       .then(function(r){if(r.error){lastErr=String(r.error.message).slice(0,80);console.warn('[cloud] 저장 실패',r.error.message);}else{pushAt=new Date().toTimeString().slice(0,5);lastErr='';}},function(e){lastErr=String(e&&e.message||e).slice(0,80);});});
   }
 

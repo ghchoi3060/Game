@@ -39,4 +39,13 @@ ok(P(combine(B3, A5, true), 'color.done').sky === '2026-12-21', '같은 날 다�
 ok(P(combine(A5, B3, false), 'color.done').sky === '2026-12-21', '같은 날 다시 칠해 완성: 이 폰 쪽 완성 남음');
 const B4 = { 'color.done': J({ sky: '2026-12-21' }), 'color.dt': J({ sky: Date.parse('2026-12-21T11:00:00') }) };
 ok(!P(combine({ 'color.reset': J({ sky: t3 }) }, B4, true), 'color.done').sky, '다시 칠하기 전 완성(같은 날)은 안 살아남');
+// 다시 칠하기 뒤에 칠한 칸(color.pt 가 reset 뒤)은 두 기기 것을 OR, 그 전 칸은 버림(2026-12-22)
+const r6 = Date.parse('2026-12-22T08:00:00');
+const A6 = { 'color.prog': J({ dr: b64(1) }), 'color.reset': J({ dr: r6 }), 'color.pt': J({ dr: r6 + 1000 }) };
+const B6 = { 'color.prog': J({ dr: b64(2) }), 'color.reset': J({ dr: r6 }), 'color.pt': J({ dr: r6 + 2000 }) };
+ok(Buffer.from(P(combine(A6, B6, false), 'color.prog').dr, 'base64')[0] === 3, '다시 칠하기 뒤 두 기기에서 칠한 칸 합침');
+const B7 = { 'color.prog': J({ dr: b64(2) }), 'color.pt': J({ dr: r6 - 1000 }) };
+ok(Buffer.from(P(combine(A6, B7, true), 'color.prog').dr, 'base64')[0] === 1, '다시 칠하기 전 서버 칸은 안 섞임');
+ok(!P(combine({ 'color.reset': J({ dr: r6 }) }, B7, true), 'color.prog').dr, '다시 칠하기 뒤 예전 칸이 되살아나지 않음');
+ok(P(combine(A6, B6, false), 'color.pt').dr === r6 + 2000, '칠한 시각은 큰 쪽');
 console.log(bad ? bad + '개 실패' : '모두 통과'); process.exit(bad ? 1 : 0);

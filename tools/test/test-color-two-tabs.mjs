@@ -41,5 +41,18 @@ await p.ev(`(function(){var d=JSON.parse(localStorage.getItem('color.done')||'{}
 const again = await p.ev(`(function(){var b=[].find.call(document.querySelectorAll('#result button'),function(x){return x.dataset.a==='again';});if(b){b.click();return 1;}return 0;})()`);
 if (again) { await sleep(500); const s2 = await p.ev(`JSON.parse(localStorage.getItem('color.done')||'{}')`); ok(!s2[id] && s2['sea-easy-11'] && s2[SKY], '처음부터 다시: 이 그림만 지우고 다른 완성은 남음'); }
 else console.log('(완성 창에 처음부터 다시 버튼이 없어 건너뜀)');
+// 예전 화면이 저장해도 다른 화면에서 더 칠한 칸은 남는다(2026-12-22 용 그림 칠한 기록이 사라짐)
+const id2 = index.pics.filter((q) => q.lv === 'easy' && q.id !== id).sort((a, b) => a.n - b.n)[0].id;
+await p.ev(`document.getElementById('result').hidden=true;__C.open('${id2}');1`);
+ok(await until(() => p.ev(`__C.P.D&&__C.P.D.id==='${id2}'&&document.getElementById('loading').hidden?1:0`), 15000, 200), '두 번째 그림 열림 ' + id2);
+const c0 = await p.ev(`+document.querySelector('.sw').dataset.c`);
+await p.ev(`document.querySelector('.sw[data-c="${c0}"]').click();1`);
+const rA = await p.ev(`__C.P.D.paint.filter(function(r){return __C.P.D.r[r-1][0]===${c0};})`);
+await tap(`__C.P.D.r[${rA[0] - 1}]`); await sleep(1000);
+// 다른 화면이 같은 그림의 다른 칸(${rA[1]})을 칠해 저장
+await p.ev(`(function(){var pr=JSON.parse(localStorage.getItem('color.prog')||'{}'),r=${rA[1] || rA[0]},t=atob(pr['${id2}']||''),a=[];for(var i=0;i<=(r>>3);i++)a[i]=t.charCodeAt(i)||0;a[r>>3]|=1<<(r&7);pr['${id2}']=btoa(String.fromCharCode.apply(null,a));localStorage.setItem('color.prog',JSON.stringify(pr));return 1;})()`);
+await p.ev(`__C.saveNow();1`);
+const both = await p.ev(`(function(){var t=atob(JSON.parse(localStorage.getItem('color.prog'))['${id2}']),h=function(r){return (t.charCodeAt(r>>3)>>(r&7))&1;};return h(${rA[0]})+h(${rA[1] || rA[0]});})()`);
+ok(both === 2, '이 화면 칸과 다른 화면 칸 둘 다 저장됨');
 await b.close(); server.close();
 console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);

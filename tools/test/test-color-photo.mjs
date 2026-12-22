@@ -14,7 +14,7 @@ await p.ev(`localStorage.clear();localStorage.setItem('color.seenManual','true')
 await sleep(1500);
 ok(await p.ev(`!!document.querySelector('.pcard.add:not([data-wait])')`), '"사진 보내기" 카드');
 // 가짜 서버: 기다리는 요청 1, 다 된 요청 1(파일은 photo-work/test/out)
-const fake = `(function(){var J=[{id:'w1',lv:'normal',status:'wait',created_at:'2026-12-18T01:00:00Z'},{id:'d1',lv:'normal',status:'done',created_at:'2026-12-18T02:00:00Z'}];
+const fake = `(function(){var J=[{id:'w1',lv:'normal',status:'wait',created_at:'2026-12-18T01:00:00Z'},{id:'d1',lv:'normal',status:'done',created_at:'2026-12-18T02:00:00Z',done_at:'2026-12-18T02:10:00Z'}];
   var q={select:function(){return q;},order:function(){return Promise.resolve({data:J,error:null});},maybeSingle:function(){return Promise.resolve({data:{locked_until:window.__lock||null},error:null});}};
   return {from:function(){return q;},storage:{from:function(){return {download:function(path){var f=path.split('/')[1];
     return fetch('/tools/coloring/photo-work/${process.env.PHOTO_DIR || 'test'}/out/'+f).then(function(r){if(!r.ok)return {data:null,error:{message:'404'}};return r.blob().then(function(b){return {data:b,error:null};});});}};}}};})()`;
@@ -62,6 +62,13 @@ ok(await p.ev(`!!document.querySelector('.gal button[data-id="${id}"]')`), '갤�
 // 새로고침(서버 없음) 뒤에도 이 폰에 남음, 서버로 올라가는 color.* 에 그림 데이터 없음
 await p.ev(`location.reload();1`); await sleep(2000);
 ok(await p.ev(`document.querySelectorAll('.pcard[data-id^="my-"]').length`) === 1, '새로고침 뒤에도 남음(인터넷 없이)');
+ok(await p.ev(`!!__C.done()['${id}']`), '새로고침 뒤 완성 기록 남음');
+await p.ev(`window.__fake=${fake};1`);
+await p.ev(`__MY.fetchJob(window.__fake,{id:'d1',lv:'normal',status:'done',created_at:'2026-12-18T02:00:00Z',done_at:'2026-12-18T02:10:00Z'}).then(function(){return 1;})`);
+ok(await p.ev(`!!__C.done()['${id}']&&!!JSON.parse(localStorage.getItem('color.done'))['${id}']`), '같은 판을 다시 받아도 완성 기록 남음(2026-12-22)');
+await p.ev(`__MY.fetchJob(window.__fake,{id:'d1',lv:'normal',status:'done',created_at:'2026-12-18T02:00:00Z',done_at:'2026-12-22T00:00:00Z'}).then(function(){return 1;})`);
+ok(await p.ev(`!!JSON.parse(localStorage.getItem('color.done'))['${id}']`), "'바꾸기' 표시 없이 done_at 만 바뀌어도 완성 기록 남음");
+ok(await p.ev(`__MY.my().length`) === 1, '사진 그림 하나만(중복 없음)');
 const ls = await p.ev(`(function(){var t=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^color\\./.test(k))t+=(localStorage.getItem(k)||'').length;}return t;})()`);
 ok(ls < 20000, '서버로 가는 color.* ' + ls + '자');
 const errs = p.logs.filter((l) => /^(error|EXC)/.test(l) && !/supabase|cloud|photo/.test(l));
