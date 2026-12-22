@@ -282,12 +282,12 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script src="../common/sound-map.js?v=3"></script>
 <script src="voice-map.js?v=1"></script>
 <script src="../common/sound.js?v=4"></script>
-<script src="../common/cloud.js?v=12" data-game="color"></script>
+<script src="../common/cloud.js?v=13" data-game="color"></script>
 <script src="photo.js?v=3"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-3';
+var VERSION='12.22-5';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -312,7 +312,8 @@ var LEVELS=[['easy','초급','6~7살'],['normal','중급','10~12살'],['adv','�
 var LVNAME={easy:'초급',normal:'중급',adv:'고급',hard:'어른'};
 var THEMES=[['animal','🐶','동물'],['sea','🐠','바다'],['dino','🦕','공룡'],['space','🚀','우주'],['car','🚗','탈것'],['sweet','🍰','디저트'],['flower','🌸','꽃·정원'],['fairy','🧚','판타지'],['mandala','🔶','만다라']];
 var THNAME={my:'📷 내 사진'};THEMES.forEach(function(t){THNAME[t[0]]=t[1]+' '+t[2];});
-var MAX_PER_LV={easy:40,normal:40,adv:40,hard:30};function maxOf(lv){return MAX_PER_LV[lv]||30;}
+// 난이도별 장수 상한은 없앰(2026-12-22 사용자 "상한 없애서 다 보이게" — 새로 넣은 그림이 전체 목록에서 빠졌음)
+function maxOf(lv){return Infinity;}
 
 // ---------- 저장 ----------
 // color.prog = {그림: 칠한 칸 비트(base64)}, color.done = {그림: 완성 날짜}, color.last = {lv, th}, color.voice, color.music
@@ -339,7 +340,7 @@ function loadIndex(){
 // 내 사진(이 폰에만): MY. 'my' 테마에서만 보이고 난이도 최대 장수와 상관없다
 var MY=[];function allPics(){return INDEX.concat(MY);}
 function thumbOf(p,doneImg){return p.my?(doneImg?p.uDone:p.uBlank):'pics/'+p.id+(doneImg?'.webp':'-l.webp');}
-function picsOf(lv,th){if(th==='my')return MY.filter(function(p){return p.lv===lv;});var a=INDEX.filter(function(p){return p.lv===lv&&(th==='all'||p.theme===th);});return a.slice(0,maxOf(lv));}
+function picsOf(lv,th){if(th==='my')return MY.filter(function(p){return p.lv===lv;});var a=INDEX.filter(function(p){return p.lv===lv&&(th==='all'||p.theme===th);});return a;}
 // 비트는 칸 번호(고정 칸 포함) 자리라 p.n(칠할 칸 수)보다 길다. 전부 세야 한다(예전엔 p.n 까지만 읽어 번호 큰 칸만 칠한 그림이 0%로 갤러리에서 빠졌다, 2026-12-11)
 function filledOf(p){var s=prog[p.id];if(done[p.id])return p.n;if(!s)return 0;var c=0;try{var t=atob(s);for(var i=0;i<t.length;i++){var v=t.charCodeAt(i);while(v){c+=v&1;v>>=1;}}}catch(e){}return Math.min(c,p.n);}
 function isNew(p){var d=(Date.parse(today())-Date.parse(p.added))/864e5;return d<=2;}
@@ -375,7 +376,7 @@ function renderPick(){
       (done[p.id]?'<span class="badge done">✓ 완성</span>':isNew(p)&&!f?'<span class="badge">NEW</span>':'')+
       '<div class="meta"><span>'+(THNAME[p.theme]||'').split(' ')[0]+' '+p.n+'칸</span><span class="bar"><i style="width:'+pct+'%"></i></span><span>'+pct+'%</span></div></button>';}).join('');
   var all=INDEX.filter(function(p){return p.lv===last.lv;}).length;
-  $('pickNote').textContent=all<maxOf(last.lv)?LVNAME[last.lv]+' 그림 '+all+'장 · 날마다 조금씩 늘어나요(최대 '+maxOf(last.lv)+'장)':LVNAME[last.lv]+' 그림 '+maxOf(last.lv)+'장';
+  $('pickNote').textContent=LVNAME[last.lv]+' 그림 '+all+'장';
 }
 $('lvSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.lv=b.dataset.lv;store('color.last',last);renderPick();});
 $('themes').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.th=b.dataset.th;store('color.last',last);renderPick();});
@@ -583,13 +584,13 @@ var lastAct=0;function act(){lastAct=Date.now();}
 setInterval(function(){if(!P.open||!P.D||!P.meta||done[P.meta.id]||document.hidden||!$('result').hidden||!$('manualBg').hidden||Date.now()-lastAct>60000)return;var id=P.meta.id;ptime[id]=(ptime[id]||0)+1;if(ptime[id]%15===0)saveTime(id);},1000);
 function snapshot(){   // 고르기 화면에 보일 칠하던 그림(이 폰에만)
   if(!P.art||!P.meta||done[P.meta.id])return;
-  try{var s=document.createElement('canvas'),S=240;s.width=s.height=S;var g=s.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,S,S);
+  try{var s=document.createElement('canvas'),S=160;   // 미리보기는 작게(240px 은 한 장 145KB — 저장소 5MB 를 다른 게임과 나눠 씀, 2026-12-22)s.width=s.height=S;var g=s.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,S,S);
     var D=P.D,k=Math.min(S/D.w,S/D.h);
     // 회색(고른 색) 표시 없이: 잠깐 고른 색을 없애고 그린다
     var keep=P.sel;P.sel=-1;D.paint.forEach(function(r){if(D.r[r-1][0]===keep&&!has(r))repaintRegion(r);});
     g.drawImage(P.art,(S-D.w*k)/2,(S-D.h*k)/2,D.w*k,D.h*k);lineOn(g,D,(S-D.w*k)/2,(S-D.h*k)/2,D.w*k,D.h*k);
     P.sel=keep;D.paint.forEach(function(r){if(D.r[r-1][0]===keep&&!has(r))repaintRegion(r);});
-    localStorage.setItem('colorsnap.'+P.meta.id,s.toDataURL('image/jpeg',.8));}catch(e){}
+    localStorage.setItem('colorsnap.'+P.meta.id,s.toDataURL('image/jpeg',.7));}catch(e){}
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(P.open){saveNow();snapshot();}pushNow();}});
 window.addEventListener('pagehide',function(){if(P.open)saveNow();pushNow();});
@@ -889,7 +890,7 @@ function cloudWhy(){var C=window.SolsolCloud;if(!C)return '연결 도구 없음'
 var ownClient=null;
 function cloudC(){var C=window.SolsolCloud,cfg=window.SOLSOL_SUPABASE||{};if(!C||!C.enabled)return Promise.reject(Error('offline'));
   return C.ready.then(function(u){
-    if(C.client&&C.client()&&u)return C.client();
+    if(C.client&&C.client())return C.client();   // 로그인 클라이언트는 cloud.js 것 하나만(2026-12-22)
     if(!window.supabase||!window.supabase.createClient||!cfg.url)throw Error('offline');
     ownClient=ownClient||window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'solsol.auth'}});
     return ownClient.auth.getSession().then(function(r){if(!r.data||!r.data.session)throw Error('offline: 로그인 없음 fn='+typeof C.client+' u='+!!u);return ownClient;});

@@ -137,9 +137,17 @@
   // live: 앱을 쓰는 중(화면에 돌아옴)이면 새로고침 대신 'solsolcloud' 알림 → 게임이 메모리 기록을 다시 읽는다(합치는 게임만)
   function notify(){try{window.dispatchEvent(new CustomEvent('solsolcloud',{detail:{game:GAME}}));}catch(e){}}
   var lastPull=0;
+  // 지금 로그인된 계정을 매번 확인한다(2026-12-22: 같은 주소의 다른 화면·게임이 새 익명 계정으로 로그인하면 저장소의 로그인이 바뀌는데,
+  // 이 화면은 처음 계정(user)을 들고 올려서 서버가 'row-level security' 로 며칠째 거절 → 서버에 하나도 안 올라감)
+  function rememberUid(id){try{var a=JSON.parse(lsGet('solsol.uids')||'[]');if(a.indexOf(id)<0){a.push(id);lsSet('solsol.uids',JSON.stringify(a.slice(-10)));}}catch(e){}}
+  function ensureUser(){
+    return client.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(u)return u;
+      return client.auth.signInAnonymously().then(function(x){if(x.error)throw x.error;return x.data.user;});
+    }).then(function(u){if(user&&user.id!==u.id)console.warn('[cloud] 계정이 바뀜',user.id,'→',u.id);user=u;rememberUid(u.id);return u;});
+  }
   function pull(live){
     lastPull=Date.now();
-    return client.from('saves').select('data,updated_at').eq('game',GAME).maybeSingle().then(function(r){
+    return ensureUser().then(function(){return client.from('saves').select('data,updated_at').eq('game',GAME).maybeSingle().then(function(r){
       if(r.error)throw r.error;
       var row=r.data,local=+(lsGet(TS)||0),remote=row?Date.parse(row.updated_at):0;
       if(!row)return push();
@@ -149,19 +157,20 @@
       if(bad){lastErr='이 기기에 저장 공간이 부족해 서버 기록을 다 받지 못함';console.warn('[cloud]',lastErr);}
       if(JSON.stringify(now)!==before){if(live||!reloadOnce())notify();}
       if(!bad&&JSON.stringify(M)!==JSON.stringify(row.data||{}))return push(true);
-    });
+    });});
   }
   // 올리기 전에 서버 것을 읽어 합친다(다른 기기에서 완성한 그림을 덮어쓰지 않게). 합친 결과는 이 폰에도 넣지만 화면은 다음에 열 때 반영
   function push(merged){
     clearTimeout(pushTimer);pushTimer=0;
     if(!client||!user)return Promise.resolve();
-    var pre=!MERGE||merged?Promise.resolve():client.from('saves').select('data').eq('game',GAME).maybeSingle().then(function(r){
+    // 올리기 전에 지금 계정 확인, 그 계정의 서버 기록과 합쳐서 올린다
+    var pre=ensureUser().then(function(){return !MERGE||merged?null:client.from('saves').select('data').eq('game',GAME).maybeSingle().then(function(r){
       if(r.error||!r.data)return;var before=JSON.stringify(collect()),M=combine(collect(),r.data.data||{},false);apply(M);if(JSON.stringify(collect())!==before)notify();
       // 이 폰에 다 써지지 않았어도(저장소 가득) 서버에는 합친 것을 올린다 — 이 폰의 덜 든 기록으로 서버를 덮지 않게(2026-12-22)
-      var d={},k;for(k in M)if(owned(k)&&typeof M[k]==='string')d[k]=M[k];return d;});
+      var d={},k;for(k in M)if(owned(k)&&typeof M[k]==='string')d[k]=M[k];return d;});});
     return pre.then(function(d){var ts=+(lsGet(TS)||Date.now());
     return client.from('saves').upsert({user_id:user.id,game:GAME,data:d||collect(),updated_at:new Date(ts).toISOString()})
-      .then(function(r){if(r.error){lastErr=String(r.error.message).slice(0,80);console.warn('[cloud] 저장 실패',r.error.message);}else{pushAt=new Date().toTimeString().slice(0,5);lastErr='';}},function(e){lastErr=String(e&&e.message||e).slice(0,80);});});
+      .then(function(r){if(r.error){lastErr=String(r.error.message).slice(0,80);console.warn('[cloud] 저장 실패',r.error.message);}else{pushAt=new Date().toTimeString().slice(0,5);lastErr='';}});}).catch(function(e){lastErr=String(e&&e.message||e).slice(0,80);console.warn('[cloud] 저장 실패',lastErr);});
   }
 
   // ---------- 순위표 ----------
