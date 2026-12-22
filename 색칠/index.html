@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-6';
+var VERSION='12.22-7';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -899,7 +899,9 @@ function cloudC(){var C=window.SolsolCloud,cfg=window.SOLSOL_SUPABASE||{};if(!C|
   });}
 function addMy(rec){var p={id:rec.id,job:rec.job,doneAt:rec.doneAt,theme:'my',lv:rec.lv,n:rec.n,c:rec.J.pal.length,added:rec.added,my:true,J:rec.J,ids:rec.ids,
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null,uArt:rec.art?URL.createObjectURL(rec.art):null};
-  done=latest('color.done',done);prog=latest('color.prog',prog);if(rec.J&&rec.J.done&&!done[p.id]&&!prog[p.id]){done[p.id]=rec.J.done;store('color.done',done);}   // '완성' 표시 그림(앱이 먼저 받아 둔 경우도)
+  done=latest('color.done',done);prog=latest('color.prog',prog);var rs0=(store('color.reset')||{})[p.id];
+  // '완성' 표시 그림(처리 도구가 붙임). 단, 이 판을 받은 뒤 '처음부터 다시' 한 그림은 다시 완성으로 돌리지 않는다(2026-12-22 다시 칠하던 것이 새로고침마다 완성으로 돌아감)
+  if(rec.J&&rec.J.done&&!done[p.id]&&!prog[p.id]&&!(rs0&&rs0>(Date.parse(rec.doneAt)||0))){done[p.id]=rec.J.done;store('color.done',done);}
   MY.push(p);byId[p.id]=p;return p;}
 var myReady=null;   // 내 사진 목록을 다 읽기 전에 syncJobs 가 돌면 모든 그림을 '없는 그림'으로 보고 다시 받았다(2026-12-22)
 function loadMy(){if(!myReady)myReady=loadMy0();return myReady;}
@@ -911,9 +913,14 @@ function fetchJob(c,j){
     var J=JSON.parse(a[0]),rec={id:'my-'+j.lv+'-'+Date.parse(j.created_at),doneAt:j.done_at||'',job:j.id,lv:j.lv,n:J.r.filter(function(e){return !e[4];}).length,added:today(),J:J,map:a[1],line:a[2],tDone:a[3],tBlank:a[4],art:a[5]};
     // 다시 만든 그림(처리 도구가 고쳐 올림)이면 예전 것을 바꾸고 칠한 기록도 지운다(칸이 달라짐)
     // 같은 판(서버 done_at 같음)을 또 받은 것이면 기록은 그대로(2026-12-22 앱이 켜지는 중에 다시 받아 다 칠한 그림이 날아감)
-    var old=MY.filter(function(p){return p.id===rec.id;})[0];if(old&&(old.doneAt===rec.doneAt||!J.replace)){rec.added=old.added||rec.added;old=null;MY=MY.filter(function(p){return p.id!==rec.id;});}
-    return COLOR_PHOTO.put(rec).then(function(){if(old){MY=MY.filter(function(p){return p!==old;});delete cache[rec.id];prog=latest('color.prog',prog);done=latest('color.done',done);ptime=latest('color.time',ptime);delete prog[rec.id];delete done[rec.id];delete ptime[rec.id];var rs=store('color.reset')||{};rs[rec.id]=Date.now();store('color.reset',rs);
-      store('color.prog',prog);store('color.done',done);store('color.time',ptime);try{localStorage.removeItem('colorsnap.'+rec.id);}catch(e){}}if(J.done&&!done[rec.id]){done[rec.id]=J.done;store('color.done',done);}   // 처리 도구가 '완성' 표시를 붙인 그림(날아간 완성 기록 되살리기)
+    // 다시 받아도 완성 기록·시간은 절대 지우지 않는다. 판이 바뀐 것('바꾸기' 표시 + 서버 done_at 바뀜)이면 칠하던 칸만, 그 판마다 한 번만 비운다(color.replaced).
+    // 2026-12-22: 예전엔 바꾸기 표시가 남아 있는 동안 다시 받을 때마다 완성·칠한 기록을 지우고 '다시 칠하기' 표시까지 남겨 가족 사진이 두 번 날아감
+    var old=MY.filter(function(p){return p.id===rec.id;})[0],rp=store('color.replaced')||{};
+    var newBoard=!!(old&&J.replace&&old.doneAt!==rec.doneAt&&rp[j.id]!==rec.doneAt);
+    if(old)rec.added=old.added||rec.added;
+    return COLOR_PHOTO.put(rec).then(function(){MY=MY.filter(function(p){return p.id!==rec.id;});delete cache[rec.id];
+      if(newBoard){prog=latest('color.prog',prog);delete prog[rec.id];store('color.prog',prog);try{localStorage.removeItem('colorsnap.'+rec.id);}catch(e){}slog('판 바뀜 '+rec.id);}
+      if(J.replace){rp=store('color.replaced')||{};rp[j.id]=rec.doneAt;store('color.replaced',rp);}
       addMy(rec);});});
 }
 // 서버 요청 목록을 보고, 다 된 그림은 받아 온다(이 폰에 없는 것만)
