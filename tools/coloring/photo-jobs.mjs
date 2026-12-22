@@ -4,7 +4,7 @@
 //   node tools/coloring/photo-jobs.mjs check            대기 요청 수만 출력(작업 스케줄러용, 토큰 안 씀). 있으면 종료 코드 10
 //   node tools/coloring/photo-jobs.mjs pull             대기 사진을 photo-work/<요청>/photo.jpg 로 받기
 //   node tools/coloring/photo-jobs.mjs build <요청>     photo-work/<요청>/gemini.png(재미나이 그림) → 칸 나누기·선 겹 → out/
-//   node tools/coloring/photo-jobs.mjs push <요청> [replace [완성날짜]]  out/ 을 올리고 '완료', 서버의 원본 사진은 지움(replace: 다 칠한 그림도 바꿔 받게)
+//   node tools/coloring/photo-jobs.mjs push <요청> [replace [완성날짜] | done <완성날짜>]  (replace = 판이 바뀜: 폰이 칠하던 칸만 한 번 비움, 완성은 안 지움 · done = 완성 표시만)  · unreplace <요청> = 바꾸기 표시만 지움  out/ 을 올리고 '완료', 서버의 원본 사진은 지움(replace: 다 칠한 그림도 바꿔 받게)
 //   node tools/coloring/photo-jobs.mjs fail <요청> <사유>   '실패'로 표시하고 원본 사진 지움
 //   node tools/coloring/photo-jobs.mjs clean <요청>     이 PC 의 작업 폴더 지우기(push 뒤)
 //   node tools/coloring/photo-jobs.mjs list | drop <요청>   모든 요청 보기 / 요청·파일 지우기(시험 정리용)
@@ -82,6 +82,7 @@ if (cmd === 'login') {
   console.log('완료', a1, j.lv, '칠할 칸', J.r.filter((e) => !e[4]).length, '색', J.pal.length, '→', o, ' 확인:', join(d, 'check.png'));
 } else if (cmd === 'push') {   // push <요청> [replace [완성 날짜]]: replace = 다 칠한 그림도 폰이 바꿔 받게(완성 날짜를 주면 완성 표시도)
   const o = join(WORK, a1, 'out');
+  if (rest_[0] === 'done') { const pj = join(o, 'pic.json'), J = JSON.parse(readFileSync(pj, 'utf8')); delete J.replace; J.done = rest_[1]; writeFileSync(pj, JSON.stringify(J)); }
   if (rest_[0] === 'replace') { const pj = join(o, 'pic.json'), J = JSON.parse(readFileSync(pj, 'utf8')); J.replace = true; if (rest_[1]) J.done = rest_[1]; writeFileSync(pj, JSON.stringify(J)); }
   for (const [f, type] of Object.entries(FILES)) {
     await api('/storage/v1/object/' + BUCKET + '/' + a1 + '/' + f, { method: 'POST', headers: { 'Content-Type': type, 'x-upsert': 'true' }, body: readFileSync(join(o, f)) }, await token());
@@ -173,6 +174,12 @@ if (cmd === 'login') {
     if (r.ok) writeFileSync(join(o, f), Buffer.from(await r.arrayBuffer())); else console.log('없음', f, r.status);
   }
   console.log('받음', o);
+} else if (cmd === 'unreplace') {   // unreplace <요청>: 서버 pic.json 의 '바꾸기' 표시만 지운다(done_at 은 그대로 → 폰이 다시 받지 않음). 2026-12-22
+  const r = await fetch(URL_ + '/storage/v1/object/' + BUCKET + '/' + a1 + '/pic.json', { headers: { apikey: KEY, Authorization: 'Bearer ' + await token() } });
+  if (!r.ok) throw Error('pic.json 없음 ' + r.status);
+  const J = await r.json(); const had = J.replace; delete J.replace;
+  await api('/storage/v1/object/' + BUCKET + '/' + a1 + '/pic.json', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-upsert': 'true' }, body: JSON.stringify(J) }, await token());
+  console.log('바꾸기 표시 ' + (had ? '지움' : '원래 없음'), a1, '완성 표시', J.done || '없음');
 } else if (cmd === 'clean') {
   rmSync(join(WORK, a1), { recursive: true, force: true }); console.log('지움', join(WORK, a1));
 } else {
