@@ -78,6 +78,15 @@
   7. 갤러리 맨 아래 "저장 상태" 줄: 저장소 크기·큰 키·저장 실패·서버 계정 앞 6자리·마지막 서버 저장 시각·전체 사용량. 저장 실패는 토스트로 알림.
   - 남은 의심: 아이폰 사파리 탭과 홈 화면 앱은 저장소·로그인이 따로라 서버 계정이 둘이 됨(서로 기록을 못 봄). 저장 상태 줄의 계정 앞 6자리로 확인. 서버 트리거는 아직 완성(done)만 지킴(칠한 칸은 push 합치기에 의존).
   - 시험: test-color-two-tabs(예전 화면 저장 OR), test-color-photo(같은 판·done_at 만 바뀜 → 완성 유지), test-cloud-merge(color.pt 4개).
+- **저장 방식을 새로 짬(2026-12-22, 12.22-9 — 사용자 "기존 것에 덕지덕지 붙여서 버그가 계속 생긴다" → 단순하게)**. 아래 12-19~22 의 덧댄 규칙(OR 합치기·color.reset·dt·pt·replaced·reloadMem 합치기·사진 바꾸기)은 모두 없앰:
+  - 그림마다 기록 하나 localStorage `color.p.<그림>` = {b 칠한 칸 비트, d 완성 날짜, t 칠한 초, at 저장 시각 ms, x 지운 그림}. prog·done·ptime 은 화면용 사본(loadRecs).
+  - 저장 시점: 뒤로 나갈 때(closePaint)·앱을 내릴 때(visibilitychange hidden·pagehide)·완성·처음부터 다시, 칠하는 동안 30초마다(queueSave). 손대지 않은 화면은 저장하지 않음(P.unsaved — P.dirty 는 화면 다시 그리기 표시라 쓰면 안 됨).
+  - 서버·다른 기기와는 그림마다 at 큰 쪽(cloud.js MERGE.color). at 같으면(예전 기록을 옮긴 at:1 끼리) 합침. 예전 키만 있는 그림은 at:1 기록으로 봄. color.stats 는 큰 쪽.
+  - 예전 키는 처음 열 때 한 번 옮김(color.v2). 예전 '다시 칠하기' 한 그림의 옛 완성은 안 옮김.
+  - 사진 그림: 받은 뒤엔 다시 받거나 바꾸지 않음. 처리 도구 '완성' 표시(J.done)는 기록이 없을 때만 at:1 로. 그림을 고쳐 올려야 하면 새 요청으로.
+  - 서버 트리거: supabase/color-save-newest.sql(그림마다 at 작은 쪽으로 덮지 못하게, 예전 color_save_keep_done 지움). 사본 Desktop\색칠\SQL\색칠-저장-새방식.sql.
+  - 시험: test-cloud-merge(14), test-color-migrate(8), test-color-two-tabs, test-color-photo-reload(사파리 뒤로 가기=새로 불러오기), test-cloud-account. 사파리 엔진은 scratchpad 의 Playwright WebKit 으로 확인(이 PC WebKit 은 IndexedDB 에 Blob 을 못 넣어 사진 저장소를 sessionStorage 로 바꿔 시험).
+  - 같이 고친 내 버그: 미리보기 크기 줄이며 넣은 설명이 그 줄 뒤 코드를 주석으로 만들어 칠하던 그림 미리보기가 안 저장됐음(12.22-5~8).
 - **같은 날 이어서 찾은 진짜 원인 두 가지(2026-12-22, 사용자가 보낸 저장 상태 캡처·"아래 뒤로가기하면 저장이 안 되고 이미 저장된 게 또 날아감")**:
   1. **서버 저장이 며칠째 전부 거절됨**: 저장 상태 줄에 "new row violates row-level security policy for table saves". 이 폰의 익명 계정이 바뀌었는데(사진 요청 주인 9d6fcb28 → 2ab5f070, cloud.js 는 109735… 를 들고 있음) cloud.js 가 처음 계정으로 계속 올렸다. → 12.22-5: 올리기·받기 전에 ensureUser()로 지금 로그인 계정 확인, 거쳐 간 계정은 localStorage solsol.uids 에. 색칠의 cloudC 는 두 번째 로그인 클라이언트를 만들지 않음. 시험 test-cloud-account(고치기 전 코드는 같은 RLS 오류로 실패).
   2. **사파리 아래 뒤로 가기 = 페이지 새로 불러오기** 때마다 사진 그림을 다시 받으며, 서버 pic.json 에 남은 replace 표시 때문에 완성·칠한 기록을 지우고 color.reset 까지 남겼고(서버 완성 지키기 트리거도 꺼짐), '처음부터 다시' 한 그림은 J.done 으로 다시 완성이 됨(완성이면 칠한 칸을 저장하지 않음). → 12.22-7: 다시 받아도 완성·시간은 안 지움, replace + done_at 바뀜일 때만 칠하던 칸을 그 판마다 한 번(color.replaced) 비움, reset 이 그 판 done_at 보다 뒤면 J.done 을 안 붙임. 시험 test-color-photo-reload(고치기 전 코드 3개 실패).

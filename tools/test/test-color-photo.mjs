@@ -65,9 +65,9 @@ ok(await p.ev(`document.querySelectorAll('.pcard[data-id^="my-"]').length`) === 
 ok(await p.ev(`!!__C.done()['${id}']`), '새로고침 뒤 완성 기록 남음');
 await p.ev(`window.__fake=${fake};1`);
 await p.ev(`__MY.fetchJob(window.__fake,{id:'d1',lv:'normal',status:'done',created_at:'2026-12-18T02:00:00Z',done_at:'2026-12-18T02:10:00Z'}).then(function(){return 1;})`);
-ok(await p.ev(`!!__C.done()['${id}']&&!!JSON.parse(localStorage.getItem('color.done'))['${id}']`), '같은 판을 다시 받아도 완성 기록 남음(2026-12-22)');
+ok(await p.ev(`!!__C.done()['${id}']&&!!(__C.rec('${id}')||{}).d`), '같은 판을 다시 받아도 완성 기록 남음(2026-12-22)');
 await p.ev(`__MY.fetchJob(window.__fake,{id:'d1',lv:'normal',status:'done',created_at:'2026-12-18T02:00:00Z',done_at:'2026-12-22T00:00:00Z'}).then(function(){return 1;})`);
-ok(await p.ev(`!!JSON.parse(localStorage.getItem('color.done'))['${id}']`), "'바꾸기' 표시 없이 done_at 만 바뀌어도 완성 기록 남음");
+ok(await p.ev(`!!(__C.rec('${id}')||{}).d`), "'바꾸기' 표시 없이 done_at 만 바뀌어도 완성 기록 남음");
 ok(await p.ev(`__MY.my().length`) === 1, '사진 그림 하나만(중복 없음)');
 const ls = await p.ev(`(function(){var t=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^color\\./.test(k))t+=(localStorage.getItem(k)||'').length;}return t;})()`);
 ok(ls < 20000, '서버로 가는 color.* ' + ls + '자');

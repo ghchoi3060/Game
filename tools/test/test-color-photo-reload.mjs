@@ -24,10 +24,11 @@ await p.send('Page.addScriptToEvaluateOnNewDocument', { source: fake });
 await p.ev(`localStorage.clear();localStorage.setItem('color.seenManual','true');localStorage.setItem('color.seenRenew','true');localStorage.setItem('color.last',JSON.stringify({lv:'hard',th:'my'}));indexedDB.deleteDatabase('solsol-color-my');location.reload();1`);
 await sleep(4000);
 const id = await p.ev(`(document.querySelector('.pcard[data-id^="my-"]')||{dataset:{}}).dataset.id`);
-const st = () => p.ev(`JSON.stringify({done:JSON.parse(localStorage.getItem('color.done')||'{}')['${id}'],prog:(JSON.parse(localStorage.getItem('color.prog')||'{}')['${id}']||'').replace(/A/g,'').length,reset:JSON.parse(localStorage.getItem('color.reset')||'{}')['${id}'],card:(document.querySelector('.pcard[data-id="${id}"]')||{}).textContent,log:typeof SLOG!=='undefined'?SLOG:null})`);
-let x=J_(await st());ok(x.done==='2026-12-22','처음 받으면 완성 표시 그림은 완성');
+const st = () => p.ev(`(function(){var r=JSON.parse(localStorage.getItem('color.p.${id}')||'null')||{},t=atob(r.b||''),c=0;for(var i=0;i<t.length;i++){var v=t.charCodeAt(i);while(v){c+=v&1;v>>=1;}}return JSON.stringify({done:r.d||'',prog:c,at:r.at,card:(document.querySelector('.pcard[data-id="${id}"]')||{}).textContent});})()`);
+let x=J_(await st());ok(x.done==='2026-12-22'&&x.at===1,'처음 받으면 완성 표시 그림은 완성(가장 오래된 기록 at:1)');
 // '처음부터 다시' 와 같은 처리 후 칠하기
-await p.ev(`(function(){var d=JSON.parse(localStorage.getItem('color.done'));delete d['${id}'];localStorage.setItem('color.done',JSON.stringify(d));var r=JSON.parse(localStorage.getItem('color.reset')||'{}');r['${id}']=Date.now();localStorage.setItem('color.reset',JSON.stringify(r));location.reload();return 1;})()`);
+await p.ev(`document.querySelector('.pcard[data-id="${id}"]').click();1`);await until(() => p.ev(`!document.getElementById('result').hidden?1:0`), 15000, 200);
+await p.ev(`[].find.call(document.querySelectorAll('#resBtns button'),function(b){return b.dataset.a==='again';}).click();1`);await sleep(1500);await p.ev(`document.getElementById('backBtn').click();location.reload();1`);
 await sleep(4000);
 x=J_(await st());ok(!x.done,'처음부터 다시 + 새로고침: 다시 완성으로 돌아가지 않음');
 await p.ev(`__C.open('${id}');1`);
@@ -38,10 +39,10 @@ const c0 = await p.ev(`+document.querySelector('.sw').dataset.c`);
 await p.ev(`document.querySelector('.sw[data-c="${c0}"]').click();1`);
 for (const r of await p.ev(`__C.P.D.paint.filter(function(r){return __C.P.D.r[r-1][0]===${c0}&&!__C.has(r);}).slice(0,5)`)) await tap(`__C.P.D.r[${r-1}]`);
 await sleep(1500);
-x=J_(await st());ok(x.prog>0,'칠한 칸 저장');const p3=x.prog;
+const p3=await p.ev(`__C.P.D.paint.filter(function(r){return __C.has(r);}).length`);x=J_(await st());ok(p3===5&&x.prog===0,'칠하는 동안은 바로 저장하지 않음(나갈 때·30초마다 저장) 화면 '+p3+' 저장 '+x.prog);
 await p.ev(`location.reload();1`); await sleep(5000);
-x=J_(await st());ok(x.prog===p3&&!x.done,'사파리 뒤로 가기(새로고침) 뒤에도 칠한 칸 남음 '+x.card);
-await p.ev("localStorage.setItem('__dat','2026-12-22T02:00:00Z');location.reload();1");await sleep(5000);x=J_(await st());ok(x.done==='2026-12-22'&&x.prog===0,'판이 바뀌면(바꾸기) 칠하던 칸만 비우고 완성 표시');await p.ev('__C.open(\''+id+'\');1');await sleep(3000);for (const r of await p.ev('__C.P.D.paint.filter(function(r){return !__C.has(r);}).slice(0,4)')) await tap('__C.P.D.r['+(r-1)+']');await sleep(1500);await p.ev('location.reload();1');await sleep(5000);x=J_(await st());ok(x.done==='2026-12-22','같은 판을 또 새로고침해도 완성 남음');
+x=J_(await st());ok(x.prog===p3&&!x.done,'사파리 뒤로 가기(새로고침, ← 안 누름) 뒤에도 칠한 칸 남음 '+x.card);
+await p.ev("localStorage.setItem('__dat','2026-12-22T02:00:00Z');location.reload();1");await sleep(5000);x=J_(await st());ok(!x.done&&x.prog===p3,'서버 done_at·바꾸기 표시가 바뀌어도 받은 그림은 그대로, 칠한 칸 남음');await p.ev('__C.open(\''+id+'\');1');await sleep(3000);for (const r of await p.ev('__C.P.D.paint.filter(function(r){return !__C.has(r)&&__C.P.D.r[r-1][0]===__C.P.sel;}).slice(0,4)')) await tap('__C.P.D.r['+(r-1)+']');await sleep(1500);await p.ev('location.reload();1');await sleep(5000);x=J_(await st());ok(!x.done&&x.prog>p3,'더 칠하고 새로고침해도 남음 '+x.prog);
 
 await b.close(); server.close();
 console.log(fail ? fail + '개 실패' : '모두 통과'); process.exit(fail ? 1 : 0);

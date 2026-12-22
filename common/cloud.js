@@ -64,32 +64,25 @@
   // 그래서 그림마다 합친다: 완성은 어느 쪽이든 있으면 남기고, 칠한 칸은 둘을 합치고(OR), 시간·칸 수는 큰 쪽.
   // '다시 칠하기'는 color.reset 에 시각을 남겨, 그 전 날짜의 완성 기록은 되살리지 않는다. 합치지 않는 키는 예전처럼 새 쪽.
   function pj(v){try{var o=JSON.parse(v||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch(e){return null;}}
-  function orB64(a,b){try{var x=atob(a),y=atob(b),n=Math.max(x.length,y.length),o='';for(var i=0;i<n;i++)o+=String.fromCharCode((x.charCodeAt(i)||0)|(y.charCodeAt(i)||0));return btoa(o);}catch(e){return a||b;}}
+  function orB64(a,b){if(!a)return b||'';if(!b)return a;try{var x=atob(a),y=atob(b),n=Math.max(x.length,y.length),o='';for(var i=0;i<n;i++)o+=String.fromCharCode((x.charCodeAt(i)||0)|(y.charCodeAt(i)||0));return btoa(o);}catch(e){return a||b;}}
   function day(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   var MERGE={
+    // 색칠(2026-12-22 새로 짬): 그림마다 기록 하나 'color.p.<그림>' = {b,d,t,at,x}. 그림마다 '나중에 저장된(at 큰) 쪽'이 이긴다.
+    // at 이 같으면(예전 기록을 옮긴 at:1 끼리) 합친다: 완성은 있는 쪽, 칠한 칸은 OR, 시간은 큰 쪽.
+    // 예전 키(color.prog·done·time·reset·dt)만 있는 그림은 at:1 기록으로 보고 같은 규칙. color.stats 는 큰 쪽.
     color:function(L,R){
-      var o={},Ld=pj(L['color.done'])||{},Rd=pj(R['color.done'])||{},Lp=pj(L['color.prog'])||{},Rp=pj(R['color.prog'])||{},
-        Lt=pj(L['color.time'])||{},Rt=pj(R['color.time'])||{},Ls=pj(L['color.stats'])||{},Rs=pj(R['color.stats'])||{},rs={},k;
-      [pj(L['color.reset'])||{},pj(R['color.reset'])||{}].forEach(function(m){for(k in m)rs[k]=Math.max(rs[k]||0,+m[k]||0);});
-      // color.dt = 완성한 시각(ms, 2026-12-21~). 있으면 '다시 칠하기' 시각과 정확히 비교(같은 날 다시 칠해 완성한 것도 남김)
-      var dt={};[pj(L['color.dt'])||{},pj(R['color.dt'])||{}].forEach(function(m){for(k in m)dt[k]=Math.max(dt[k]||0,+m[k]||0);});
-      var stale=function(k,d,strict){if(!rs[k])return false;if(dt[k])return dt[k]<rs[k];return strict?String(d)<day(rs[k]):String(d)<=day(rs[k]);};
-      // color.pt = 그림마다 마지막으로 칠해 저장한 시각(2026-12-22~). '다시 칠하기' 뒤에 칠한 쪽 것만 합친다(전엔 다시 칠하기 한 그림은 영원히 이 폰 것만 남김)
-      var Lpt=pj(L['color.pt'])||{},Rpt=pj(R['color.pt'])||{},pt={};[Lpt,Rpt].forEach(function(m){for(k in m)pt[k]=Math.max(pt[k]||0,+m[k]||0);});
-      var fresh=function(k,t){return !rs[k]||(+t[k]||0)>rs[k];};
-      var done={},prog={},time={},stats={};
-      for(k in Ld)if(!stale(k,Ld[k],true))done[k]=Ld[k];
-      for(k in Rd)if(!(k in done)&&!stale(k,Rd[k],false))done[k]=Rd[k];
-      for(k in Lp)if(!done[k])prog[k]=Lp[k];
-      for(k in Rp)if(!done[k]&&fresh(k,Rpt))prog[k]=prog[k]&&fresh(k,Lpt)?orB64(prog[k],Rp[k]):(prog[k]||Rp[k]);
-      for(k in Lt)time[k]=Lt[k];
-      for(k in Rt)if(!(k in time)||(!rs[k]&&+Rt[k]>+time[k]))time[k]=Rt[k];
-      for(k in Ls)stats[k]=Ls[k];
-      for(k in Rs)if(typeof Rs[k]==='number'&&!(+stats[k]>=Rs[k]))stats[k]=Rs[k];
-      o['color.done']=JSON.stringify(done);o['color.prog']=JSON.stringify(prog);o['color.time']=JSON.stringify(time);o['color.stats']=JSON.stringify(stats);
-      if(Object.keys(rs).length)o['color.reset']=JSON.stringify(rs);
-      if(Object.keys(dt).length)o['color.dt']=JSON.stringify(dt);
-      if(Object.keys(pt).length)o['color.pt']=JSON.stringify(pt);
+      var o={},k;
+      var legacy=function(S){var od=pj(S['color.done'])||{},op=pj(S['color.prog'])||{},ot=pj(S['color.time'])||{},rs=pj(S['color.reset'])||{},dt=pj(S['color.dt'])||{},all={},m={},k;
+        for(k in od)all[k]=1;for(k in op)all[k]=1;for(k in ot)all[k]=1;
+        for(k in all){var d=od[k]||'';if(d&&rs[k]&&!(+dt[k]>=rs[k]))d='';m[k]={b:d?'':(op[k]||''),d:d,t:+ot[k]||0,at:1};}return m;};
+      var recs=function(S){var m=legacy(S),k;for(k in S)if(k.indexOf('color.p.')===0){var r=pj(S[k]);if(r)m[k.slice(8)]=r;}return m;};
+      var Lr=recs(L),Rr=recs(R),ids={};for(k in Lr)ids[k]=1;for(k in Rr)ids[k]=1;
+      for(k in ids){var l=Lr[k],r=Rr[k],la=l?+l.at||0:-1,ra=r?+r.at||0:-1,w;
+        if(ra>la)w=r;else if(la>ra)w=l;
+        else{var d=l.d||r.d||'';w={b:d?'':orB64(l.b||'',r.b||''),d:d,t:Math.max(+l.t||0,+r.t||0),at:la};if(l.x&&r.x)w.x=1;}
+        o['color.p.'+k]=JSON.stringify(w);}
+      var Ls=pj(L['color.stats'])||{},Rs=pj(R['color.stats'])||{},st={};for(k in Ls)st[k]=Ls[k];
+      for(k in Rs)if(typeof Rs[k]==='number'&&!(+st[k]>=Rs[k]))st[k]=Rs[k];o['color.stats']=JSON.stringify(st);
       return o;
     }
   }[GAME];
