@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-7';
+var VERSION='12.22-8';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -901,7 +901,8 @@ function addMy(rec){var p={id:rec.id,job:rec.job,doneAt:rec.doneAt,theme:'my',lv
   uDone:URL.createObjectURL(rec.tDone),uBlank:URL.createObjectURL(rec.tBlank),uMap:rec.map?URL.createObjectURL(rec.map):null,uLine:rec.line?URL.createObjectURL(rec.line):null,uArt:rec.art?URL.createObjectURL(rec.art):null};
   done=latest('color.done',done);prog=latest('color.prog',prog);var rs0=(store('color.reset')||{})[p.id];
   // '완성' 표시 그림(처리 도구가 붙임). 단, 이 판을 받은 뒤 '처음부터 다시' 한 그림은 다시 완성으로 돌리지 않는다(2026-12-22 다시 칠하던 것이 새로고침마다 완성으로 돌아감)
-  if(rec.J&&rec.J.done&&!done[p.id]&&!prog[p.id]&&!(rs0&&rs0>(Date.parse(rec.doneAt)||0))){done[p.id]=rec.J.done;store('color.done',done);}
+  var empty=!prog[p.id]||!/[^A]/.test(String(prog[p.id]).replace(/=+$/,''));   // 칠한 칸이 하나도 없는 기록은 없는 것으로(그림을 열었다 닫기만 해도 빈 기록이 생김)
+  if(rec.J&&rec.J.done&&!done[p.id]&&empty&&!(rs0&&rs0>(Date.parse(rec.doneAt)||0))){done[p.id]=rec.J.done;store('color.done',done);}
   MY.push(p);byId[p.id]=p;return p;}
 var myReady=null;   // 내 사진 목록을 다 읽기 전에 syncJobs 가 돌면 모든 그림을 '없는 그림'으로 보고 다시 받았다(2026-12-22)
 function loadMy(){if(!myReady)myReady=loadMy0();return myReady;}
