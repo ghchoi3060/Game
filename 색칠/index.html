@@ -282,16 +282,19 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script src="../common/sound-map.js?v=3"></script>
 <script src="voice-map.js?v=1"></script>
 <script src="../common/sound.js?v=4"></script>
-<script src="../common/cloud.js?v=10" data-game="color"></script>
+<script src="../common/cloud.js?v=11" data-game="color"></script>
 <script src="photo.js?v=3"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-1';
+var VERSION='12.22-2';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
-  try{for(var i=localStorage.length-1;i>=0;i--){var x=localStorage.key(i);if(x&&x.indexOf('colorsnap.')===0)localStorage.removeItem(x);}localStorage.setItem(k,JSON.stringify(v));}catch(e2){console.warn('[color] 저장 실패',k,e2&&e2.message);}return null;}}
+  try{for(var i=localStorage.length-1;i>=0;i--){var x=localStorage.key(i);if(x&&x.indexOf('colorsnap.')===0)localStorage.removeItem(x);}localStorage.setItem(k,JSON.stringify(v));}catch(e2){console.warn('[color] 저장 실패',k,e2&&e2.message);
+    // 조용히 넘어가지 않는다(2026-12-22 용·가족 사진 기록이 폰에서 사라짐 — 저장 실패가 의심됨)
+    SAVEERR=new Date().toTimeString().slice(0,5)+' '+k+' '+String(e2&&e2.name||e2).slice(0,40);try{toast('⚠️ 저장 공간이 꽉 차서 칠한 기록을 저장하지 못했어요. 갤러리 맨 아래 저장 상태를 캡처해 보내 주세요',9000);}catch(e3){}}return null;}}
+var SAVEERR='';
 // 완성·칠한 기록은 메모리 것을 통째로 쓰지 않고, 저장소의 지금 기록을 읽어 이 그림만 바꿔 쓴다(2026-12-21 하늘성·큰애 사진 완성이 또 사라짐:
 // 앱이 두 개 열려 있거나 백그라운드에 남은 예전 화면이 옛 기록을 들고 있다가 저장하면 다른 화면의 완성 기록을 덮어씀)
 function latest(k,mem){var s=store(k);return s&&typeof s==='object'?s:mem;}
@@ -758,14 +761,28 @@ function renderGallery(){
   h+='<h3 class="gal-h">🏆 완성한 그림 '+list.length+'</h3>';
   if(!list.length)h+='<div class="empty"><b>🎨</b>아직 완성한 그림이 없어요.<br>그림을 끝까지 칠하면 액자에 걸려요!</div>';
   else h+='<div class="gal">'+list.map(function(p){return '<button type="button" data-id="'+p.id+'"><span class="frame"><i><img src="'+thumbOf(p,true)+'" alt="" loading="lazy"></i></span><span class="plate">'+done[p.id].slice(2).replace(/-/g,'.')+(ptime[p.id]?'<small>⏱ '+fmtTime(ptime[p.id])+'</small>':'<small>'+LVNAME[p.lv]+'</small>')+'</span></button>';}).join('')+'</div>';
-  h+='<div id="cloudBox" style="display:contents"></div><div class="verline">솔솔놀이(색칠) · 버전 '+VERSION+'</div>';
+  h+='<div id="cloudBox" style="display:contents"></div><div class="verline">솔솔놀이(색칠) · 버전 '+VERSION+'</div><div class="verline" id="diag" style="font-size:11px;opacity:.8"></div>';
   v.innerHTML=h;
   if(window.SolsolCloud)SolsolCloud.mount($('cloudBox'),{board:false});
+  diag();
 }
 $('view-gallery').addEventListener('click',function(e){var b=e.target.closest('.gal button');if(!b)return;unlockAudio();var p=byId[b.dataset.id];if(b.dataset.wip)openPaint(p);else openViewer(p);});
 function openViewer(p){loadPic(p.id).then(function(D){showResult(p,D,false);}).catch(function(){toast('그림을 불러오지 못했어요');});}
 // 시간·칸 수는 메모리에만 쌓인 것(15초마다 저장)이 있어 큰 쪽을 남긴다
-function reloadMem(){prog=latest('color.prog',prog);done=latest('color.done',done);var k,tm=latest('color.time',{}),st=latest('color.stats',{});
+// 저장 상태(문제가 생기면 사용자가 캡처해 보낼 수 있게): 저장소 크기·큰 키·저장 실패·서버 저장
+function diag(){var el=$('diag');if(!el)return;var tot=0,big=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),n=(k.length+(localStorage.getItem(k)||'').length)*2;tot+=n;big.push([k,n]);}}catch(e){}
+  big.sort(function(a,b){return b[1]-a[1];});var kb=function(n){return Math.round(n/1024)+'KB';};
+  var c=window.SolsolCloud&&SolsolCloud.diag?SolsolCloud.diag():null;
+  var t='저장 상태 · 저장소 '+kb(tot)+' (큰 것: '+big.slice(0,3).map(function(b){return b[0]+' '+kb(b[1]);}).join(', ')+')'+
+    ' · 칠한 기록 '+Object.keys(prog).length+'·완성 '+Object.keys(done).length+' · 사진 '+MY.length+
+    ' · 저장 실패: '+(SAVEERR||'없음')+(c?' · 서버: '+c.state+(c.user?' '+c.user.slice(0,6):'')+' 올림 '+(c.pushAt||'-')+(c.err?' 오류 '+c.err:''):'');
+  el.textContent=t;
+  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){el.textContent=t+' · 전체 '+Math.round(e.usage/1048576)+'MB/'+Math.round(e.quota/1048576)+'MB';}).catch(function(){});}
+function reloadMem(){var sp=latest('color.prog',{}),sd=latest('color.done',{}),rs=store('color.reset')||{},dt=store('color.dt')||{},k;
+  // 저장소 것을 기준으로, 메모리에만 있는 완성·칠한 칸도 남긴다('처음부터 다시' 한 그림은 저장소 것을 따름). 2026-12-22 화면 복귀 때 메모리 기록이 버려짐
+  for(k in done)if(!sd[k]&&!(rs[k]&&!(+dt[k]>=rs[k])))sd[k]=done[k];
+  for(k in prog)if(!sd[k]&&!sp[k]&&!rs[k])sp[k]=prog[k];
+  prog=sp;done=sd;var k,tm=latest('color.time',{}),st=latest('color.stats',{});
   for(k in ptime)if(!(+tm[k]>=+ptime[k]))tm[k]=ptime[k];ptime=tm;for(k in stats)if(typeof stats[k]==='number'&&!(+st[k]>=stats[k]))st[k]=stats[k];stats=st;if(tab==='pick')renderPick();if(tab==='gallery')renderGallery();}
 window.addEventListener('storage',function(e){if(/^color\./.test(e.key||''))reloadMem();});
 window.addEventListener('solsolcloud',reloadMem);   // cloud.js 가 서버 기록을 합쳐 넣었을 때

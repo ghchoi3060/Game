@@ -39,7 +39,7 @@
 
   var cfg=window.SOLSOL_SUPABASE||{};
   var enabled=!!(cfg.url&&cfg.anonKey&&GAME);
-  var lastErr='',client=null,user=null,state=enabled?'connecting':'off',pushTimer=0,listeners=[];
+  var pushAt='',lastErr='',client=null,user=null,state=enabled?'connecting':'off',pushTimer=0,listeners=[];
   function setState(s){state=s;listeners.forEach(function(f){try{f(s);}catch(e){}});}
 
   // ---------- 바뀐 것 감지 ----------
@@ -153,7 +153,7 @@
       if(r.error||!r.data)return;var before=JSON.stringify(collect()),M=combine(collect(),r.data.data||{},false);apply(M);if(JSON.stringify(collect())!==before)notify();});
     return pre.then(function(){var ts=+(lsGet(TS)||Date.now());
     return client.from('saves').upsert({user_id:user.id,game:GAME,data:collect(),updated_at:new Date(ts).toISOString()})
-      .then(function(r){if(r.error)console.warn('[cloud] 저장 실패',r.error.message);});});
+      .then(function(r){if(r.error){lastErr=String(r.error.message).slice(0,80);console.warn('[cloud] 저장 실패',r.error.message);}else{pushAt=new Date().toTimeString().slice(0,5);lastErr='';}},function(e){lastErr=String(e&&e.message||e).slice(0,80);});});
   }
 
   // ---------- 순위표 ----------
@@ -302,5 +302,5 @@
   window.SolsolCloud={enabled:enabled,ready:ready,state:function(){return state;},onState:function(f){listeners.push(f);},
     submitScore:submitScore,leaderboard:leaderboard,getNickname:getNickname,setNickname:setNickname,
     createCode:createCode,redeemCode:redeemCode,push:push,mount:mount,
-    client:function(){return client;},userId:function(){return user&&user.id;},lastError:function(){return lastErr;}};
+    client:function(){return client;},diag:function(){return {state:state,user:user&&user.id,pushAt:pushAt,err:lastErr};},userId:function(){return user&&user.id;},lastError:function(){return lastErr;}};
 })();
