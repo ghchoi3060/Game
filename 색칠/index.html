@@ -287,7 +287,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-11';
+var VERSION='12.22-12';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -342,6 +342,9 @@ function loadRecs(){var got=0,keep=0,id,k,r;try{for(var i=0;i<localStorage.lengt
   for(k in ids){if(readRec(k))continue;var d=od[k]||'';if(d&&rs[k]&&!(+dt[k]>=rs[k]))d='';store(PK+k,{b:d?'':(op[k]||''),d:d,t:+ot[k]||0,at:1});}
   store('color.v2',true);})();
 loadRecs();
+// 한 번만 되살리기(2026-12-22): 아이폰 저장소가 잠깐 비어 보이던 때 '칠하는 중' 으로 덮인 완성 그림. 이미 다시 완성이면 손대지 않음
+(function fix1(){if(store('color.fix1'))return;var F={'my-hard-1797860891409':'2026-12-22'},id,r;   // 가족 사진(c5386b56) 오늘 아침 완성
+  for(id in F){r=getRec(id);if(r&&!r.x&&!r.d){writeRec(id,{b:'',d:F[id],t:r.t||0});slog('완성 되살림 '+id);}}store('color.fix1',true);})();
 var stats=store('color.stats')||{cells:0};
 // 그림마다 실제로 칠한 시간(초): 색칠판이 보이고, 마지막 손대기에서 60초 안일 때만 센다
 function fmtTime(t){t=Math.round(t||0);if(t<60)return t+'초';var m=Math.floor(t/60),h=Math.floor(m/60);if(h)return h+'시간 '+(m%60)+'분';return m+'분 '+(t%60)+'초';}
