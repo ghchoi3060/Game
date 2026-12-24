@@ -1,4 +1,4 @@
-// 색칠: 익살 칭찬 문구, 아주 작은 칸 말풍선, 완성 창 닫기, 카드의 완성본 미리보기(👁) (2026-12-24 사용자)
+// 색칠: 익살 칭찬 문구, 아주 작은 칸 말풍선, 완성 창 닫기, 카드의 완성본 미리보기(🖼️) (2026-12-24 사용자)
 // 실행: node tools/test/test-color-fun.mjs [그림 id]
 import { serve, launch, sleep, until } from './cdp.mjs';
 import { fileURLToPath } from 'node:url';
@@ -18,11 +18,12 @@ await until(() => p.ev(`document.querySelectorAll('.pcard').length`), 5000, 200)
 
 // 1) 미리보기 버튼
 const nCard = await p.ev(`document.querySelectorAll('#grid .pcard').length`), nPeek = await p.ev(`document.querySelectorAll('#grid .peek').length`);
-ok(nCard > 0 && nPeek === nCard, '안 칠한 카드마다 👁 버튼 ' + nPeek + '/' + nCard);
+ok(await p.ev(`[...document.querySelectorAll('#grid .peek')].every(b=>b.textContent==='🖼️')`), '버튼 모양 🖼️');
+ok(nCard > 0 && nPeek === nCard, '안 칠한 카드마다 🖼️ 버튼 ' + nPeek + '/' + nCard);
 await p.ev(`document.querySelector('.peek[data-peek="${id}"]').click();1`);
 await sleep(200);
-ok(await p.ev(`!document.getElementById('peekBg').hidden`), '👁 누르면 미리보기 창');
-ok(await p.ev(`document.getElementById('view-pick').hidden===false&&!(window.__C.P.open)`), '👁 눌러도 색칠판은 안 열림');
+ok(await p.ev(`!document.getElementById('peekBg').hidden`), '🖼️ 누르면 미리보기 창');
+ok(await p.ev(`document.getElementById('view-pick').hidden===false&&!(window.__C.P.open)`), '🖼️ 눌러도 색칠판은 안 열림');
 await until(() => p.ev(`document.getElementById('peekImg').complete&&document.getElementById('peekImg').naturalWidth`), 5000, 100);
 ok(await p.ev(`/\\.webp$/.test(document.getElementById('peekImg').src)&&!/-l\\.webp$/.test(document.getElementById('peekImg').src)&&document.getElementById('peekImg').naturalWidth>0`), '미리보기 = 완성 그림 ' + await p.ev(`document.getElementById('peekImg').src.split('/').pop()`));
 for (const scheme of ['light', 'dark']) { await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] }); await sleep(150); await p.shot(join(here, 'color-peek-' + scheme + '.png')); }
@@ -82,9 +83,9 @@ await p.shot(join(here, 'color-fun-done.png'));
 await p.ev(`document.querySelector('#resBtns [data-a="close"]').click();1`);
 ok(await p.ev(`document.getElementById('result').hidden&&__C.P.open`), '닫기 → 창이 닫히고 다 칠한 그림이 보임');
 
-// 5) 다 칠한 그림 카드에는 👁 없음
+// 5) 다 칠한 그림 카드에는 🖼️ 없음
 await p.ev(`__C.showTab('pick');1`); await sleep(400);
-ok(await p.ev(`!document.querySelector('.peek[data-peek="${id}"]')&&!!document.querySelector('.pcard[data-id="${id}"]')`), '다 칠한 그림 카드에는 👁 없음');
+ok(await p.ev(`!document.querySelector('.peek[data-peek="${id}"]')&&!!document.querySelector('.pcard[data-id="${id}"]')`), '다 칠한 그림 카드에는 🖼️ 없음');
 const errs = await p.ev(`(window.__errs||[]).length`).catch(() => 0);
 await p.close(); await b.close?.(); server.close();
 console.log(fail ? 'FAIL ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);

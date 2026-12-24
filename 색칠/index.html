@@ -75,7 +75,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .pcard.add{align-items:center;justify-content:center;border-style:dashed;color:var(--muted);font-weight:800;text-align:center;min-height:140px;gap:8px}.pcard.add b{font-size:34px}
 .pw{position:relative;min-width:0;display:flex}.pw>.pcard{width:100%}
 /* 완성본 미리보기 버튼(2026-12-24 사용자) */
-.peek{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(31,111,208,.92);color:#fff;font-size:17px;line-height:30px;padding:0;z-index:2;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.peek{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:9px;border:2px solid #fff;background:rgba(31,111,208,.92);color:#fff;font-size:17px;line-height:30px;padding:0;z-index:2;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .peek:active{transform:scale(.92)}
 .peekimg{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px;background:#fff;display:block}
 .del{position:absolute;right:12px;bottom:38px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:30px;padding:0;z-index:2}
@@ -198,7 +198,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 @media (max-width:420px){.pbar .ibtn{min-width:34px;padding:0 6px}.prog b{font-size:15px}.prog b small{display:none}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}.sw{width:48px;height:48px}.sw .dot{width:40px;height:40px;font-size:16px}.sw svg{width:56px;height:56px}}
 </style>
-<script src="changes.js?v=12.24-3"></script><script src="../common/updates.js?v=1"></script>
+<script src="changes.js?v=12.24-4"></script><script src="../common/updates.js?v=1"></script>
 </head>
 <body>
 
@@ -248,7 +248,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 </div>
 
 <div class="overlay" id="peekBg" hidden>
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="peekTitle"><h2 id="peekTitle">다 칠하면 이렇게 돼요 👀</h2><img class="peekimg" id="peekImg" alt="완성본 미리보기"><p id="peekInfo" class="sub" style="margin:0"></p><div class="list"><button type="button" class="btn primary" id="peekGo">칠하러 가기</button><button type="button" class="btn" id="peekClose">닫기</button></div></div>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="peekTitle"><h2 id="peekTitle">다 칠하면 이렇게 돼요 ✨</h2><img class="peekimg" id="peekImg" alt="완성본 미리보기"><p id="peekInfo" class="sub" style="margin:0"></p><div class="list"><button type="button" class="btn primary" id="peekGo">칠하러 가기</button><button type="button" class="btn" id="peekClose">닫기</button></div></div>
 </div>
 
 <div class="modal-bg" id="manualBg" hidden>
@@ -310,7 +310,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.24-3';
+var VERSION='12.24-4';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -428,8 +428,8 @@ function renderPick(){
 }
 $('lvSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.lv=b.dataset.lv;store('color.last',last);renderPick();});
 $('themes').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.th=b.dataset.th;store('color.last',last);renderPick();});
-// 완성본 미리보기: 아직 다 칠하지 않은 그림 카드 오른쪽 위 👁(2026-12-24 사용자)
-function peekBtn(p){return done[p.id]||!thumbOf(p,true)?'':'<button type="button" class="peek" data-peek="'+p.id+'" aria-label="완성본 미리보기">👁</button>';}
+// 완성본 미리보기: 아직 다 칠하지 않은 그림 카드 오른쪽 위 네모 🖼️(2026-12-24 사용자, 처음엔 동그란 👁 였는데 눈알이 무섭다며 네모난 걸로 해 달라고 함)
+function peekBtn(p){return done[p.id]||!thumbOf(p,true)?'':'<button type="button" class="peek" data-peek="'+p.id+'" aria-label="완성본 미리보기">🖼️</button>';}
 function openPeek(p){$('peekImg').src=thumbOf(p,true);$('peekInfo').textContent=LVNAME[p.lv]+' · '+(p.my?'📷 내 사진':THNAME[p.theme]||'')+' · '+p.n+'칸';$('peekBg').dataset.id=p.id;$('peekBg').hidden=false;$('peekGo').focus();SND.sfx('pop',{vol:.3});}
 function closePeek(){$('peekBg').hidden=true;}
 $('peekClose').addEventListener('click',closePeek);
