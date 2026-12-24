@@ -77,6 +77,9 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .empty{background:var(--surface);border:2px dashed var(--line);border-radius:18px;padding:22px 16px;text-align:center;color:var(--muted);font-weight:700}
 .empty b{display:block;font-size:30px;margin-bottom:6px}
 .sub{font-size:13px;font-weight:700;color:var(--muted);margin:0 2px}
+/* 밝은 화면에서 흰 글씨가 안 보였다(2026-12-24 사용자) → 파란색, 어두운 화면은 밝은 파랑 */
+.bluenote{font-weight:900;color:#1F6FD0}
+@media (prefers-color-scheme: dark){.bluenote{color:#6AB4FF}}
 
 /* 색칠 화면 */
 .pbar{display:flex;align-items:center;gap:8px}
@@ -239,6 +242,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
           <li>아래 팔레트에서 <b>색(번호)</b>을 고르고, 그림에서 <b>같은 번호</b>가 적힌 칸을 누르면 칠해져요.</li>
           <li>고른 색의 칸은 회색으로 보여서 찾기 쉬워요. 번호가 다른 칸은 칠해지지 않아요.</li>
           <li>한 색을 다 칠하면 ✓ 표시가 되고 다음 색으로 넘어가요.</li>
+          <li>그림의 번호 칸을 <b>길게 누르면</b> 그 번호 색이 골라져요. 팔레트에서 찾지 않아도 돼요.</li>
           <li>🔍 를 누르면 고른 색 중 남은 칸으로 데려다줘요.</li>
           <li>그 옆 네모 버튼으로 칠할 칸 표시를 바꿔요: 회색 → 연한 색 → 파란 줄무늬 → 파란 체크무늬. 고른 표시는 이 기기에 기억돼요.</li>
         </ul>
@@ -287,7 +291,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.22-12';
+var VERSION='12.24-1';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -730,7 +734,16 @@ function draw(){
 }
 
 // ---------- 누르기·확대 ----------
-var ptrs={},gest=null;
+var ptrs={},gest=null,longT=0,LONG_MS=450;
+// 길게 누르기(2026-12-24 사용자): 그림의 번호 칸을 길게 누르면 그 번호 색을 고른다. 뗄 때 칠하지 않는다.
+// 이미 고른 색의 칸이면 그대로 두어 뗄 때 보통 누르기처럼 칠한다
+function longPress(g){
+  if(!P.D)return;var ax=(g.sx-P.tx)/P.z,ay=(g.sy-P.ty)/P.z,r=regionAt(ax,ay);if(!r)return;
+  var e=P.D.r[r-1];if(e[4]||has(r)||e[0]===P.sel)return;
+  g.mode='long';selectColor(e[0]);scrollPaletteTo(e[0]);
+  if(navigator.vibrate){try{navigator.vibrate(25);}catch(_){}}
+  P.fx.push({t:0,x:g.sx,y:g.sy,type:'ring',col:P.D.pal[e[0]],life:.45});P.dirty=true;
+}
 function local(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
 stage.addEventListener('pointerdown',function(e){act();
   if(e.target.closest('.zoomer')||!P.D)return;e.preventDefault();unlockAudio();
@@ -740,7 +753,8 @@ stage.addEventListener('pointerdown',function(e){act();
   if(e.isPrimary||e.pointerType==='mouse'){ptrs={};gest=null;}
   ptrs[e.pointerId]=local(e);anim=null;
   var ids=Object.keys(ptrs);
-  if(ids.length===1)gest={mode:'tap',sx:ptrs[ids[0]].x,sy:ptrs[ids[0]].y,lx:ptrs[ids[0]].x,ly:ptrs[ids[0]].y,t:performance.now()};
+  if(ids.length===1){gest={mode:'tap',sx:ptrs[ids[0]].x,sy:ptrs[ids[0]].y,lx:ptrs[ids[0]].x,ly:ptrs[ids[0]].y,t:performance.now()};
+    var g0=gest;clearTimeout(longT);longT=setTimeout(function(){if(gest===g0&&g0.mode==='tap')longPress(g0);},LONG_MS);}
   else if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];gest={mode:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,until:performance.now()+350};}
 });
 stage.addEventListener('pointermove',function(e){
@@ -748,13 +762,13 @@ stage.addEventListener('pointermove',function(e){
   if(gest.mode==='pinch'&&ids.length>=2){var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
     P.tx+=mx-gest.mx;P.ty+=my-gest.my;zoomAt(d/Math.max(1,gest.d),mx,my);gest.d=d;gest.mx=mx;gest.my=my;gest.until=performance.now()+350;return;}
   if(ids.length!==1)return;var p=ptrs[ids[0]];
-  if(gest.mode==='tap'&&Math.hypot(p.x-gest.sx,p.y-gest.sy)>8)gest.mode='pan';
+  if(gest.mode==='tap'&&Math.hypot(p.x-gest.sx,p.y-gest.sy)>8){gest.mode='pan';clearTimeout(longT);}
   if(gest.mode==='pan'){P.tx+=p.x-gest.lx;P.ty+=p.y-gest.ly;clampView();P.dirty=true;}
   gest.lx=p.x;gest.ly=p.y;
 });
 function ptrEnd(e){
   if(!ptrs[e.pointerId])return;var p=ptrs[e.pointerId];delete ptrs[e.pointerId];
-  var left=Object.keys(ptrs);
+  var left=Object.keys(ptrs);clearTimeout(longT);
   if(gest&&gest.mode==='tap'&&!left.length&&e.type==='pointerup')tapAt(p.x,p.y);
   if(!left.length)gest=null;
   else if(gest&&gest.mode==='pinch'){var q=ptrs[left[0]];gest={mode:'pan',lx:q.x,ly:q.y,sx:q.x,sy:q.y};}
@@ -966,7 +980,7 @@ function renderMy(list){
       if(done[p.id])src=thumbOf(p,true);else{try{snap=f?localStorage.getItem('colorsnap.'+p.id):null;}catch(e){}src=snap||thumbOf(p,false);}
       return '<div style="position:relative;min-width:0;display:flex"><button type="button" class="pcard" data-id="'+p.id+'" style="width:100%"><img src="'+src+'" alt="내 사진 그림">'+(done[p.id]?'<span class="badge done">✓ 완성</span>':isNew(p)&&!f?'<span class="badge">NEW</span>':'')+
         '<div class="meta"><span>📷 '+p.n+'칸</span><span class="bar"><i style="width:'+pct+'%"></i></span><span>'+pct+'%</span></div></button><button type="button" class="del" data-id="'+p.id+'" aria-label="지우기">✕</button></div>';}).join('');
-  $('pickNote').innerHTML='보낸 사진은 보낸 사람만 볼 수 있어요. 재미나이(구글)가 일러스트로 다시 그리고, 다 그리면 원본 사진은 지워요.<br><b style="font-weight:900;color:#fff">사진 그림은 기계 한 대에 최대 '+MYMAX+'장까지예요(지금 '+myCount()+'장). 기다리는 사진은 한 번에 5장까지. 다 차면 ✕로 지워야 또 보낼 수 있어요.</b>';
+  $('pickNote').innerHTML='보낸 사진은 보낸 사람만 볼 수 있어요. 재미나이(구글)가 일러스트로 다시 그리고, 다 그리면 원본 사진은 지워요.<br><b class="bluenote">사진 그림은 기계 한 대에 최대 '+MYMAX+'장까지예요(지금 '+myCount()+'장). 기다리는 사진은 한 번에 5장까지. 다 차면 ✕로 지워야 또 보낼 수 있어요.</b>';
 }
 // 사진 줄이기(긴 변 1600px JPEG)
 function shrink(file){return createImageBitmap(file,{imageOrientation:'from-image'}).then(function(b){var s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');
