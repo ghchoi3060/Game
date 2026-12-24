@@ -9,6 +9,8 @@ import { dirname, join } from 'node:path';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..', '..');
 const { server, base } = await serve(root);
+// 색칠 버전 목록(새것부터) — 새 버전이 늘어도 시험을 고치지 않게 changes.js 에서 읽는다
+const COLORV = (() => { const w = {}; new Function('window', readFileSync(join(root, '색칠', 'changes.js'), 'utf8'))(w); return w.SOLSOL_CHANGES.list.map((e) => e[0]); })();
 const b = await launch(); let fail = 0;
 const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) fail++; };
 const url = (d, q = '') => base + '/' + encodeURIComponent(d) + '/' + q;
@@ -40,12 +42,12 @@ await p.shot(join(here, 'updates-color.png'));
 const scrollable = await p.ev(`(function(){var l=document.querySelector('.upd-list');return l.scrollHeight>l.clientHeight;})()`);
 ok(scrollable, '목록이 길면 아래로 내려 볼 수 있음');
 await p.ev(`document.querySelector('.upd-ok').click();1`);
-ok(!(await shown(p)) && (await p.ev(`localStorage.getItem('solsolver.color')`)) === '12.24-2', '알겠어요 → 닫히고 지금 버전 기억');
+ok(!(await shown(p)) && (await p.ev(`localStorage.getItem('solsolver.color')`)) === COLORV[0], '알겠어요 → 닫히고 지금 버전 기억');
 await p.ev('location.reload();1'); await sleep(2200);
 ok(!(await shown(p)), '같은 버전이면 다시 안 띄움');
 await p.ev(`localStorage.setItem('solsolver.color','12.22-9');location.reload();1`); await sleep(2200);
 const vs = await p.ev(`[].map.call(document.querySelectorAll('.upd-list h3'),function(h){return h.firstChild.textContent.trim();})`);
-ok(JSON.stringify(vs) === JSON.stringify(['12.24-2', '12.24-1', '12.22-12', '12.22-11', '12.22-10']), '12.22-9 뒤 것만 새것부터 ' + JSON.stringify(vs));
+ok(JSON.stringify(vs) === JSON.stringify(COLORV.slice(0, COLORV.indexOf('12.22-9'))), '12.22-9 뒤 것만 새것부터 ' + JSON.stringify(vs));
 ok(/12\.22-9 뒤로/.test(await p.ev(`document.querySelector('.upd-sum').textContent`)), '마지막 버전 안내 문구');
 await p.ev(`document.querySelector('.upd-x').click();1`);
 // 버전 글자 누르면 전체

@@ -73,6 +73,11 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .badge{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--pink);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .badge.done{background:var(--accent);left:auto;right:12px}
 .pcard.add{align-items:center;justify-content:center;border-style:dashed;color:var(--muted);font-weight:800;text-align:center;min-height:140px;gap:8px}.pcard.add b{font-size:34px}
+.pw{position:relative;min-width:0;display:flex}.pw>.pcard{width:100%}
+/* 완성본 미리보기 버튼(2026-12-24 사용자) */
+.peek{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(31,111,208,.92);color:#fff;font-size:17px;line-height:30px;padding:0;z-index:2;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.peek:active{transform:scale(.92)}
+.peekimg{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px;background:#fff;display:block}
 .del{position:absolute;right:12px;bottom:38px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:30px;padding:0;z-index:2}
 .empty{background:var(--surface);border:2px dashed var(--line);border-radius:18px;padding:22px 16px;text-align:center;color:var(--muted);font-weight:700}
 .empty b{display:block;font-size:30px;margin-bottom:6px}
@@ -165,6 +170,15 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .yay i{font-style:normal;display:inline-block;animation:letter .5s cubic-bezier(.3,1.8,.5,1) both}
 .yay small{display:block;margin-top:8px;font-size:15px;color:#fff;-webkit-text-stroke:0;background:rgba(34,48,31,.75);padding:3px 12px;border-radius:12px;width:max-content;margin-inline:auto}
 .yay.out{animation:yout .35s ease-in forwards}
+.yay.long{font-size:30px}
+/* 작은 칸을 칠하면 뜨는 말풍선(칭찬 글자와 다른 모양, 2026-12-24 사용자) */
+.tiny{position:fixed;z-index:26;pointer-events:none;transform:translate(-50%,calc(-100% - 22px)) rotate(-5deg);background:#FFF6C8;color:#2B2730;border:3px solid #2B2730;border-radius:18px;padding:7px 13px;font-weight:900;font-size:17px;white-space:nowrap;box-shadow:4px 4px 0 #2B2730;animation:tinyin .45s cubic-bezier(.3,1.8,.5,1) both}
+.tiny:after{content:'';position:absolute;left:50%;bottom:-13px;margin-left:-8px;border:8px solid transparent;border-top:11px solid #2B2730;border-bottom:0}
+.tiny b{display:inline-block;font-size:22px;margin-right:4px;animation:tinywig .6s .3s ease-in-out 2}
+.tiny.out{animation:tinyout .3s ease-in forwards}
+@keyframes tinyin{0%{transform:translate(-50%,calc(-100% - 6px)) rotate(8deg) scale(.2);opacity:0}100%{transform:translate(-50%,calc(-100% - 22px)) rotate(-5deg) scale(1);opacity:1}}
+@keyframes tinyout{to{opacity:0;transform:translate(-50%,calc(-100% - 50px)) rotate(-5deg) scale(.8)}}
+@keyframes tinywig{50%{transform:rotate(-18deg) scale(1.25)}}
 @keyframes letter{0%{transform:translateY(26px) scale(.2);opacity:0}100%{transform:none;opacity:1}}
 @keyframes yout{to{opacity:0;transform:translate(-50%,-90%)}}
 .modal-bg{position:fixed;inset:0;background:rgba(17,23,17,.5);z-index:30;display:grid;place-items:center;touch-action:none;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
@@ -184,7 +198,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 @media (max-width:420px){.pbar .ibtn{min-width:34px;padding:0 6px}.prog b{font-size:15px}.prog b small{display:none}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}.sw{width:48px;height:48px}.sw .dot{width:40px;height:40px;font-size:16px}.sw svg{width:56px;height:56px}}
 </style>
-<script src="changes.js?v=12.24-2"></script><script src="../common/updates.js?v=1"></script>
+<script src="changes.js?v=12.24-3"></script><script src="../common/updates.js?v=1"></script>
 </head>
 <body>
 
@@ -231,6 +245,10 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 
 <div class="overlay" id="result" hidden>
   <div class="card"><h2 id="resTitle">완성!</h2><canvas id="resCv" width="600" height="600"></canvas><p id="resInfo"></p><div class="list" id="resBtns"></div></div>
+</div>
+
+<div class="overlay" id="peekBg" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="peekTitle"><h2 id="peekTitle">다 칠하면 이렇게 돼요 👀</h2><img class="peekimg" id="peekImg" alt="완성본 미리보기"><p id="peekInfo" class="sub" style="margin:0"></p><div class="list"><button type="button" class="btn primary" id="peekGo">칠하러 가기</button><button type="button" class="btn" id="peekClose">닫기</button></div></div>
 </div>
 
 <div class="modal-bg" id="manualBg" hidden>
@@ -285,14 +303,14 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 
 <script src="../common/supabase-config.js?v=1"></script>
 <script src="../common/sound-map.js?v=3"></script>
-<script src="voice-map.js?v=1"></script>
+<script src="voice-map.js?v=1"></script><script src="voice-ko-map.js?v=1"></script>
 <script src="../common/sound.js?v=4"></script>
 <script src="../common/cloud.js?v=14" data-game="color"></script>
 <script src="photo.js?v=3"></script>
 <script>
 (function(){
 'use strict';
-var VERSION='12.24-2';
+var VERSION='12.24-3';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -402,15 +420,22 @@ function renderPick(){
     var f=filledOf(p),pct=Math.round(f/p.n*100),snap=null,src;
     if(done[p.id])src=thumbOf(p,true);
     else{try{snap=f?localStorage.getItem('colorsnap.'+p.id):null;}catch(e){}src=snap||thumbOf(p,false);}
-    return '<button type="button" class="pcard" data-id="'+p.id+'"><img src="'+src+'" alt="'+esc(THNAME[p.theme]||'')+' 그림" loading="lazy">'+
+    return '<div class="pw"><button type="button" class="pcard" data-id="'+p.id+'"><img src="'+src+'" alt="'+esc(THNAME[p.theme]||'')+' 그림" loading="lazy">'+
       (done[p.id]?'<span class="badge done">✓ 완성</span>':isNew(p)&&!f?'<span class="badge">NEW</span>':'')+
-      '<div class="meta"><span>'+(THNAME[p.theme]||'').split(' ')[0]+' '+p.n+'칸</span><span class="bar"><i style="width:'+pct+'%"></i></span><span>'+pct+'%</span></div></button>';}).join('');
+      '<div class="meta"><span>'+(THNAME[p.theme]||'').split(' ')[0]+' '+p.n+'칸</span><span class="bar"><i style="width:'+pct+'%"></i></span><span>'+pct+'%</span></div></button>'+peekBtn(p)+'</div>';}).join('');
   var all=INDEX.filter(function(p){return p.lv===last.lv;}).length;
   $('pickNote').textContent=LVNAME[last.lv]+' 그림 '+all+'장';
 }
 $('lvSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.lv=b.dataset.lv;store('color.last',last);renderPick();});
 $('themes').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;last.th=b.dataset.th;store('color.last',last);renderPick();});
-$('grid').addEventListener('click',function(e){var x=e.target.closest('.del');if(x){e.stopPropagation();if(x.dataset.job)cancelJob(x.dataset.job);else delMy(x.dataset.id);return;}var b=e.target.closest('.pcard');if(!b)return;unlockAudio();if(b.classList.contains('add')){if(!b.dataset.wait&&!photoBusy){if(myCount()>=MYMAX)toast('사진 그림은 기계 한 대에 '+MYMAX+'장까지예요. 다 칠한 그림을 ✕로 지우면 또 보낼 수 있어요',8000);else $('photoIn').click();}return;}
+// 완성본 미리보기: 아직 다 칠하지 않은 그림 카드 오른쪽 위 👁(2026-12-24 사용자)
+function peekBtn(p){return done[p.id]||!thumbOf(p,true)?'':'<button type="button" class="peek" data-peek="'+p.id+'" aria-label="완성본 미리보기">👁</button>';}
+function openPeek(p){$('peekImg').src=thumbOf(p,true);$('peekInfo').textContent=LVNAME[p.lv]+' · '+(p.my?'📷 내 사진':THNAME[p.theme]||'')+' · '+p.n+'칸';$('peekBg').dataset.id=p.id;$('peekBg').hidden=false;$('peekGo').focus();SND.sfx('pop',{vol:.3});}
+function closePeek(){$('peekBg').hidden=true;}
+$('peekClose').addEventListener('click',closePeek);
+$('peekBg').addEventListener('click',function(e){if(e.target===this)closePeek();});
+$('peekGo').addEventListener('click',function(){var p=byId[$('peekBg').dataset.id];closePeek();if(p){unlockAudio();openPaint(p);}});
+$('grid').addEventListener('click',function(e){var pk=e.target.closest('.peek');if(pk){e.stopPropagation();var pp=byId[pk.dataset.peek];if(pp)openPeek(pp);return;}var x=e.target.closest('.del');if(x){e.stopPropagation();if(x.dataset.job)cancelJob(x.dataset.job);else delMy(x.dataset.id);return;}var b=e.target.closest('.pcard');if(!b)return;unlockAudio();if(b.classList.contains('add')){if(!b.dataset.wait&&!photoBusy){if(myCount()>=MYMAX)toast('사진 그림은 기계 한 대에 '+MYMAX+'장까지예요. 다 칠한 그림을 ✕로 지우면 또 보낼 수 있어요',8000);else $('photoIn').click();}return;}
   var p=byId[b.dataset.id];if(done[p.id])openViewer(p);else openPaint(p);});
 
 // ---------- 그림 데이터 ----------
@@ -585,15 +610,34 @@ function fill(r,sx,sy){
   if(navigator.vibrate){try{navigator.vibrate(8);}catch(e){}}
   var f=updateProgress();paintPalette();queueSave();
   if(f===D.paint.length){complete();return;}
+  if(sx!=null&&P.left[c]!==0&&isTiny(D,r)&&now-tinyT>8000){tinyT=now;tinyPop(sx,sy);}
   if(P.left[c]===0){
     var nx=firstLeft(c+1);
     var w=PRAISE[(P.tot.length-countLeftColors()-1)%PRAISE.length];
-    yay(w,(c+1)+'번 색 다 칠했어요!',1);
+    yay(pickFun(FUN),(c+1)+'번 색 끝! '+pickFun(FUNSUB),1,w);
     setTimeout(function(){if(P.open&&P.D===D){selectColor(nx);scrollPaletteTo(nx);}},350);
   }
 }
 function countLeftColors(){var n=0;for(var k=0;k<P.left.length;k++)if(P.left[k]>0)n++;return n;}
 var PENTA=[0,2,4,7,9,12,14,16,19,16,14,12,9,7,4,2];
+// 한 색을 다 칠했을 때 큰 글자(익살스럽게, 2026-12-24 사용자). 음성은 영어 감탄(PRAISE)을 그대로 쓴다
+var FUN=['손이 안 보여요!','색칠 장인 등장!','붓에 불나겠어요!','이 구역 색칠왕!','크레용이 깜짝!','물감이 모자라요!','쓱싹쓱싹 끝!','미술관에서 연락 옴','손목 스냅 미쳤다','천재 화가 납셨네','색깔이 신났어요!','오늘 손맛 최고!'];
+var FUNSUB=['😎','🔥','🎨','👏','🤩','💪','🖌️','🥳'];
+var funLast={};
+function pickFun(list){var k,i=0;do{k=list[Math.floor(Math.random()*list.length)];}while(k===funLast[list.length]&&++i<5);funLast[list.length]=k;return k;}
+// 아주 작은 칸(그림에서 가장 작은 6% 안이면서 그림 넓이의 0.06% 이하, 120칸 미만 그림은 0.4% 이하)을 칠하면 말풍선. 8초에 한 번까지
+var TINY=[['👀','이게 보인다고?!'],['😲','대박인데?'],['🤯','엄청난데!'],['🔍','어떻게 찾았지?'],['🦅','독수리 눈이다!'],['🕵️','탐정 출동!'],['✨','숨은 칸 발견!'],['🐜','개미만 한 칸인데?!']],tinyT=-1e9;
+function isTiny(D,r){if(D.tinyA==null){var a=D.paint.map(function(q){return D.off[q+1]-D.off[q];}).sort(function(x,y){return x-y;});
+    D.tinyA=a.length<12?0:Math.min(a[Math.floor(a.length*.06)],D.w*D.h*(a.length<120?.004:.0006));}   // 초급처럼 칸이 적은 그림은 넓게
+  return D.off[r+1]-D.off[r]<=D.tinyA;}
+function tinyPop(sx,sy){
+  document.querySelectorAll('.tiny').forEach(function(n){n.remove();});
+  var rc=$('cv')?$('cv').getBoundingClientRect():{left:0,top:0},t=pickFun(TINY),el=document.createElement('div');el.className='tiny';
+  var x=Math.max(90,Math.min(innerWidth-90,rc.left+sx)),y=Math.max(70,rc.top+sy);
+  el.style.left=x+'px';el.style.top=y+'px';el.innerHTML='<b>'+t[0]+'</b>'+esc(t[1]);document.body.appendChild(el);
+  SND.sfx('pop',{vol:.45});if(VOICE.on&&!koSay(t[1])&&!cvSay(['Wow!']))SND.say(['Wow!'],{rate:1});
+  setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove();},320);},1500);
+}
 var PRAISE=['Good!','Nice!','Great!','Super!','Cool!','Awesome!','Wonderful!','Excellent!'];
 function wrong(c,sx,sy){
   SND.sfx('buzz',{vol:.22});
@@ -644,12 +688,13 @@ function complete(){
     showResult(p,D,true);
   },500);
 }
+var DONEFUN=['🎉 완성! 액자 주문 들어갑니다','🎉 완성! 미술관에서 연락 올 듯','🎉 완성! 이 손 보험 들어야겠어요','🎉 완성! 크레용들이 기립박수','🎉 완성! 오늘의 화가 등극'];
 function showResult(p,D,fresh){
   var c=$('resCv'),g=c.getContext('2d');g.clearRect(0,0,600,600);g.drawImage(fullArt(D,600),0,0);
-  $('resTitle').textContent=fresh?'🎉 완성!':(THNAME[p.theme]||'그림');
+  $('resTitle').textContent=fresh?pickFun(DONEFUN):(THNAME[p.theme]||'그림');
   var nd=Object.keys(done).length;
   $('resInfo').innerHTML=esc(LVNAME[p.lv]+' · '+THNAME[p.theme]+' · '+p.n+'칸'+(fresh?' · 내 갤러리 '+nd+'장째':done[p.id]?' · '+done[p.id].replace(/-/g,'.')+' 완성':''))+(ptime[p.id]?'<br>⏱ 칠한 시간 <b style="color:var(--ink)">'+fmtTime(ptime[p.id])+'</b>':'');
-  var btns=fresh?[['next','다음 그림 칠하기','primary'],['gallery','내 갤러리 보기',''],['savepic','사진으로 저장','']]:[['close','닫기','primary'],['savepic','사진으로 저장',''],['again','처음부터 다시 칠하기','warn']];
+  var btns=fresh?[['next','다음 그림 칠하기','primary'],['gallery','내 갤러리 보기',''],['savepic','사진으로 저장',''],['close','닫기','']]:[['close','닫기','primary'],['savepic','사진으로 저장',''],['again','처음부터 다시 칠하기','warn']];
   $('resBtns').innerHTML=btns.map(function(b){return '<button type="button" class="btn '+b[2]+'" data-a="'+b[0]+'">'+b[1]+'</button>';}).join('');
   $('result').hidden=false;$('result').dataset.id=p.id;
 }
@@ -842,13 +887,13 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)relo
 // ---------- 칭찬·이펙트 ----------
 var YCOL=[['#58B030','#2E9BD6','#F6A019'],['#2E9BD6','#8E5BE8','#FF6B9A'],['#FF6B9A','#F6A019','#8E5BE8','#2E9BD6'],['#E8402F','#F6A019','#58B030','#2E9BD6','#8E5BE8']];
 var yayTimer=0;
-function yay(word,sub,tier){
+function yay(word,sub,tier,voice){
   document.querySelectorAll('.yay').forEach(function(n){n.remove();});
-  var cols=YCOL[Math.min(3,tier)],el=document.createElement('div');el.className='yay';
+  var cols=YCOL[Math.min(3,tier)],el=document.createElement('div');el.className='yay'+(word.length>7?' long':'');
   el.innerHTML=word.split('').map(function(c,k){return '<i style="color:'+cols[k%cols.length]+';animation-delay:'+(k*.04)+'s">'+(c===' '?'&nbsp;':c)+'</i>';}).join('')+'<small>'+esc(sub)+'</small>';
   document.body.appendChild(el);clearTimeout(yayTimer);
   yayTimer=setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove();},360);},1100);
-  sayPraise(word,2+tier);
+  sayPraise(voice||word,2+tier);
 }
 function confetti(){
   if(reduced())return;
@@ -878,6 +923,16 @@ function cvGet(){if(cvBuf)return Promise.resolve(cvBuf);if(cvLoad)return cvLoad;
     .then(function(b){var d=b.getChannelData(0),th=CV._th||.02,i=0;while(i<d.length&&Math.abs(d[i])<th)i++;b.shift=CV._first!=null?i/b.sampleRate-CV._first:0;if(Math.abs(b.shift)>.25)b.shift=0;cvBuf=b;return b;})
     .catch(function(){cvLoad=null;return null;});
   return cvLoad;}
+// 한국어 익살 음성(voice-ko.aac + voice-ko-map.js): 사용자 녹음 억양 + 일레븐랩스 목소리 Sol(2026-12-24). 없는 문구면 false
+var KO=window.COLOR_VOICE_KO||null,koBuf=null,koLoad=null;
+function koGet(){if(koBuf)return Promise.resolve(koBuf);if(koLoad)return koLoad;var c=SND.ctx;if(!KO||!c)return null;
+  koLoad=fetch('voice-ko.aac?v='+(KO._v||1)).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+    .then(function(a){return new Promise(function(res,rej){c.decodeAudioData(a,res,rej);});})
+    .then(function(b){var d=b.getChannelData(0),th=KO._th||.02,i=0;while(i<d.length&&Math.abs(d[i])<th)i++;b.shift=KO._first!=null?i/b.sampleRate-KO._first:0;if(Math.abs(b.shift)>.25)b.shift=0;koBuf=b;return b;})
+    .catch(function(){koLoad=null;return null;});
+  return koLoad;}
+function koSay(p){var c=SND.ctx;if(!c||!KO||!KO[p])return false;if(!koBuf){koGet();return false;}
+  cvStop();var s=KO[p];try{var src=c.createBufferSource();src.buffer=koBuf;src.connect(c.destination);src.start(c.currentTime+.02,Math.max(0,s[0]+koBuf.shift),s[1]);cvSrc.push(src);return true;}catch(e){return false;}}
 function cvStop(){cvSrc.forEach(function(s){try{s.stop();}catch(e){}});cvSrc=[];}
 function cvSay(list){var c=SND.ctx;if(!c||!CV)return false;if(!cvBuf){cvGet();return false;}
   if(!list.every(function(p){return CV[p];}))return false;
@@ -885,7 +940,7 @@ function cvSay(list){var c=SND.ctx;if(!c||!CV)return false;if(!cvBuf){cvGet();re
   list.forEach(function(p,k){var s=CV[p];try{var src=c.createBufferSource(),g=c.createGain();g.gain.value=1;src.buffer=cvBuf;src.connect(g);g.connect(c.destination);
     src.start(t,Math.max(0,s[0]+cvBuf.shift),s[1]);cvSrc.push(src);t+=s[1]-(k===0&&list.length>1?.12:0);}catch(e){}});
   return true;}
-document.addEventListener('pointerdown',function pre(){setTimeout(function(){if(SND.ctx){cvGet();document.removeEventListener('pointerdown',pre,true);}},0);},true);
+document.addEventListener('pointerdown',function pre(){setTimeout(function(){if(SND.ctx){cvGet();koGet();document.removeEventListener('pointerdown',pre,true);}},0);},true);
 function paintVoice(){var b=$('voiceBtn');b.setAttribute('aria-pressed',VOICE.on);b.setAttribute('aria-label',VOICE.on?'음성 끄기':'음성 켜기');}
 $('voiceBtn').addEventListener('click',function(){VOICE.on=!VOICE.on;store('color.voice',VOICE.on);paintVoice();if(!VOICE.on){SND.stopVoice();cvStop();}});
 paintVoice();
@@ -912,13 +967,13 @@ $('helpBtn').addEventListener('click',openManual);$('manualClose').addEventListe
 var touchY=0;
 document.addEventListener('touchstart',function(e){touchY=e.touches[0].clientY;},{passive:true});
 document.addEventListener('touchmove',function(e){
-  if($('manualBg').hidden&&$('result').hidden)return;
+  if($('manualBg').hidden&&$('result').hidden&&$('peekBg').hidden)return;
   var sc=e.target.closest&&e.target.closest('.manual,.card');
   if(!sc||sc.closest('[hidden]')){e.preventDefault();return;}
   var dy=e.touches[0].clientY-touchY;touchY=e.touches[0].clientY;
   if(sc.scrollHeight<=sc.clientHeight+1||(dy>0&&sc.scrollTop<=0)||(dy<0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1))e.preventDefault();
 },{passive:false});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('manualBg').hidden)closeManual();else if(!$('result').hidden)$('result').hidden=true;}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('peekBg').hidden)closePeek();else if(!$('manualBg').hidden)closeManual();else if(!$('result').hidden)$('result').hidden=true;}});
 var toastTimer=0;
 function toast(msg,ms){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true;},ms||2600);}
 
@@ -980,7 +1035,7 @@ function renderMy(list){
     list.map(function(p){var f=filledOf(p),pct=Math.round(f/p.n*100),snap=null,src;
       if(done[p.id])src=thumbOf(p,true);else{try{snap=f?localStorage.getItem('colorsnap.'+p.id):null;}catch(e){}src=snap||thumbOf(p,false);}
       return '<div style="position:relative;min-width:0;display:flex"><button type="button" class="pcard" data-id="'+p.id+'" style="width:100%"><img src="'+src+'" alt="내 사진 그림">'+(done[p.id]?'<span class="badge done">✓ 완성</span>':isNew(p)&&!f?'<span class="badge">NEW</span>':'')+
-        '<div class="meta"><span>📷 '+p.n+'칸</span><span class="bar"><i style="width:'+pct+'%"></i></span><span>'+pct+'%</span></div></button><button type="button" class="del" data-id="'+p.id+'" aria-label="지우기">✕</button></div>';}).join('');
+        '<div class="meta"><span>📷 '+p.n+'칸</span><span class="bar"><i style="width:'+pct+'%"></i></span><span>'+pct+'%</span></div></button>'+peekBtn(p)+'<button type="button" class="del" data-id="'+p.id+'" aria-label="지우기">✕</button></div>';}).join('');
   $('pickNote').innerHTML='보낸 사진은 보낸 사람만 볼 수 있어요. 재미나이(구글)가 일러스트로 다시 그리고, 다 그리면 원본 사진은 지워요.<br><b class="bluenote">사진 그림은 기계 한 대에 최대 '+MYMAX+'장까지예요(지금 '+myCount()+'장). 기다리는 사진은 한 번에 5장까지. 다 차면 ✕로 지워야 또 보낼 수 있어요.</b>';
 }
 // 사진 줄이기(긴 변 1600px JPEG)
@@ -1019,7 +1074,7 @@ if(!store('color.seenManual')){store('color.seenManual',true);openManual();}
 if(!store('color.seenRenew')){var had=Object.keys(prog).length||Object.keys(done).length||Object.keys(ptime).length;store('color.seenRenew',true);
   if(had&&!TEST){$('renewBg').hidden=false;$('renewOk').focus();}}
 $('renewOk').addEventListener('click',function(){$('renewBg').hidden=true;});
-if(TEST)window.__C={time:function(){return ptime;},P:P,saveNow:saveNow,prog:function(){return prog;},rec:readRec,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;},cv:function(){return {buf:cvBuf,src:cvSrc};},cvSay:cvSay,PRAISE:PRAISE};
+if(TEST)window.__C={time:function(){return ptime;},P:P,saveNow:saveNow,prog:function(){return prog;},rec:readRec,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;},cv:function(){return {buf:cvBuf,src:cvSrc};},cvSay:cvSay,PRAISE:PRAISE,isTiny:isTiny,koSay:koSay,koGet:koGet,KO:function(){return KO;},FUN:FUN,TINY:TINY};
 })();
 </script>
 <script src="../common/home.js?v=3"></script>
