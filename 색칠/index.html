@@ -184,6 +184,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 @media (max-width:420px){.pbar .ibtn{min-width:34px;padding:0 6px}.prog b{font-size:15px}.prog b small{display:none}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}.sw{width:48px;height:48px}.sw .dot{width:40px;height:40px;font-size:16px}.sw svg{width:56px;height:56px}}
 </style>
+<script src="changes.js?v=12.24-2"></script><script src="../common/updates.js?v=1"></script>
 </head>
 <body>
 
@@ -291,7 +292,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.24-1';
+var VERSION='12.24-2';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;

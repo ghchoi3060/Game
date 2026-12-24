@@ -152,6 +152,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}.ctrl button{height:84px}}
 @media (max-height:640px){.ctrl button{height:74px;font-size:17px}.ctrl button svg{width:28px;height:28px}}
 </style>
+<script src="changes.js?v=12.24-1"></script><script src="../common/updates.js?v=1"></script>
 </head>
 <body>
 
@@ -249,7 +250,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.14-1';
+var VERSION='12.24-1';
 var $=function(id){return document.getElementById(id);};
 var charBg=$('charBg');
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}

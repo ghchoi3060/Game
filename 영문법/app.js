@@ -3,7 +3,7 @@
 // 저장(gram.*): done(레슨별 끝낸 횟수), best(퀴즈 최고 점수 %), xp(날짜별), seenManual.
 (function(){
 'use strict';
-var G=window.GRAM,K=G.key+'.',VERSION='12.14-2',HEARTS=3,GOAL=30,PASS=.7;
+var G=window.GRAM,K=G.key+'.',VERSION='12.24-1',HEARTS=3,GOAL=30,PASS=.7;
 var C={bg:'#EEF7EC',accent:'#3FA34D',accentDeep:'#2C7A37'};
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -46,7 +46,13 @@ var css=':root{--bg:'+C.bg+';--surface:#fff;--ink:#22302F;--muted:#6A7775;--line
 '.goal{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:14px}.goal img{width:58px;height:58px;object-fit:contain}.goal b{font-family:var(--f-display);font-size:17px}.bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--sun);border-radius:8px;transition:width .4s}'+
 '.unit{margin:6px 0 18px}.uhead{background:var(--accent);color:var(--on-accent);border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 var(--accent-deep);display:flex;align-items:center;gap:10px}.uhead .n{font-size:13px;font-weight:800;opacity:.85}.uhead b{font-family:var(--f-display);font-size:20px;display:block}.uhead .ic{font-size:30px;margin-left:auto}'+
 '.uhead.lock{background:var(--line);color:var(--muted);box-shadow:0 4px 0 #c5d0d4}'+
-'.path{display:flex;flex-direction:column;align-items:center;gap:50px;padding:18px 0 34px}'+
+// 단원 접기·펼치기(2026-12-24 사용자): 처음엔 단원 줄만, 누르면 레슨 길. 오른쪽에 진행 %
+'.uhead{width:100%;border:0;font:inherit;text-align:left;cursor:pointer}.uhead:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-deep)}.uhead .ut{flex:1;min-width:0}'+
+'.uhead .ub{height:7px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:6px}.uhead .ub i{display:block;height:100%;background:var(--sun);border-radius:4px}'+
+'.uhead .pct{font-family:var(--f-display);font-size:22px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.uhead .pct small{font-size:13px;opacity:.85}'+
+'.uhead .ic{margin-left:0}.uhead .chev{font-size:16px;font-weight:800;transition:transform .2s;opacity:.85}.unit.open .uhead .chev{transform:rotate(180deg)}'+
+'.unit{margin:6px 0 12px}.unit.full .uhead{background:var(--sun);color:#5A4317;box-shadow:0 4px 0 #CFA21E}.unit.full .uhead .ub{background:rgba(0,0,0,.12)}.unit.full .uhead .ub i{background:#fff}'+
+'.path{display:flex;flex-direction:column;align-items:center;gap:50px;padding:18px 0 34px}.path[hidden]{display:none}'+
 '.node{width:74px;height:70px;border-radius:50%;border:none;background:var(--accent);box-shadow:0 7px 0 var(--accent-deep);color:#fff;font-size:28px;display:grid;place-items:center;position:relative}.node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--accent-deep)}'+
 '.node.lock{background:#DDE4E7;box-shadow:0 7px 0 #BCC7CB;color:#9AA8AD}.node.done{background:var(--sun);box-shadow:0 7px 0 #CFA21E}'+
 '.node.cur::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--accent);opacity:.45;animation:ring 1.4s ease-out infinite}@keyframes ring{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.15);opacity:0}}'+
@@ -94,13 +100,16 @@ document.body.innerHTML='<div id="app"><div class="top"><div class="brand"><img 
 var ART={happy:'art/happy.webp?v=2',oops:'art/oops.webp?v=2'};
 
 // ---------- 코스 길 ----------
+// 펼친 단원(이 기기에만 'gramopen' — gram. 로 시작하지 않아 서버에 안 올라감). 처음엔 모두 접힘
+var OPENU=(function(){try{return JSON.parse(localStorage.getItem('gramopen')||'{}')||{};}catch(e){return {};}})();
 function renderHome(){
   $('stStreak').textContent=streak();$('stXP').textContent=totalXP();
   var tx=todayXP(),h='',cur=null;
   for(var i=0;i<LESSONS.length&&!cur;i++)if(isOpen(LESSONS[i])&&!isDone(LESSONS[i]))cur=LESSONS[i];
   h+='<div class="goal"><img src="'+ART.happy+'" alt=""><div style="flex:1"><b>오늘의 목표 '+Math.min(tx,GOAL)+' / '+GOAL+' XP</b><div class="bar"><i style="width:'+Math.min(100,tx/GOAL*100)+'%"></i></div></div></div>';
   G.units.forEach(function(u,ui){
-    h+='<section class="unit"><div class="uhead"><div><span class="n">단원 '+(ui+1)+'<span class="ulv">'+esc(u.lv)+'</span></span><b>'+esc(u.t)+'</b></div><span class="ic">'+esc(u.ic)+'</span></div><div class="path">';
+    var nd=u.lessons.filter(isDone).length,pc=Math.round(nd/u.lessons.length*100),op=!!OPENU[ui];
+    h+='<section class="unit'+(op?' open':'')+(pc===100?' full':'')+'" data-u="'+ui+'"><button type="button" class="uhead" aria-expanded="'+op+'" aria-label="'+esc(u.t+' '+pc+'% '+(op?'접기':'펼치기'))+'"><span class="ic">'+esc(u.ic)+'</span><div class="ut"><span class="n">단원 '+(ui+1)+'<span class="ulv">'+esc(u.lv)+'</span> · '+nd+'/'+u.lessons.length+'</span><b>'+esc(u.t)+'</b><div class="ub"><i style="width:'+pc+'%"></i></div></div><span class="pct">'+pc+'<small>%</small></span><span class="chev">▾</span></button><div class="path"'+(op?'':' hidden')+'>';
     u.lessons.forEach(function(l,k){
       var st=isDone(l)?'done':!isOpen(l)?'lock':l===cur?'cur':'';
       var off=[0,-60,0,60][k%4],icon=st==='done'?'★':st==='lock'?'🔒':l.quiz?'❓':'📖';
@@ -109,12 +118,17 @@ function renderHome(){
     });
     h+='</div></section>';
   });
-  h+='<div id="cloudBox" style="display:contents"></div><div class="verline">'+esc(G.title)+' · 버전 '+VERSION+'</div>';
+  h+='<div id="cloudBox" style="display:contents"></div><div class="verline" id="verLine">'+esc(G.title)+' · 버전 '+VERSION+'</div>';
   $('home').innerHTML=h;
+  [].forEach.call($('home').querySelectorAll('.uhead'),function(b){b.onclick=function(){
+    var ui=+b.parentNode.dataset.u;if(OPENU[ui])delete OPENU[ui];else OPENU[ui]=1;
+    try{localStorage.setItem('gramopen',JSON.stringify(OPENU));}catch(e){}
+    SND.sfx('pop',{vol:.25});renderHome();
+    if(OPENU[ui]){var sec=$('home').querySelector('.unit[data-u="'+ui+'"]');if(sec){setTimeout(function(){sec.scrollIntoView({block:'start',behavior:'smooth'});},30);}}};});
   [].forEach.call($('home').querySelectorAll('.node'),function(b){b.onclick=function(){
     var l=BYID[b.dataset.id];if(!isOpen(l)){SND.sfx('buzz');toast('앞 레슨을 먼저 끝내요');return;}SND.unlock();startLesson(l);};});
   if(window.SolsolCloud)SolsolCloud.mount($('cloudBox'),{board:false});
-  var c=$('home').querySelector('.node.cur');if(c&&!renderHome.scrolled){renderHome.scrolled=1;setTimeout(function(){c.scrollIntoView({block:'center'});},50);}
+  var c=$('home').querySelector('.path:not([hidden]) .node.cur');if(c&&!renderHome.scrolled){renderHome.scrolled=1;setTimeout(function(){c.scrollIntoView({block:'center'});},50);}
 }
 function toast(t){modal('<p style="text-align:center;font-weight:800">'+esc(t)+'</p><button class="cta" data-close>알겠어요</button>');}
 function modal(html){$('modalBox').innerHTML=html;$('modal').hidden=false;[].forEach.call($('modalBox').querySelectorAll('[data-close]'),function(b){b.onclick=closeModal;});}

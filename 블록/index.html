@@ -259,6 +259,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}.score{font-size:32px}}
 </style>
+<script src="changes.js?v=12.24-1"></script><script src="../common/updates.js?v=1"></script>
 </head>
 <body>
 
@@ -368,7 +369,7 @@ table.rec td:first-child,table.rec th:first-child{text-align:left;font-weight:80
 'use strict';
 
 var E=BlockEngine(),N=E.N;
-var VERSION='12.14-1';
+var VERSION='12.24-1';
 var RESCUE_MAX=3;   // 초급 혼자 하기 구조 블록 횟수
 var $=function(id){return document.getElementById(id);};
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
