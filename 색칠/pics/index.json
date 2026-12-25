@@ -1,4 +1,4 @@
-{"v":24,"pics":[{"id":"animal-adv-11","theme":"animal","lv":"adv","n":443,"c":25,"added":"2026-12-18"},
+{"v":25,"pics":[{"id":"animal-adv-11","theme":"animal","lv":"adv","n":443,"c":25,"added":"2026-12-18"},
 {"id":"animal-adv-12","theme":"animal","lv":"adv","n":689,"c":29,"added":"2026-12-18"},
 {"id":"animal-adv-13","theme":"animal","lv":"adv","n":501,"c":26,"added":"2026-12-18"},
 {"id":"animal-adv-14","theme":"animal","lv":"adv","n":569,"c":33,"added":"2026-12-18"},
@@ -156,4 +156,14 @@
 {"id":"animal-adv-17","theme":"animal","lv":"adv","n":603,"c":41,"added":"2026-12-20"},
 {"id":"animal-easy-16","theme":"animal","lv":"easy","n":72,"c":12,"added":"2026-12-20"},
 {"id":"animal-hard-16","theme":"animal","lv":"hard","n":1551,"c":150,"added":"2026-12-20"},
-{"id":"animal-normal-16","theme":"animal","lv":"normal","n":379,"c":27,"added":"2026-12-20"}]}
+{"id":"animal-normal-16","theme":"animal","lv":"normal","n":379,"c":27,"added":"2026-12-20"},
+{"id":"xmas-adv-1","theme":"xmas","lv":"adv","n":696,"c":42,"added":"2026-12-25","art":1},
+{"id":"xmas-adv-2","theme":"xmas","lv":"adv","n":838,"c":38,"added":"2026-12-25","art":1},
+{"id":"xmas-easy-1","theme":"xmas","lv":"easy","n":45,"c":12,"added":"2026-12-25","art":1},
+{"id":"xmas-easy-2","theme":"xmas","lv":"easy","n":50,"c":11,"added":"2026-12-25","art":1},
+{"id":"xmas-easy-3","theme":"xmas","lv":"easy","n":51,"c":11,"added":"2026-12-25","art":1},
+{"id":"xmas-hard-1","theme":"xmas","lv":"hard","n":1226,"c":150,"added":"2026-12-25","art":1},
+{"id":"xmas-hard-2","theme":"xmas","lv":"hard","n":1054,"c":150,"added":"2026-12-25","art":1},
+{"id":"xmas-normal-1","theme":"xmas","lv":"normal","n":420,"c":30,"added":"2026-12-25","art":1},
+{"id":"xmas-normal-2","theme":"xmas","lv":"normal","n":355,"c":28,"added":"2026-12-25","art":1},
+{"id":"xmas-normal-3","theme":"xmas","lv":"normal","n":326,"c":28,"added":"2026-12-25","art":1}]}

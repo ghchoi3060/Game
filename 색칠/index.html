@@ -198,7 +198,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 @media (max-width:420px){.pbar .ibtn{min-width:34px;padding:0 6px}.prog b{font-size:15px}.prog b small{display:none}}
 @media (max-width:380px){.tabs button{padding:6px 9px}.brand{font-size:17px}.sw{width:48px;height:48px}.sw .dot{width:40px;height:40px;font-size:16px}.sw svg{width:56px;height:56px}}
 </style>
-<script src="changes.js?v=12.24-4"></script><script src="../common/updates.js?v=1"></script>
+<script src="changes.js?v=12.25-1"></script><script src="../common/updates.js?v=1"></script>
 </head>
 <body>
 
@@ -302,7 +302,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <div class="toast" id="toast" hidden></div>
 
 <script src="../common/supabase-config.js?v=1"></script>
-<script src="../common/sound-map.js?v=3"></script>
+<script src="../common/sound-map.js?v=4"></script>
 <script src="voice-map.js?v=1"></script><script src="voice-ko-map.js?v=1"></script>
 <script src="../common/sound.js?v=4"></script>
 <script src="../common/cloud.js?v=14" data-game="color"></script>
@@ -310,7 +310,7 @@ body:has(.modal-bg:not([hidden])) main,body:has(.overlay:not([hidden])) main{ove
 <script>
 (function(){
 'use strict';
-var VERSION='12.24-4';
+var VERSION='12.25-1';
 var $=function(id){return document.getElementById(id);};
 // 저장소(5MB 안팎, 같은 주소의 다른 게임과 나눠 씀)가 꽉 차면 저장이 조용히 실패해 완성 기록이 사라졌을 수 있다(2026-12-21) → 미리보기(colorsnap)를 지우고 다시 저장
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){if(v===undefined)return null;
@@ -335,7 +335,7 @@ $('verLine').textContent='솔솔놀이(색칠) · 버전 '+VERSION;
 // 2026-12-08: 중급과 어른 사이에 고급(adv)을 넣고, 예전 고급(hard)은 이름만 어른으로(그림 id·기록은 그대로)
 var LEVELS=[['easy','초급','6~7살'],['normal','중급','10~12살'],['adv','고급','13살~'],['hard','어른','성인']];
 var LVNAME={easy:'초급',normal:'중급',adv:'고급',hard:'어른'};
-var THEMES=[['animal','🐶','동물'],['sea','🐠','바다'],['dino','🦕','공룡'],['space','🚀','우주'],['car','🚗','탈것'],['sweet','🍰','디저트'],['flower','🌸','꽃·정원'],['fairy','🧚','판타지'],['mandala','🔶','만다라']];
+var THEMES=[['xmas','🎄','크리스마스'],['animal','🐶','동물'],['sea','🐠','바다'],['dino','🦕','공룡'],['space','🚀','우주'],['car','🚗','탈것'],['sweet','🍰','디저트'],['flower','🌸','꽃·정원'],['fairy','🧚','판타지'],['mandala','🔶','만다라']];
 var THNAME={my:'📷 내 사진'};THEMES.forEach(function(t){THNAME[t[0]]=t[1]+' '+t[2];});
 // 난이도별 장수 상한은 없앰(2026-12-22 사용자 "상한 없애서 다 보이게" — 새로 넣은 그림이 전체 목록에서 빠졌음)
 function maxOf(lv){return Infinity;}
@@ -450,8 +450,8 @@ function loadPic(id){
     new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im);};im.onerror=rej;im.src=my?mp.uMap:'pics/'+id+'.png';}),
     // 매끈한 선 겹(없으면 예전처럼 지도의 계단 선)
     new Promise(function(res){var im=new Image();im.onload=function(){res(im);};im.onerror=function(){res(null);};if(my&&!mp.uLine)return res(null);im.src=my?mp.uLine:'pics/'+id+'-line.webp?v=1';}),
-    // 내 사진: 칠한 칸에 보일 일러스트(없으면 예전처럼 칸 색)
-    new Promise(function(res){if(!my||!mp.uArt)return res(null);var im=new Image();im.onload=function(){res(im);};im.onerror=function(){res(null);};im.src=mp.uArt;})]).then(function(a){
+    // 내 사진·일러스트 그림(index 의 art, 크리스마스 2026-12-25~): 칠한 칸에 보일 일러스트(없으면 예전처럼 칸 색)
+    new Promise(function(res){var au=my?mp.uArt:mp&&mp.art?'pics/'+id+'-art.webp?v=1':null;if(!au)return res(null);var im=new Image();im.onload=function(){res(im);};im.onerror=function(){res(null);};im.src=au;})]).then(function(a){
     var J=a[0],im=a[1],line=a[2],w=J.w,h=J.h,c=document.createElement('canvas');c.width=w;c.height=h;
     var g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
     var d=g.getImageData(0,0,w,h).data,N=w*h,n=J.r.length,ids=new Uint16Array(N);
@@ -478,7 +478,7 @@ function buildD(id,J,ids,line){
     var rgb=J.pal.map(function(hx){return [parseInt(hx.slice(1,3),16),parseInt(hx.slice(3,5),16),parseInt(hx.slice(5,7),16)];});
     var paint=[];J.r.forEach(function(e,k){if(!e[4])paint.push(k+1);});
     // 내 사진: 원본 선이 없는 칸 경계(빈 칸일 때만 회색 선으로 그림, px())
-    var edge=null;if(/^my-/.test(id)){edge=new Uint8Array(N);for(i=0;i<N;i++){var xx=i%w,a0=own[i];if(xx<w-1&&own[i+1]!==a0){edge[i]=1;edge[i+1]=1;}if(i+w<N&&own[i+w]!==a0){edge[i]=1;edge[i+w]=1;}}}
+    var edge=null;if(/^my-/.test(id)||byId[id]&&byId[id].art){edge=new Uint8Array(N);for(i=0;i<N;i++){var xx=i%w,a0=own[i];if(xx<w-1&&own[i+1]!==a0){edge[i]=1;edge[i+1]=1;}if(i+w<N&&own[i+w]!==a0){edge[i]=1;edge[i+w]=1;}}}
     cache[id]={id:id,w:w,h:h,pal:J.pal,rgb:rgb,r:J.r,n:n,ids:ids,own:own,line:line,off:off,px:px,box:box,paint:paint,edge:edge};
     return cache[id];
 }
@@ -947,12 +947,15 @@ paintVoice();
 // 배경음악: 색칠 곡 4개(bgm-color1~4, 2026-12-13 재미나이) + 만화 휘파람 곡(bgm-toon)을 번갈아. 기본 켜짐, 첫 터치 때 시작.
 // 그림을 열 때마다 다음 곡, 칠하는 동안 3분마다 다음 곡(0.6초 겹쳐 바뀜). 몇 번째 곡인지는 그 기기에만(colormusic)
 var TRACKS=['bgm-color1','bgm-color2','bgm-color3','bgm-color4','bgm-toon'],trackI=-1,trackSec=0;
+// 크리스마스 테마 그림은 크리스마스 곡만(2026-12-25 사용자, 재미나이 음악 만들기)
+var XTRACKS=['bgm-xmas1','bgm-xmas2'];
+function curTrack(){return P.meta&&P.meta.theme==='xmas'?XTRACKS[trackI%XTRACKS.length]:TRACKS[trackI];}
 try{trackI=(+localStorage.getItem('colormusic')||0)%TRACKS.length;}catch(e){trackI=0;}
 function nextTrack(){trackI=(trackI+1)%TRACKS.length;trackSec=0;try{localStorage.setItem('colormusic',trackI);}catch(e){}}
 setInterval(function(){if(MUSIC.on&&P.open&&!document.hidden&&SND.playing&&SND.playing()&&++trackSec>=180){nextTrack();startMusicIfWanted();}},1000);
 var MUSIC={on:store('color.music')!==false};
 function paintMusic(){var b=$('musicBtn');b.setAttribute('aria-pressed',MUSIC.on);b.setAttribute('aria-label',MUSIC.on?'배경음악 끄기':'배경음악 켜기');}
-function startMusicIfWanted(){if(MUSIC.on&&P.open)SND.music(TRACKS[trackI]);}
+function startMusicIfWanted(){if(MUSIC.on&&P.open)SND.music(curTrack());}
 $('musicBtn').addEventListener('click',function(){unlockAudio();MUSIC.on=!MUSIC.on;store('color.music',MUSIC.on);paintMusic();if(MUSIC.on)startMusicIfWanted();else SND.stopMusic();});
 paintMusic();
 document.addEventListener('visibilitychange',function(){if(document.hidden)SND.stopMusic();else startMusicIfWanted();});
@@ -1074,7 +1077,7 @@ if(!store('color.seenManual')){store('color.seenManual',true);openManual();}
 if(!store('color.seenRenew')){var had=Object.keys(prog).length||Object.keys(done).length||Object.keys(ptime).length;store('color.seenRenew',true);
   if(had&&!TEST){$('renewBg').hidden=false;$('renewOk').focus();}}
 $('renewOk').addEventListener('click',function(){$('renewBg').hidden=true;});
-if(TEST)window.__C={time:function(){return ptime;},P:P,saveNow:saveNow,prog:function(){return prog;},rec:readRec,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;},cv:function(){return {buf:cvBuf,src:cvSrc};},cvSay:cvSay,PRAISE:PRAISE,isTiny:isTiny,koSay:koSay,koGet:koGet,KO:function(){return KO;},FUN:FUN,TINY:TINY};
+if(TEST)window.__C={time:function(){return ptime;},curTrack:curTrack,P:P,saveNow:saveNow,prog:function(){return prog;},rec:readRec,open:function(id){openPaint(byId[id]);},fill:fill,has:has,showTab:showTab,done:function(){return done;},cv:function(){return {buf:cvBuf,src:cvSrc};},cvSay:cvSay,PRAISE:PRAISE,isTiny:isTiny,koSay:koSay,koGet:koGet,KO:function(){return KO;},FUN:FUN,TINY:TINY};
 })();
 </script>
 <script src="../common/home.js?v=3"></script>

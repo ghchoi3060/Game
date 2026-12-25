@@ -21,7 +21,7 @@ job(async () => {
   let R, G, B, w, h;
   const files = FILES.filter((f) => /^[a-z]+-(easy|normal|adv|hard)-\d+\.png$/.test(f)).sort();
   for (const f of files) {
-    const id = f.replace('.png', ''), lv = id.split('-')[1], PHOTO = id.startsWith('ph-') /* 2026-12-21~ 칠한 칸에 일러스트가 그대로 보여서(art.webp) 자잘한 칸은 합친다. 12-19~21 엔 꺼서 일반 그림 규칙(806칸)이었음 */;
+    const id = f.replace('.png', ''), lv = id.split('-')[1], PHOTO = /^(ph|xmas)-/.test(id) /* xmas-: 크리스마스 테마도 내 사진처럼 칠한 칸에 일러스트(2026-12-25 사용자 "사진 변환 퀄리티로").  2026-12-21~ 칠한 칸에 일러스트가 그대로 보여서(art.webp) 자잘한 칸은 합친다. 12-19~21 엔 꺼서 일반 그림 규칙(806칸)이었음 */;
     // 내 사진(id ph-…, 2026-12-18 사용자 '자잘한 게 많다, 작으면 안 쪼개도 돼'): 작은 칸 기준을 키우고, 선으로 갇힌 작은 칸도 선 너머 옆 칸에 합친다
     const P = PHOTO ? { ...LV[lv], minA: LV[lv].minA * 1.4, minR: LV[lv].minR * 1.15 } : LV[lv];
     const im = await createImageBitmap(await (await fetch('/src/' + f)).blob());

@@ -12,7 +12,9 @@ const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).p
 const pics = readdirSync(dir).filter((f) => /^[a-z]+-(easy|normal|adv|hard)-\d+\.json$/.test(f)).map((f) => {
   const id = f.replace('.json', ''), [theme, lv] = id.split('-'), j = JSON.parse(readFileSync(join(dir, f), 'utf8'));
   for (const ext of ['.png', '.webp', '-l.webp']) if (!existsSync(join(dir, id + ext))) throw Error(id + ext + ' 없음');
-  return { id, theme, lv, n: j.r.filter((e) => !e[4]).length, c: j.pal.length, added: added[id] || today };
+  const p = { id, theme, lv, n: j.r.filter((e) => !e[4]).length, c: j.pal.length, added: added[id] || today };
+  if (existsSync(join(dir, id + '-art.webp'))) p.art = 1;   // 칠한 칸에 일러스트가 그대로(내 사진과 같은 방식, 크리스마스 테마부터 2026-12-25)
+  return p;
 }).sort((a, b) => a.added.localeCompare(b.added) || a.id.localeCompare(b.id, 'en', { numeric: true }));
 writeFileSync(idxPath, JSON.stringify({ v: (old.v || 0) + 1, pics }, null, 0).replace(/\},\{/g, '},\n{') + '\n');
 const cnt = {}; pics.forEach((p) => (cnt[p.lv] = (cnt[p.lv] || 0) + 1));

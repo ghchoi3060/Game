@@ -33,7 +33,7 @@ job(async () => {
     // 내 사진(id ph-…): 원본에 선이 없는 칸 경계(사진풍 일러스트는 색으로만 나뉜 칸이 많음). 선 겹에는 넣지 않고 빈 그림 썸네일에만 —
     // 게임은 빈 칸에만 이 경계를 그려서, 다 칠하면 원래 그림처럼 깔끔하다(사용자 2026-12-18 '선이 너무 없다' → '완성은 그전게 낫다')
     const edge = new Uint8Array(N);
-    if (id.startsWith('ph-')) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, a0 = own[i];
+    if (/^(ph|xmas)-/.test(id)) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, a0 = own[i];
       if (x < w - 1 && own[i + 1] !== a0) { edge[i] = 1; edge[i + 1] = 1; } if (y < h - 1 && own[i + w] !== a0) { edge[i] = 1; edge[i + w] = 1; } }
     const out = new ImageData(W, H), o = out.data;
     for (let Y = 0; Y < H; Y++) { const my = Math.min(h - 1, Math.floor(Y * h / H)); for (let X = 0; X < W; X++) { const mx = Math.min(w - 1, Math.floor(X * w / W)), p = (Y * W + X) * 4;
@@ -52,7 +52,7 @@ job(async () => {
     // 내 사진(ph-, 2026-12-21 사용자 "완성된 그림이 처음 일러스트 느낌이 되도록"): 칠한 칸에 일러스트가 그대로 보이게 지도 크기 일러스트(<id>-art.webp)를 만들고,
     // 완성 썸네일도 일러스트로
     let artC = null;
-    if (id.startsWith('ph-')) { artC = document.createElement('canvas'); artC.width = w; artC.height = h; const ag = artC.getContext('2d'); ag.imageSmoothingQuality = 'high'; ag.drawImage(im, cx0, cy0, cw0, ch0, 0, 0, w, h);
+    if (/^(ph|xmas)-/.test(id)) { artC = document.createElement('canvas'); artC.width = w; artC.height = h; const ag = artC.getContext('2d'); ag.imageSmoothingQuality = 'high'; ag.drawImage(im, cx0, cy0, cw0, ch0, 0, 0, w, h);
       await save(id + '-art.webp', await new Promise((r) => artC.toBlob(r, 'image/webp', 0.9))); }
     for (const [blank, name] of [[0, id + '.webp'], [1, id + '-l.webp']]) { const c = !blank && artC ? artC : mk(blank), tc = document.createElement('canvas'); tc.width = T; tc.height = Math.round(T * h / w);
       const tg = tc.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(c, 0, 0, tc.width, tc.height); await save(name, await new Promise((r) => tc.toBlob(r, 'image/webp', 0.85))); }

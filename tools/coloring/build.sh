@@ -11,5 +11,5 @@ done
 if ls $W/rc/*.json >/dev/null 2>&1; then node tools/audio/run.mjs tools/coloring/recolor.js $W/rc $W/rco | grep -v '^saved'; cp $W/rco/*.json $W/reg/; fi
 for id in "$@"; do cp $W/src/$id.png $W/ln/; cp $W/reg/$id.png $W/ln/m-$id.png; cp $W/reg/$id.json $W/ln/; done
 node tools/audio/run.mjs tools/coloring/lines.js $W/ln $W/lno | grep -v '^saved'
-for id in "$@"; do cp $W/reg/$id.png $W/reg/$id.json 색칠/pics/; cp $W/lno/$id.webp $W/lno/$id-l.webp $W/lno/$id-line.webp 색칠/pics/; cp $W/reg/check-$id.png $W/lno/zoom-$id.png "${CHECK:-$W}/" 2>/dev/null || true; done
+for id in "$@"; do cp $W/reg/$id.png $W/reg/$id.json 색칠/pics/; cp $W/lno/$id.webp $W/lno/$id-l.webp $W/lno/$id-line.webp 색칠/pics/; [ -f $W/lno/$id-art.webp ] && cp $W/lno/$id-art.webp 색칠/pics/; cp $W/reg/check-$id.png $W/lno/zoom-$id.png "${CHECK:-$W}/" 2>/dev/null || true; done
 echo "확인용: ${CHECK:-$W}"
